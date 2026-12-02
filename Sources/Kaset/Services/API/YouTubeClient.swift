@@ -29,6 +29,8 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
 
     private static let cachePrefix = "yt:"
 
+    private static let channelVideosTabParams = "EgZ2aWRlb3PyBgQKAjoA"
+
     private var homeContinuation: String?
     private var homePaginationEpoch: UInt64 = 0
     private var searchContinuation: String?
@@ -356,6 +358,27 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             throw YTMusicError.parseError(message: "Could not parse channel page")
         }
         return detail
+    }
+
+    func getChannelVideos(channelId: String) async throws -> YouTubeChannelVideosPage {
+        self.logger.info("Fetching YouTube channel videos tab")
+
+        let data = try await self.request(
+            "browse",
+            body: ["browseId": channelId, "params": Self.channelVideosTabParams],
+            ttl: APICache.TTL.artist
+        )
+        return ChannelVideosParser.parse(data)
+    }
+
+    func getChannelVideosContinuation(token: String) async throws -> YouTubeFeed {
+        let data = try await self.request("browse", body: ["continuation": token])
+        return YouTubeFeedParser.parseContinuation(data)
+    }
+
+    func getVideoLikeCount(videoId: String) async throws -> Int? {
+        let data = try await self.request("next", body: ["videoId": videoId])
+        return ChannelVideosParser.likeCount(fromWatchNext: data)
     }
 
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail {

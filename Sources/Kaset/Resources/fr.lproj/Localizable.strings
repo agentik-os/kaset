@@ -744,3 +744,22 @@
 "Installed" = "Installée";
 "Auto-Advance Shorts" = "Enchaîner les Shorts automatiquement";
 "Move to the next Short when the current one ends." = "Passe au Short suivant lorsque celui en cours se termine.";
+
+"Release date" = "Date de sortie";
+"Views" = "Vues";
+"Likes" = "J'aime";
+"Newest first" = "Plus récentes d'abord";
+"Oldest first" = "Plus anciennes d'abord";
+"A to Z" = "De A à Z";
+"Z to A" = "De Z à A";
+"Most first" = "Le plus d'abord";
+"Fewest first" = "Le moins d'abord";
+"Play all" = "Tout lire";
+"Play every video of this channel, in the chosen order, without switching to other channels" = "Lire toutes les vidéos de cette chaîne, dans l'ordre choisi, sans passer à d'autres chaînes";
+"Sort by" = "Trier par";
+"Order" = "Ordre";
+"Loading videos… %lld" = "Chargement des vidéos… %lld";
+"Counting likes… %lld/%lld" = "Comptage des j'aime… %lld/%lld";
+"Channel queue %lld/%lld" = "File de la chaîne %lld/%lld";
+"Channel queue · %lld videos" = "File de la chaîne · %lld vidéos";
+"Stop the channel queue" = "Arrêter la file de la chaîne";

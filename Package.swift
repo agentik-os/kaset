@@ -18,6 +18,10 @@ let package = Package(
             targets: ["KasetSafariExtension"]
         ),
         .executable(
+            name: "KasetWidget",
+            targets: ["KasetWidget"]
+        ),
+        .executable(
             name: "api-explorer",
             targets: ["APIExplorer"]
         ),
@@ -30,6 +34,7 @@ let package = Package(
             name: "Kaset",
             dependencies: [
                 "YouTubeAskCore",
+                "KasetWidgetKit",
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
             exclude: [
@@ -87,6 +92,24 @@ let package = Package(
             name: "APIExplorerTests",
             dependencies: ["APIExplorer"],
             swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .target(
+            name: "KasetWidgetKit",
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+            ]
+        ),
+        .executableTarget(
+            name: "KasetWidget",
+            dependencies: ["KasetWidgetKit"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+            ],
+            linkerSettings: [
+                .linkedFramework("WidgetKit"),
+                .linkedFramework("SwiftUI"),
+                .linkedFramework("AppIntents"),
+            ]
         ),
         .target(
             name: "YouTubeAskCore",

@@ -163,6 +163,10 @@ final class YouTubePlayerService {
 
     private(set) var upNext: [YouTubeVideo] = []
 
+    private(set) var channelQueue: YouTubeChannelQueue?
+
+    @ObservationIgnored private var pendingChannelQueue: YouTubeChannelQueue?
+
     private(set) var chapters: [YouTubeChapter] = []
 
     private var history: [YouTubeVideo] = []
@@ -243,7 +247,7 @@ final class YouTubePlayerService {
         if let current = self.currentVideo, current.videoId != video.videoId {
             self.rememberInHistory(current)
         }
-        self.upNext = []
+        self.adoptChannelQueue(startingAt: video)
         self.currentVideo = video
         self.resetPlaybackOccurrenceState()
         self.desiredPlaybackIntent = .playing
@@ -583,6 +587,8 @@ final class YouTubePlayerService {
         self.activeInlineVideoId = nil
         self.popInRequest = nil
         self.upNext = []
+        self.channelQueue = nil
+        self.pendingChannelQueue = nil
         self.history = []
         self.skipNavigationRequest = nil
         self.pauseInPlaceOnDisappear = false
@@ -612,7 +618,47 @@ final class YouTubePlayerService {
 
     func setUpNext(_ videos: [YouTubeVideo]) {
         let currentId = self.currentVideo?.videoId
+        if let queue = self.channelQueue {
+            self.upNext = queue.videos(after: currentId)
+            return
+        }
         self.upNext = videos.filter { $0.videoId != currentId && !$0.isShort }
+    }
+
+    func startChannelQueue(_ queue: YouTubeChannelQueue) {
+        guard let first = queue.videos.first else { return }
+        self.logger.info("YouTubePlayer: starting channel queue with \(queue.videos.count) videos")
+        if self.currentVideo?.videoId == first.videoId {
+            self.pendingChannelQueue = nil
+            self.channelQueue = queue
+            self.upNext = queue.videos(after: first.videoId)
+            if !self.isPlaying {
+                self.resume()
+            }
+            self.watchRequest = first
+            return
+        }
+        self.pendingChannelQueue = queue
+        self.watchRequest = first
+    }
+
+    func endChannelQueue() {
+        self.pendingChannelQueue = nil
+        guard self.channelQueue != nil else { return }
+        self.channelQueue = nil
+        self.upNext = []
+    }
+
+    private func adoptChannelQueue(startingAt video: YouTubeVideo) {
+        if let pending = self.pendingChannelQueue, pending.contains(video.videoId) {
+            self.channelQueue = pending
+        } else if let queue = self.channelQueue, queue.contains(video.videoId) {
+            self.channelQueue = queue
+        } else {
+            self.channelQueue = nil
+        }
+        self.pendingChannelQueue = nil
+        self.upNext = self.channelQueue?.videos(after: video.videoId) ?? []
     }
 
     func setChapters(_ chapters: [YouTubeChapter]) {
@@ -632,7 +678,7 @@ final class YouTubePlayerService {
         guard let current = self.currentVideo else { return }
 
         var target = self.upNext.first
-        if target == nil, let client = self.youtubeClient {
+        if target == nil, self.channelQueue == nil, let client = self.youtubeClient {
             target = await (try? client.getWatchNext(videoId: current.videoId))?
                 .related.first { !$0.isShort }
             guard self.youtubePlaybackIntentGeneration == playbackIntentGeneration,
@@ -667,7 +713,12 @@ final class YouTubePlayerService {
         if recordingHistory, let current = self.currentVideo {
             self.rememberInHistory(current)
         }
-        self.upNext.removeAll { $0.videoId == video.videoId }
+        if let queue = self.channelQueue, queue.contains(video.videoId) {
+            self.upNext = queue.videos(after: video.videoId)
+        } else {
+            self.channelQueue = nil
+            self.upNext.removeAll { $0.videoId == video.videoId }
+        }
 
         self.playbackWillStart?()
         self.currentVideo = video
@@ -697,6 +748,7 @@ final class YouTubePlayerService {
         generation: UInt64
     ) async {
         guard let expectedVideoId,
+              self.channelQueue == nil,
               let client = self.youtubeClient
         else {
             self.finishFailedAutoplayRecovery(generation: generation)
@@ -1401,8 +1453,20 @@ extension YouTubePlayerService {
                 )
             }
             self.onVideoEnded?(videoId)
+            self.advanceChannelQueueAfterEnd(isNativeTerminal: isNativeTerminal)
         }
         return true
+    }
+
+    private func advanceChannelQueueAfterEnd(isNativeTerminal: Bool) {
+        guard !isNativeTerminal, self.channelQueue != nil else { return }
+        guard let next = self.upNext.first else {
+            self.logger.info("YouTubePlayer: channel queue finished")
+            self.channelQueue = nil
+            return
+        }
+        self.beginYouTubePlaybackIntent()
+        self.advance(to: next)
     }
 
     nonisolated static func isEndEventStale(

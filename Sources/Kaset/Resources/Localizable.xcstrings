@@ -567,6 +567,16 @@
         }
       }
     },
+    "A to Z": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De A à Z"
+          }
+        }
+      }
+    },
     "AI responses follow your system language settings.": {
       "localizations": {
         "ar": {
@@ -10480,6 +10490,26 @@
         }
       }
     },
+    "Channel queue %lld/%lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File de la chaîne %lld/%lld"
+          }
+        }
+      }
+    },
+    "Channel queue · %lld videos": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File de la chaîne · %lld vidéos"
+          }
+        }
+      }
+    },
     "Channels": {
       "localizations": {
         "ar": {
@@ -16570,6 +16600,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法更新 YouTube 搜尋紀錄。"
+          }
+        }
+      }
+    },
+    "Counting likes… %lld/%lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptage des j'aime… %lld/%lld"
           }
         }
       }
@@ -23085,6 +23125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "在有歌詞時取得並顯示即時同步歌詞"
+          }
+        }
+      }
+    },
+    "Fewest first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moins d'abord"
           }
         }
       }
@@ -32274,6 +32324,16 @@
         }
       }
     },
+    "Likes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'aime"
+          }
+        }
+      }
+    },
     "Likes the song playing in Kaset. A song that is already liked stays liked.": {
       "localizations": {
         "ar": {
@@ -34504,6 +34564,16 @@
         }
       }
     },
+    "Loading videos… %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement des vidéos… %lld"
+          }
+        }
+      }
+    },
     "Loading your library...": {
       "localizations": {
         "ar": {
@@ -36101,6 +36171,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "更多"
+          }
+        }
+      }
+    },
+    "Most first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plus d'abord"
           }
         }
       }
@@ -37715,6 +37795,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "最新發行"
+          }
+        }
+      }
+    },
+    "Newest first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus récentes d'abord"
           }
         }
       }
@@ -43476,6 +43566,16 @@
         }
       }
     },
+    "Oldest first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus anciennes d'abord"
+          }
+        }
+      }
+    },
     "On": {
       "localizations": {
         "ar": {
@@ -44646,6 +44746,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "選項…"
+          }
+        }
+      }
+    },
+    "Order": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordre"
           }
         }
       }
@@ -46989,6 +47099,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放歌曲即可在此查看歌詞。"
+          }
+        }
+      }
+    },
+    "Play all": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout lire"
+          }
+        }
+      }
+    },
+    "Play every video of this channel, in the chosen order, without switching to other channels": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire toutes les vidéos de cette chaîne, dans l'ordre choisi, sans passer à d'autres chaînes"
           }
         }
       }
@@ -52962,6 +53092,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本說明"
+          }
+        }
+      }
+    },
+    "Release date": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date de sortie"
           }
         }
       }
@@ -65643,6 +65783,16 @@
         }
       }
     },
+    "Sort by": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier par"
+          }
+        }
+      }
+    },
     "Spoken Word": {
       "extractionState": "manual",
       "localizations": {
@@ -66070,6 +66220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "請新增對話以繼續。"
+          }
+        }
+      }
+    },
+    "Stop the channel queue": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter la file de la chaîne"
           }
         }
       }
@@ -75630,6 +75790,16 @@
         }
       }
     },
+    "Views": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vues"
+          }
+        }
+      }
+    },
     "Vocal Booster": {
       "extractionState": "manual",
       "localizations": {
@@ -78852,6 +79022,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的音樂庫是空的"
+          }
+        }
+      }
+    },
+    "Z to A": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Z à A"
           }
         }
       }

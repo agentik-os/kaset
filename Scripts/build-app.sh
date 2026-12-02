@@ -32,6 +32,8 @@ APP_SHORTCUTS_CATALOG="$ROOT/Sources/Kaset/Resources/AppShortcuts.xcstrings"
 SAFARI_EXTENSION_NAME="KasetSafariExtension"
 SAFARI_EXTENSION_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$SAFARI_EXTENSION_NAME.appex"
 SAFARI_MIN_VERSION="18.4"
+WIDGET_EXTENSION_NAME="KasetWidget"
+WIDGET_EXTENSION_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$WIDGET_EXTENSION_NAME.appex"
 BROWSER_EXTENSION_SOURCE="$ROOT/BrowserExtension"
 
 ARCH_LIST=( ${ARCHES:-} )
@@ -118,6 +120,7 @@ stage_arch_product() {
 
 stage_app_intents_const_values() {
   local arch="$1"
+  local module="${2:-$APP_NAME}"
   local dest_dir
   local search_patterns=()
   local dir_name
@@ -126,22 +129,22 @@ stage_app_intents_const_values() {
   local source_names
   local count=0
 
-  dest_dir="$(arch_staging_dir "$arch")/const-values"
+  dest_dir="$(arch_staging_dir "$arch")/const-values-${module}"
   rm -rf "$dest_dir"
   mkdir -p "$dest_dir"
 
   while IFS= read -r dir_name; do
-    search_patterns+=(-o -path "*/${dir_name}/${APP_NAME}-p.build/Objects-normal/${arch}/*.swiftconstvalues")
-    search_patterns+=(-o -path "*/${arch}-apple-macosx/${dir_name}/${APP_NAME}.build/*.swiftconstvalues")
+    search_patterns+=(-o -path "*/${dir_name}/${module}-p.build/Objects-normal/${arch}/*.swiftconstvalues")
+    search_patterns+=(-o -path "*/${arch}-apple-macosx/${dir_name}/${module}.build/*.swiftconstvalues")
   done < <(build_config_dir_names)
 
-  source_names=" $(find "$ROOT/Sources/$APP_NAME" -name '*.swift' -exec basename {} .swift \; | tr '\n' ' ') "
+  source_names=" $(find "$ROOT/Sources/$module" -name '*.swift' -exec basename {} .swift \; | tr '\n' ' ') "
 
   while IFS= read -r file; do
     name=$(basename "$file" .swiftconstvalues)
     name="${name%.swift}"
     case "$name" in
-      "$APP_NAME" | "$APP_NAME-primary") ;;
+      "$module" | "$module-primary") ;;
       *) [[ "$source_names" == *" $name "* ]] || continue ;;
     esac
     cp "$file" "$dest_dir/"
@@ -149,7 +152,7 @@ stage_app_intents_const_values() {
   done < <(find .build \( -false "${search_patterns[@]}" \) -type f 2>/dev/null)
 
   if [[ $count -eq 0 ]]; then
-    echo "ERROR: No App Intents const values found for ${APP_NAME} (${arch})." >&2
+    echo "ERROR: No App Intents const values found for ${module} (${arch})." >&2
     echo "       swift build must run with: ${APP_INTENTS_SWIFT_FLAGS[*]}" >&2
     exit 1
   fi
@@ -169,7 +172,7 @@ generate_app_intents_metadata() {
     exit 1
   fi
 
-  const_dir="$(arch_staging_dir "$arch")/const-values"
+  const_dir="$(arch_staging_dir "$arch")/const-values-${APP_NAME}"
   mkdir -p "$work_dir"
   find "$const_dir" -name '*.swiftconstvalues' | LC_ALL=C sort > "$work_dir/const-values.list"
   find "$ROOT/Sources/$APP_NAME" -name '*.swift' | LC_ALL=C sort > "$work_dir/sources.list"
@@ -249,6 +252,50 @@ if errors:
 PY
 
   echo "   ✓ App Intents metadata written to Contents/Resources/Metadata.appintents"
+}
+
+generate_widget_app_intents_metadata() {
+  local arch="${ARCH_LIST[0]}"
+  local work_dir="$BUILD_DIR/app-intents-widget"
+  local const_dir
+  local swiftc_path
+  local toolchain_dir
+  local sdk_root
+  local xcode_build
+
+  const_dir="$(arch_staging_dir "$arch")/const-values-${WIDGET_EXTENSION_NAME}"
+  mkdir -p "$work_dir"
+  find "$const_dir" -name '*.swiftconstvalues' | LC_ALL=C sort > "$work_dir/const-values.list"
+  find "$ROOT/Sources/$WIDGET_EXTENSION_NAME" -name '*.swift' | LC_ALL=C sort > "$work_dir/sources.list"
+
+  swiftc_path=$(xcrun --find swiftc)
+  toolchain_dir=$(cd "$(dirname "$swiftc_path")/../.." && pwd)
+  sdk_root=$(xcrun --sdk macosx --show-sdk-path)
+  xcode_build=$(xcodebuild -version | awk '/Build version/ { print $3 }')
+
+  xcrun appintentsmetadataprocessor \
+    --toolchain-dir "$toolchain_dir" \
+    --module-name "$WIDGET_EXTENSION_NAME" \
+    --sdk-root "$sdk_root" \
+    --xcode-version "$xcode_build" \
+    --platform-family macOS \
+    --deployment-target "$MIN_MACOS_VERSION" \
+    --bundle-identifier "${BUNDLE_ID}.Widget" \
+    --output "$WIDGET_EXTENSION_BUNDLE/Contents/Resources" \
+    --target-triple "${arch}-apple-macos${MIN_MACOS_VERSION}" \
+    --binary-file "$(build_product_path "$WIDGET_EXTENSION_NAME" "$arch")" \
+    --source-file-list "$work_dir/sources.list" \
+    --swift-const-vals-list "$work_dir/const-values.list" \
+    --stringsdata-file "$work_dir/ExtractedAppShortcutsMetadata.stringsdata" \
+    --compile-time-extraction \
+    --deployment-aware-processing \
+    --force
+
+  if [[ ! -f "$WIDGET_EXTENSION_BUNDLE/Contents/Resources/Metadata.appintents/extract.actionsdata" ]]; then
+    echo "ERROR: appintentsmetadataprocessor did not write the widget's Metadata.appintents." >&2
+    exit 1
+  fi
+  echo "   ✓ Widget App Intents metadata written"
 }
 
 build_product_path() {
@@ -400,6 +447,9 @@ for ARCH in "${ARCH_LIST[@]}"; do
   stage_app_intents_const_values "$ARCH"
   swift build -c "$CONF" --arch "$ARCH" --product "$SAFARI_EXTENSION_NAME" "${SDK_LINKER_FLAGS[@]}"
   stage_arch_product "$SAFARI_EXTENSION_NAME" "$ARCH"
+  swift build -c "$CONF" --arch "$ARCH" --product "$WIDGET_EXTENSION_NAME" "${APP_INTENTS_SWIFT_FLAGS[@]}" "${SDK_LINKER_FLAGS[@]}"
+  stage_arch_product "$WIDGET_EXTENSION_NAME" "$ARCH"
+  stage_app_intents_const_values "$ARCH" "$WIDGET_EXTENSION_NAME"
 done
 
 echo "📦 Creating app bundle..."
@@ -480,6 +530,49 @@ cat > "$SAFARI_EXTENSION_BUNDLE/Contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$SAFARI_EXTENSION_BUNDLE/Contents/Info.plist" >/dev/null
 
+echo "🧩 Assembling widget extension..."
+mkdir -p "$WIDGET_EXTENSION_BUNDLE/Contents/MacOS" "$WIDGET_EXTENSION_BUNDLE/Contents/Resources"
+install_binary "$WIDGET_EXTENSION_NAME" "$WIDGET_EXTENSION_BUNDLE/Contents/MacOS/$WIDGET_EXTENSION_NAME"
+verify_linked_sdk_version "$WIDGET_EXTENSION_BUNDLE/Contents/MacOS/$WIDGET_EXTENSION_NAME" "$SDK_VERSION"
+cat > "$WIDGET_EXTENSION_BUNDLE/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>${DEVELOPMENT_LOCALIZATION}</string>
+    <key>CFBundleExecutable</key>
+    <string>${WIDGET_EXTENSION_NAME}</string>
+    <key>CFBundleIdentifier</key>
+    <string>${BUNDLE_ID}.Widget</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Kaset Widget</string>
+    <key>CFBundleDisplayName</key>
+    <string>Kaset</string>
+    <key>CFBundlePackageType</key>
+    <string>XPC!</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${MARKETING_VERSION}</string>
+    <key>CFBundleVersion</key>
+    <string>${BUILD_NUMBER}</string>
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>MacOSX</string>
+    </array>
+    <key>LSMinimumSystemVersion</key>
+    <string>${MIN_MACOS_VERSION}</string>
+    <key>NSExtension</key>
+    <dict>
+        <key>NSExtensionPointIdentifier</key>
+        <string>com.apple.widgetkit-extension</string>
+    </dict>
+</dict>
+</plist>
+PLIST
+plutil -lint "$WIDGET_EXTENSION_BUNDLE/Contents/Info.plist" >/dev/null
+
 SDEF_PATH="$ROOT/Sources/Kaset/Resources/Kaset.sdef"
 if [[ -f "$SDEF_PATH" ]]; then
   echo "📜 Copying AppleScript definition..."
@@ -489,6 +582,7 @@ fi
 
 echo "🎯 Extracting App Intents metadata..."
 generate_app_intents_metadata
+generate_widget_app_intents_metadata
 
 echo "  → Compiling App Shortcuts phrase catalog: $(basename "$APP_SHORTCUTS_CATALOG")"
 xcrun xcstringstool compile "$APP_SHORTCUTS_CATALOG" \
@@ -797,6 +891,9 @@ if [[ -d "$SPARKLE" ]]; then
   resign "$SPARKLE/Versions/B" 2>/dev/null || true
   resign "$SPARKLE"
 fi
+
+echo "  → Signing widget extension..."
+codesign "${CODESIGN_ARGS[@]}" --entitlements "$ROOT/KasetWidget.entitlements" "$WIDGET_EXTENSION_BUNDLE"
 
 echo "  → Signing Safari web extension..."
 codesign "${CODESIGN_ARGS[@]}" --entitlements "$ROOT/KasetSafariExtension.entitlements" "$SAFARI_EXTENSION_BUNDLE"

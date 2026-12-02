@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct YouTubeChannelView: View {
+    @Environment(YouTubePlayerService.self) private var youtubePlayer
     @State private var viewModel: YouTubeChannelViewModel
+    @State private var queueBuilder: YouTubeChannelQueueBuilder
 
     private static let columns = [
         GridItem(.adaptive(minimum: 210, maximum: 320), spacing: 16),
@@ -10,6 +12,9 @@ struct YouTubeChannelView: View {
     init(channelId: String, client: any YouTubeClientProtocol) {
         self._viewModel = State(
             initialValue: YouTubeChannelViewModel(channelId: channelId, client: client)
+        )
+        self._queueBuilder = State(
+            initialValue: YouTubeChannelQueueBuilder(channelId: channelId, client: client)
         )
     }
 
@@ -44,6 +49,12 @@ struct YouTubeChannelView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 self.header(for: detail.channel)
+
+                YouTubeChannelPlayAllBar(
+                    channel: detail.channel,
+                    builder: self.queueBuilder,
+                    player: self.youtubePlayer
+                )
 
                 if detail.videos.isEmpty {
                     ContentUnavailableView {

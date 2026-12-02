@@ -53,6 +53,12 @@ protocol YouTubeClientProtocol: Sendable {
 
     func getChannel(channelId: String) async throws -> YouTubeChannelDetail
 
+    func getChannelVideos(channelId: String) async throws -> YouTubeChannelVideosPage
+
+    func getChannelVideosContinuation(token: String) async throws -> YouTubeFeed
+
+    func getVideoLikeCount(videoId: String) async throws -> Int?
+
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail
 
     func getDestinationFeed(_ destination: YouTubeDestination) async throws -> YouTubeFeed
@@ -88,5 +94,24 @@ protocol YouTubeClientProtocol: Sendable {
 extension YouTubeClientProtocol {
     func getHistory() async throws -> YouTubeFeed {
         try await self.getHistory(forceRefresh: false)
+    }
+
+    func getChannelVideos(channelId: String) async throws -> YouTubeChannelVideosPage {
+        let detail = try await self.getChannel(channelId: channelId)
+        return YouTubeChannelVideosPage(
+            videos: detail.videos,
+            continuation: nil,
+            latestToken: nil,
+            popularToken: nil,
+            oldestToken: nil
+        )
+    }
+
+    func getChannelVideosContinuation(token: String) async throws -> YouTubeFeed {
+        try await self.getFeedContinuation(continuation: token)
+    }
+
+    func getVideoLikeCount(videoId _: String) async throws -> Int? {
+        nil
     }
 }

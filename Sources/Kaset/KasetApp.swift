@@ -251,6 +251,15 @@ struct KasetApp: App {
                     self.appDelegate.playerService = self.playerService
                     self.appDelegate.beginOpenURLDelivery()
                     AppIntentsBridge.shared.setShowMainWindowHandler { self.showMainWindow() }
+                    if !UITestConfig.isUITestMode {
+                        KasetWidgetBridge.shared.start(
+                            playerService: self.playerService,
+                            youtubePlayerService: self.youtubePlayerService,
+                            arbiter: self.playbackArbiter,
+                            youtubeClient: self.sharedYouTubeClient,
+                            isMusicEnabled: { SettingsManager.shared.appExperience.includesMusic }
+                        )
+                    }
                     _ = self.notificationService
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .kasetOpenURLs)) { notification in
