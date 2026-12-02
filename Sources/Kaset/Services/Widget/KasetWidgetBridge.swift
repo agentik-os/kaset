@@ -53,7 +53,14 @@ final class KasetWidgetBridge {
         return self.arbiter?.routesMediaKeysToVideo == true || !self.isMusicEnabled()
     }
 
+    private var routesToBandcamp: Bool {
+        self.arbiter?.activeSource == .bandcamp && BandcampPlayerService.shared.currentTrack != nil
+    }
+
     private var currentVideoId: String? {
+        if self.routesToBandcamp {
+            return nil
+        }
         if self.routesToVideo {
             return self.youtubePlayerService?.currentVideo?.videoId
         }
@@ -61,6 +68,21 @@ final class KasetWidgetBridge {
     }
 
     func makeSnapshot() -> KasetWidgetSnapshot? {
+        if self.routesToBandcamp, let track = BandcampPlayerService.shared.currentTrack {
+            let bandcamp = BandcampPlayerService.shared
+            return KasetWidgetSnapshot(
+                source: .bandcamp,
+                title: track.title,
+                subtitle: [track.artist, track.albumTitle].compactMap(\.self).joined(separator: " — "),
+                isPlaying: bandcamp.isPlaying,
+                isLiked: false,
+                isSubscribed: nil,
+                canSubscribe: false,
+                volume: bandcamp.volume,
+                artworkURL: track.artURL?.absoluteString,
+                queueLabel: "Bandcamp"
+            )
+        }
         if self.routesToVideo, let youtube = self.youtubePlayerService, let video = youtube.currentVideo {
             let channel = self.channelStates[video.videoId]
             let queueLabel = youtube.channelQueue.flatMap { queue in
@@ -217,7 +239,10 @@ final class KasetWidgetBridge {
     }
 
     private func adjustVolume(by delta: Double) async {
-        if self.routesToVideo, let youtube = self.youtubePlayerService {
+        if self.routesToBandcamp {
+            let bandcamp = BandcampPlayerService.shared
+            bandcamp.volume = min(1.0, max(0.0, bandcamp.volume + delta))
+        } else if self.routesToVideo, let youtube = self.youtubePlayerService {
             youtube.volume = min(1.0, max(0.0, youtube.volume + delta))
         } else if let player = self.playerService {
             await player.setVolume(min(1.0, max(0.0, player.volume + delta)))

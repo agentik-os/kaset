@@ -4227,6 +4227,16 @@
         }
       }
     },
+    "All formats": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous formats"
+          }
+        }
+      }
+    },
     "All websites": {
       "localizations": {
         "ar": {
@@ -6813,6 +6823,16 @@
         }
       }
     },
+    "Artists, labels, albums and tracks": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artistes, labels, albums et morceaux"
+          }
+        }
+      }
+    },
     "Ask AI (⌘K)": {
       "localizations": {
         "ar": {
@@ -8978,6 +8998,16 @@
         }
       }
     },
+    "Bandcamp answered with HTTP %lld.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandcamp a répondu HTTP %lld."
+          }
+        }
+      }
+    },
     "Bands": {
       "extractionState": "manual",
       "localizations": {
@@ -9401,6 +9431,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "行為"
+          }
+        }
+      }
+    },
+    "Best-selling": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleures ventes"
           }
         }
       }
@@ -9841,6 +9881,26 @@
         }
       }
     },
+    "Buy on Bandcamp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acheter sur Bandcamp"
+          }
+        }
+      }
+    },
+    "CD": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CD"
+          }
+        }
+      }
+    },
     "Calculating...": {
       "localizations": {
         "ar": {
@@ -10054,6 +10114,16 @@
       }
     },
     "Card": {},
+    "Cassette": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cassette"
+          }
+        }
+      }
+    },
     "Category": {
       "localizations": {
         "ar": {
@@ -15108,6 +15178,16 @@
         }
       }
     },
+    "Could not read Bandcamp %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire la %@ Bandcamp."
+          }
+        }
+      }
+    },
     "Could not remove all suggested tracks from the playlist.": {
       "localizations": {
         "ar": {
@@ -17467,6 +17547,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "刪除播放清單…"
+          }
+        }
+      }
+    },
+    "Dig": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digging"
+          }
+        }
+      }
+    },
+    "Digital": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numérique"
           }
         }
       }
@@ -22597,6 +22697,16 @@
         }
       }
     },
+    "Fan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fan"
+          }
+        }
+      }
+    },
     "Fans might also like": {
       "localizations": {
         "ar": {
@@ -24097,6 +24207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 macOS 26+ 上強制使用 macOS 15 的備用視圖和材質，用於相容性除錯"
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
           }
         }
       }
@@ -30419,6 +30539,16 @@
         }
       }
     },
+    "Label": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "ar": {
@@ -32978,6 +33108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "載入更多"
+          }
+        }
+      }
+    },
+    "Load more": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charger plus"
           }
         }
       }
@@ -37805,6 +37945,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "最新發行"
+          }
+        }
+      }
+    },
+    "New arrivals": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés"
           }
         }
       }
@@ -44330,6 +44480,16 @@
         }
       }
     },
+    "Open on Bandcamp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir sur Bandcamp"
+          }
+        }
+      }
+    },
     "Open queue in side panel": {
       "localizations": {
         "ar": {
@@ -45410,6 +45570,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要權限"
+          }
+        }
+      }
+    },
+    "Physical formats": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formats physiques"
           }
         }
       }
@@ -59136,6 +59306,16 @@
         }
       }
     },
+    "Search Bandcamp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher sur Bandcamp"
+          }
+        }
+      }
+    },
     "Search YouTube": {
       "localizations": {
         "ar": {
@@ -65368,6 +65548,16 @@
         }
       }
     },
+    "Sold out": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épuisé"
+          }
+        }
+      }
+    },
     "Song": {
       "localizations": {
         "ar": {
@@ -65789,6 +65979,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "接著播放的歌曲會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tri"
           }
         }
       }
@@ -68254,6 +68454,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "跟隨系統"
+          }
+        }
+      }
+    },
+    "Tag (e.g. minimal, dub techno)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag (ex. minimal, dub techno)"
           }
         }
       }
@@ -72908,6 +73118,16 @@
         }
       }
     },
+    "Untitled": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans titre"
+          }
+        }
+      }
+    },
     "Up Next": {
       "localizations": {
         "ar": {
@@ -75806,6 +76026,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vues"
+          }
+        }
+      }
+    },
+    "Vinyl": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinyle"
           }
         }
       }
@@ -79046,6 +79276,26 @@
         }
       }
     },
+    "album page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "page album"
+          }
+        }
+      }
+    },
+    "artist page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "page artiste"
+          }
+        }
+      }
+    },
     "e.g., Remove slow songs, reorder by energy...": {
       "localizations": {
         "ar": {
@@ -79148,6 +79398,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "例如：移除慢歌、依能量重新排序…"
+          }
+        }
+      }
+    },
+    "releases": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sorties"
           }
         }
       }

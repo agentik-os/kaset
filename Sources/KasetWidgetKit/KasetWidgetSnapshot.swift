@@ -4,6 +4,7 @@ public struct KasetWidgetSnapshot: Codable, Equatable, Sendable {
     public enum Source: String, Codable, Sendable {
         case music
         case video
+        case bandcamp
     }
 
     public var source: Source

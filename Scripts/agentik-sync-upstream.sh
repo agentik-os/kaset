@@ -82,7 +82,7 @@ fi
 
 log "Running the fork's tests"
 if ! swift test --skip KasetUITests --no-parallel \
-  --filter "YouTubeChannelQueueTests|ChannelVideosParserTests|WatchNextCollaboratorTests|LocalizationCatalogParityTests" \
+  --filter "YouTubeChannelQueueTests|ChannelVideosParserTests|WatchNextCollaboratorTests|BandcampParserTests|LocalizationCatalogParityTests" \
   >"$ROOT/.build/agentik-sync-test.log" 2>&1; then
   git reset -q --hard "$BEFORE"
   fail "Fork tests fail after the merge; merge undone. See .build/agentik-sync-test.log"

@@ -64,6 +64,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @State private var whatsNewToPresent: PresentedWhatsNew?
     @State private var selectedSidebarPinnedItem: SidebarPinnedItem?
     @State private var contentResetID = UUID()
+    @State private var bandcampSection: BandcampSection = .discover
     @State private var guestRefreshTask: Task<Void, Never>?
     @State private var accountResolutionFailOpenGeneration: UInt64?
     @State private var hasRenderedAuthenticatedContent = false
@@ -496,6 +497,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         case .video:
             guard self.youtubeNavigationSelection == .home else { return }
             await self.youtubeStore.home.refresh()
+        case .bandcamp:
+            return
         }
     }
 
@@ -521,6 +524,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                             self.pinnedNavigationPaths[item.contentId] = NavigationPath()
                         }
                     )
+                } else if self.settings.appSource == .bandcamp {
+                    BandcampSidebar(selection: self.$bandcampSection)
                 } else {
                     YouTubeSidebar(
                         selection: self.$youtubeNavigationSelection,
@@ -536,6 +541,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                         pinnedItem: self.selectedSidebarPinnedItem,
                         client: self.client
                     )
+                } else if self.settings.appSource == .bandcamp {
+                    BandcampContentView(section: self.bandcampSection)
                 } else {
                     YouTubeContentView(
                         selection: self.youtubeNavigationSelection,

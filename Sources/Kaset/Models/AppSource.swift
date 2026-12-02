@@ -5,6 +5,8 @@ enum AppSource: String, CaseIterable, Identifiable {
 
     case video
 
+    case bandcamp
+
     var id: String {
         rawValue
     }
@@ -15,6 +17,8 @@ enum AppSource: String, CaseIterable, Identifiable {
             String(localized: "Music")
         case .video:
             String(localized: "YouTube")
+        case .bandcamp:
+            "Bandcamp"
         }
     }
 
@@ -24,6 +28,8 @@ enum AppSource: String, CaseIterable, Identifiable {
             "music.note"
         case .video:
             "play.rectangle.fill"
+        case .bandcamp:
+            "record.circle"
         }
     }
 }

@@ -17,10 +17,27 @@ final class PlaybackArbiter {
         youtubePlayerService.playbackWillStart = { [weak self] in
             self?.videoWillStartPlaying()
         }
+        BandcampPlayerService.shared.playbackWillStart = { [weak self] in
+            self?.bandcampWillStartPlaying()
+        }
+    }
+
+    func bandcampWillStartPlaying() {
+        self.activeSource = .bandcamp
+        if self.youtubePlayerService.isPlaying {
+            self.youtubePlayerService.pause()
+        }
+        let intent = self.playerService.beginMusicPlaybackIntent()
+        guard self.playerService.isPlaying || self.playerService.state == .loading else { return }
+        self.logger.info("Arbiter: pausing music for Bandcamp playback")
+        Task {
+            await self.playerService.pause(intent: intent)
+        }
     }
 
     func videoWillStartPlaying() {
         self.activeSource = .video
+        BandcampPlayerService.shared.pause()
         let intent = self.playerService.beginMusicPlaybackIntent()
 
         let hasActiveOrPendingMusic = self.playerService.isPlaying
@@ -37,6 +54,7 @@ final class PlaybackArbiter {
     func musicDidStartPlaying() {
         guard self.activeSource != .music else { return }
         self.activeSource = .music
+        BandcampPlayerService.shared.pause()
 
         guard self.youtubePlayerService.isPlaying else { return }
         self.logger.info("Arbiter: pausing video for music playback")

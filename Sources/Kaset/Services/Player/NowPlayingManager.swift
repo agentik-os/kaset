@@ -448,7 +448,7 @@ final class NowPlayingManager {
     }
 
     static func hasTransportTarget(player: PlayerService, routesToYouTubeVideo: Bool) -> Bool {
-        routesToYouTubeVideo || player.currentTrack != nil || player.currentEpisode != nil
+        routesToYouTubeVideo || BandcampPlayerService.shared.currentTrack != nil || player.currentTrack != nil || player.currentEpisode != nil
             || player.pendingPlayVideoId != nil || !player.queueEntries.isEmpty
     }
 
@@ -464,10 +464,40 @@ final class NowPlayingManager {
         }
     }
 
+    private var routesToBandcamp: Bool {
+        self.playbackArbiter?.activeSource == .bandcamp && BandcampPlayerService.shared.currentTrack != nil
+    }
+
+    private func handleBandcampCommand(_ payload: RemoteMusicCommandPayload) {
+        let bandcamp = BandcampPlayerService.shared
+        switch payload {
+        case .play:
+            bandcamp.resume()
+        case .pause:
+            bandcamp.pause()
+        case .togglePlayPause:
+            bandcamp.playPause()
+        case let .nextPrevious(direction), let .trackNavigation(direction):
+            if direction == .forward {
+                bandcamp.next()
+            } else {
+                bandcamp.previous()
+            }
+        case let .skip(interval, direction):
+            bandcamp.seek(to: bandcamp.progress + (direction == .forward ? interval : -interval))
+        case let .absoluteSeek(position):
+            bandcamp.seek(to: position)
+        }
+    }
+
     private func handleCapturedRemoteMusicCommand(
         _ capturedCommand: CapturedRemoteMusicCommand,
         player: PlayerService
     ) {
+        if self.routesToBandcamp {
+            self.handleBandcampCommand(capturedCommand.payload)
+            return
+        }
         switch capturedCommand.payload {
         case .play:
             if self.routesToYouTubeVideo, let youtube = self.youtubePlayerService {

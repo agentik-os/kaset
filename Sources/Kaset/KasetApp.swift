@@ -747,6 +747,8 @@ struct KasetApp: App {
             self.navigationSelection == .home
         case .video:
             self.youtubeNavigationSelection == .home
+        case .bandcamp:
+            false
         }
     }
 
