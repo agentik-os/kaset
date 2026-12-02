@@ -47,8 +47,10 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
 enum YouTubePlayerBarControl: String, PlayerBarCustomizableControl {
     case like
     case dislike
+    case previousVideo
     case seekBackward
     case seekForward
+    case nextVideo
     case volume
     case fullView
     case watchLater
@@ -66,6 +68,8 @@ enum YouTubePlayerBarControl: String, PlayerBarCustomizableControl {
         switch self {
         case .like: String(localized: "Like")
         case .dislike: String(localized: "Dislike")
+        case .previousVideo: String(localized: "Previous")
+        case .nextVideo: String(localized: "Next")
         case .seekBackward: String(localized: "Back 30 seconds")
         case .seekForward: String(localized: "Forward 30 seconds")
         case .volume: String(localized: "Volume")

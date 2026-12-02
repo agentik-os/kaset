@@ -287,6 +287,10 @@ struct YouTubePlayerBar: View {
 
     private var youtubeTransportControls: some View {
         HStack(spacing: 6) {
+            if self.isVisible(.previousVideo) {
+                self.youtubeTrackButton(isForward: false)
+            }
+
             if !self.isLive, self.isVisible(.seekBackward) {
                 self.youtubeSeekButton(isForward: false)
             }
@@ -311,6 +315,10 @@ struct YouTubePlayerBar: View {
 
             if !self.isLive, self.isVisible(.seekForward) {
                 self.youtubeSeekButton(isForward: true)
+            }
+
+            if self.isVisible(.nextVideo) {
+                self.youtubeTrackButton(isForward: true)
             }
 
             if self.isVisible(.volume) {
@@ -338,6 +346,30 @@ struct YouTubePlayerBar: View {
         .playerBarVolumeOverlay(isPresented: self.$showsVolumeOverlay) {
             self.youtubeVolumeOverlay
         }
+    }
+
+    private func youtubeTrackButton(isForward: Bool) -> some View {
+        PlayerBarIconButton(
+            action: {
+                HapticService.playback()
+                if isForward {
+                    Task {
+                        await self.youtubePlayer.skipForward()
+                    }
+                } else {
+                    self.youtubePlayer.skipBackward()
+                }
+            },
+            accessibilityLabel: isForward ? String(localized: "Next") : String(localized: "Previous"),
+            icon: {
+                Image(systemName: isForward ? "forward.fill" : "backward.fill")
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 18, height: 15)
+                    .foregroundStyle(.primary)
+            }
+        )
+        .help(isForward ? String(localized: "Next") : String(localized: "Previous"))
+        .disabled(self.youtubePlayer.currentVideo == nil)
     }
 
     private func youtubeSeekButton(isForward: Bool) -> some View {
