@@ -126,6 +126,7 @@ struct WatchNextData {
     let descriptionText: String?
     var isSubscribed: Bool?
     var commentsContinuation: String?
+    var collaborators: [YouTubeChannel]
 
     init(
         videoTitle: String?,
@@ -136,7 +137,8 @@ struct WatchNextData {
         chapters: [YouTubeChapter] = [],
         descriptionText: String? = nil,
         isSubscribed: Bool? = nil,
-        commentsContinuation: String? = nil
+        commentsContinuation: String? = nil,
+        collaborators: [YouTubeChannel] = []
     ) {
         self.videoTitle = videoTitle
         self.viewCountText = viewCountText
@@ -147,6 +149,7 @@ struct WatchNextData {
         self.descriptionText = descriptionText
         self.isSubscribed = isSubscribed
         self.commentsContinuation = commentsContinuation
+        self.collaborators = collaborators
     }
 
     static let empty = WatchNextData(

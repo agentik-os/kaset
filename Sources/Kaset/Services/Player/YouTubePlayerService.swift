@@ -165,6 +165,25 @@ final class YouTubePlayerService {
 
     private(set) var channelQueue: YouTubeChannelQueue?
 
+    private var resolvedChannels: [String: YouTubeChannel] = [:]
+
+    var currentChannel: YouTubeChannel? {
+        guard let video = self.currentVideo else { return nil }
+        if let resolved = self.resolvedChannels[video.videoId] {
+            return resolved
+        }
+        guard let channelId = video.channelId, !channelId.isEmpty else { return nil }
+        return YouTubeChannel(channelId: channelId, name: video.channelName ?? "")
+    }
+
+    func setResolvedChannel(_ channel: YouTubeChannel?, forVideoId videoId: String) {
+        guard let channel else { return }
+        if self.resolvedChannels.count > 200 {
+            self.resolvedChannels.removeAll()
+        }
+        self.resolvedChannels[videoId] = channel
+    }
+
     @ObservationIgnored private var pendingChannelQueue: YouTubeChannelQueue?
 
     private(set) var chapters: [YouTubeChapter] = []

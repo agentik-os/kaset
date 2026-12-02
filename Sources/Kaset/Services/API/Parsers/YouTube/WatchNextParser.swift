@@ -9,6 +9,7 @@ enum WatchNextParser {
         var viewCountText: String?
         var publishedText: String?
         var channel: YouTubeChannel?
+        var collaborators: [YouTubeChannel] = []
         var isSubscribed: Bool?
         var secondaryDescriptionText: String?
 
@@ -35,6 +36,12 @@ enum WatchNextParser {
                     as? [String: Any]
                 {
                     channel = Self.channel(fromVideoOwner: owner)
+                    let collaboration = Self.collaborators(fromVideoOwner: owner)
+                    collaborators = collaboration.map(\.channel)
+                    if channel == nil, let first = collaboration.first {
+                        channel = first.channel
+                        isSubscribed = first.isSubscribed
+                    }
                 }
                 if let subscribeButton = (secondaryInfo["subscribeButton"] as? [String: Any])?["subscribeButtonRenderer"]
                     as? [String: Any]
@@ -65,8 +72,93 @@ enum WatchNextParser {
             chapters: chapters,
             descriptionText: Self.descriptionText(of: data) ?? secondaryDescriptionText,
             isSubscribed: isSubscribed,
-            commentsContinuation: Self.commentsContinuation(of: data)
+            commentsContinuation: Self.commentsContinuation(of: data),
+            collaborators: collaborators
         )
+    }
+
+    static func collaborators(
+        fromVideoOwner owner: [String: Any]
+    ) -> [(channel: YouTubeChannel, isSubscribed: Bool?)] {
+        let dialog = (
+            (
+                (
+                    (owner["navigationEndpoint"] as? [String: Any])?["showDialogCommand"] as? [String: Any]
+                )?["panelLoadingStrategy"] as? [String: Any]
+            )?["inlineContent"] as? [String: Any]
+        )?["dialogViewModel"] as? [String: Any]
+        let list = (dialog?["customContent"] as? [String: Any])?["listViewModel"] as? [String: Any]
+        let items = list?["listItems"] as? [[String: Any]] ?? []
+
+        return items.compactMap { entry in
+            guard let item = entry["listItemViewModel"] as? [String: Any],
+                  let title = item["title"] as? [String: Any],
+                  let name = title["content"] as? String,
+                  let channelId = Self.collaboratorChannelId(item)
+            else {
+                return nil
+            }
+            let subtitleParts = ((item["subtitle"] as? [String: Any])?["content"] as? String)?
+                .components(separatedBy: "•")
+                .map(Self.strippingDirectionalMarks) ?? []
+            let handle = subtitleParts.first { $0.hasPrefix("@") }
+            let subscribers = subtitleParts.first { !$0.hasPrefix("@") && !$0.isEmpty }
+            let avatar = (
+                (item["leadingAccessory"] as? [String: Any])?["avatarViewModel"] as? [String: Any]
+            )?["image"] as? [String: Any]
+            let avatarURL = ((avatar?["sources"] as? [[String: Any]])?.last?["url"] as? String)
+                .flatMap(URL.init(string:))
+            return (
+                channel: YouTubeChannel(
+                    channelId: channelId,
+                    name: name,
+                    handle: handle,
+                    subscriberCountText: subscribers,
+                    thumbnailURL: avatarURL
+                ),
+                isSubscribed: Self.firstBool(forKey: "subscribed", in: item["trailingButtons"] as Any)
+            )
+        }
+    }
+
+    private static func collaboratorChannelId(_ item: [String: Any]) -> String? {
+        let runs = (item["title"] as? [String: Any])?["commandRuns"] as? [[String: Any]] ?? []
+        for run in runs {
+            let command = (run["onTap"] as? [String: Any])?["innertubeCommand"] as? [String: Any]
+            if let id = (command?["browseEndpoint"] as? [String: Any])?["browseId"] as? String {
+                return id
+            }
+        }
+        let avatar = (item["leadingAccessory"] as? [String: Any])?["avatarViewModel"] as? [String: Any]
+        let command = (avatar?["endpoint"] as? [String: Any])?["innertubeCommand"] as? [String: Any]
+        return (command?["browseEndpoint"] as? [String: Any])?["browseId"] as? String
+    }
+
+    private static func strippingDirectionalMarks(_ text: String) -> String {
+        text.unicodeScalars
+            .filter { !(0x200E ... 0x200F).contains($0.value) && !(0x2066 ... 0x2069).contains($0.value) }
+            .reduce(into: "") { $0.unicodeScalars.append($1) }
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func firstBool(forKey key: String, in value: Any) -> Bool? {
+        if let dict = value as? [String: Any] {
+            if let flag = dict[key] as? Bool {
+                return flag
+            }
+            for nested in dict.values {
+                if let found = Self.firstBool(forKey: key, in: nested) {
+                    return found
+                }
+            }
+        } else if let array = value as? [Any] {
+            for element in array {
+                if let found = Self.firstBool(forKey: key, in: element) {
+                    return found
+                }
+            }
+        }
+        return nil
     }
 
     static func chapters(of data: [String: Any]) -> [YouTubeChapter] {

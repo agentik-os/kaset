@@ -249,36 +249,15 @@ struct YouTubeWatchView: View {
             }
 
             if let channel = self.viewModel.data.channel {
+                let collaborators = self.viewModel.data.collaborators
                 HStack(spacing: 12) {
-                    NavigationLink(value: YouTubeRoute.channel(channelId: channel.channelId)) {
-                        HStack(spacing: 10) {
-                            CachedAsyncImage(
-                                url: channel.thumbnailURL,
-                                targetSize: CGSize(width: 36, height: 36)
-                            ) { image in
-                                image
-                                    .resizable()
-                                    .scaledToFill()
-                            } placeholder: {
-                                Circle().fill(.quaternary)
-                            }
-                            .frame(width: 36, height: 36)
-                            .clipShape(.circle)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(channel.name)
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(.primary)
-                                if let subscriberCountText = channel.subscriberCountText {
-                                    Text(subscriberCountText)
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
+                    if collaborators.count > 1 {
+                        ForEach(collaborators) { collaborator in
+                            self.channelLink(collaborator)
                         }
-                        .contentShape(Rectangle())
+                    } else {
+                        self.channelLink(channel)
                     }
-                    .buttonStyle(.plain)
 
                     if self.hasPersonalAccount {
                         self.subscribeButton
@@ -288,6 +267,39 @@ struct YouTubeWatchView: View {
                 }
             }
         }
+    }
+
+    private func channelLink(_ channel: YouTubeChannel) -> some View {
+        NavigationLink(value: YouTubeRoute.channel(channelId: channel.channelId)) {
+            HStack(spacing: 10) {
+                CachedAsyncImage(
+                    url: channel.thumbnailURL,
+                    targetSize: CGSize(width: 36, height: 36)
+                ) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    Circle().fill(.quaternary)
+                }
+                .frame(width: 36, height: 36)
+                .clipShape(.circle)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(channel.name)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    if let subscriberCountText = channel.subscriberCountText {
+                        Text(subscriberCountText)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(String(localized: "Go to channel"))
     }
 
     private var subscribeButton: some View {

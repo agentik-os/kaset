@@ -20,6 +20,7 @@ enum YouTubeWatchPlaybackLifecycle {
         }
         player.setUpNext(data.related)
         player.setChapters(data.chapters)
+        player.setResolvedChannel(data.channel, forVideoId: video.videoId)
         player.activeInlineVideoId = video.videoId
     }
 
@@ -28,6 +29,7 @@ enum YouTubeWatchPlaybackLifecycle {
         player: YouTubePlayerService,
         data: WatchNextData
     ) {
+        player.setResolvedChannel(data.channel, forVideoId: videoId)
         guard player.currentVideo?.videoId == videoId else { return }
         player.setUpNext(data.related)
         player.setChapters(data.chapters)

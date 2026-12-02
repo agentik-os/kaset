@@ -1,0 +1,27 @@
+# Agentik fork
+
+This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozercan/kaset) with extra features:
+
+- YouTube channel **Play all** with sorting and a channel-only queue ([ADR-0041](adr/0041-youtube-channel-queue.md)).
+- **Now Playing widget** for Notification Center and the desktop ([ADR-0042](adr/0042-desktop-widget.md)).
+- Watch page links to every channel of a collaboration video; the player bar's channel name falls back to the watch page's channel.
+
+## Following official updates
+
+`Scripts/agentik-sync-upstream.sh` merges official Kaset into `main`, so official changes arrive while the fork's features stay:
+
+1. fetches `upstream` (sozercan/kaset) and `origin` (agentik-os/kaset);
+2. merges `upstream/main`; on a conflict it aborts the merge, changes nothing, and posts a notification naming the files;
+3. builds and runs the fork's tests; on failure it undoes the merge;
+4. pushes `main` to `agentik-os/kaset` (skip with `--no-push`);
+5. packages the debug build and installs it into `/Applications/Kaset.app`. If Kaset is running, the build is staged and installed on the next run, unless `--install-now` is given, which quits Kaset first.
+
+A LaunchAgent (`~/Library/LaunchAgents/com.agentik.kaset-sync.plist`) runs it every Monday at 10:00 and logs to `~/Library/Logs/kaset-sync.log`. Run it by hand with:
+
+```bash
+Scripts/agentik-sync-upstream.sh            # merge, verify, push, install or stage
+Scripts/agentik-sync-upstream.sh --install-now
+launchctl kickstart gui/$(id -u)/com.agentik.kaset-sync
+```
+
+Sparkle automatic updates are disabled in the fork: the official appcast would replace the fork with the official build.

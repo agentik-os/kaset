@@ -149,3 +149,46 @@ struct ChannelVideosParserTests {
         #expect(ChannelVideosParser.integer(in: text) == expected)
     }
 }
+
+@Suite("Watch-next collaborators", .tags(.parser))
+struct WatchNextCollaboratorTests {
+    private static func collaborator(_ id: String, name: String, subscribed: Bool) -> [String: Any] {
+        [
+            "listItemViewModel": [
+                "title": [
+                    "content": name,
+                    "commandRuns": [["onTap": ["innertubeCommand": ["browseEndpoint": ["browseId": id]]]]],
+                ],
+                "subtitle": ["content": "\u{200E}\u{2068}@\(name)\u{2069} • \u{2068}9.66K subscribers\u{2069}"],
+                "leadingAccessory": ["avatarViewModel": ["image": ["sources": [["url": "https://yt3.ggpht.com/\(id)"]]]]],
+                "trailingButtons": ["buttons": [["subscribeButtonViewModel": ["subscribeState": ["subscribed": subscribed]]]]],
+            ],
+        ]
+    }
+
+    @Test("A collaboration video resolves every collaborating channel")
+    func parsesCollaborators() {
+        let owner: [String: Any] = [
+            "attributedTitle": ["content": "Automatic and trommel"],
+            "navigationEndpoint": ["showDialogCommand": ["panelLoadingStrategy": ["inlineContent": ["dialogViewModel": [
+                "customContent": ["listViewModel": ["listItems": [
+                    Self.collaborator("UC-one", name: "Automatic", subscribed: true),
+                    Self.collaborator("UC-two", name: "trommel", subscribed: false),
+                ]]],
+            ]]]]],
+        ]
+        let data: [String: Any] = [
+            "contents": ["twoColumnWatchNextResults": ["results": ["results": ["contents": [
+                ["videoSecondaryInfoRenderer": ["owner": ["videoOwnerRenderer": owner]]],
+            ]]]]],
+        ]
+
+        let parsed = WatchNextParser.parse(data)
+
+        #expect(parsed.collaborators.map(\.channelId) == ["UC-one", "UC-two"])
+        #expect(parsed.collaborators.first?.handle == "@Automatic")
+        #expect(parsed.collaborators.first?.subscriberCountText == "9.66K subscribers")
+        #expect(parsed.channel?.channelId == "UC-one")
+        #expect(parsed.isSubscribed == true)
+    }
+}

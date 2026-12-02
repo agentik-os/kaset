@@ -150,7 +150,7 @@ struct YouTubePlayerBar: View {
                             .frame(height: 11)
                     } else {
                         PlayerBarMetadataButton(
-                            text: self.youtubePlayer.currentVideo?.channelName ?? String(localized: "YouTube"),
+                            text: self.currentChannelName,
                             isEnabled: self.canNavigateToCurrentChannel,
                             action: self.openCurrentChannel
                         )
@@ -696,10 +696,17 @@ struct YouTubePlayerBar: View {
     }
 
     private var currentChannelId: String? {
-        guard let channelId = self.youtubePlayer.currentVideo?.channelId, !channelId.isEmpty else {
-            return nil
+        self.youtubePlayer.currentChannel?.channelId
+    }
+
+    private var currentChannelName: String {
+        if let name = self.youtubePlayer.currentVideo?.channelName, !name.isEmpty {
+            return name
         }
-        return channelId
+        if let name = self.youtubePlayer.currentChannel?.name, !name.isEmpty {
+            return name
+        }
+        return String(localized: "YouTube")
     }
 
     private func openCurrentChannel() {

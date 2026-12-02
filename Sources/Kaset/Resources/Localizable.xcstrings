@@ -25161,6 +25161,16 @@
         }
       }
     },
+    "Go to channel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aller à la chaîne"
+          }
+        }
+      }
+    },
     "Goes back to the previous track in Kaset.": {
       "localizations": {
         "ar": {

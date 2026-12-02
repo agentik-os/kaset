@@ -763,3 +763,4 @@
 "Channel queue %lld/%lld" = "File de la chaîne %lld/%lld";
 "Channel queue · %lld videos" = "File de la chaîne · %lld vidéos";
 "Stop the channel queue" = "Arrêter la file de la chaîne";
+"Go to channel" = "Aller à la chaîne";
