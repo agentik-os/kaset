@@ -20,6 +20,11 @@
 		<string>/Library/Application Support/Kaset Widget/</string>
 	</array>
 
+	<key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key>
+	<array>
+		<string>/Library/Application Support/Kaset DIGGER/</string>
+	</array>
+
 	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
 	<array>
 		<string>com.sertacozercan.Kaset-spks</string>

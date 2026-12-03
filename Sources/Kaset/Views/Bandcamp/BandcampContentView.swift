@@ -16,6 +16,16 @@ struct BandcampContentView: View {
         .onChange(of: self.section) { _, _ in
             self.path = NavigationPath()
         }
+        .onChange(of: BandcampNavigator.shared.requestID) { _, _ in
+            if let route = BandcampNavigator.shared.consume() {
+                self.path.append(route)
+            }
+        }
+        .task {
+            if let route = BandcampNavigator.shared.consume() {
+                self.path.append(route)
+            }
+        }
     }
 
     private var navigation: some View {

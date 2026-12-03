@@ -25,6 +25,14 @@ let package = Package(
             name: "api-explorer",
             targets: ["APIExplorer"]
         ),
+        .executable(
+            name: "kasetctl",
+            targets: ["kasetctl"]
+        ),
+        .executable(
+            name: "KasetDiggerHelper",
+            targets: ["KasetDiggerHelper"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.8.1"),
@@ -35,6 +43,7 @@ let package = Package(
             dependencies: [
                 "YouTubeAskCore",
                 "KasetWidgetKit",
+                "DiggerKit",
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
             exclude: [
@@ -118,6 +127,37 @@ let package = Package(
                 .enableExperimentalFeature("StrictConcurrency"),
             ]
         ),
+        .target(
+            name: "DiggerKit",
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableExperimentalFeature("StrictConcurrency"),
+            ]
+        ),
+        .executableTarget(
+            name: "kasetctl",
+            dependencies: ["DiggerKit"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+            ]
+        ),
+        .executableTarget(
+            name: "KasetDiggerHelper",
+            dependencies: ["DiggerKit"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+            ]
+        ),
+        .testTarget(
+            name: "DiggerKitTests",
+            dependencies: ["DiggerKit"],
+            resources: [
+                .process("Fixtures"),
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+            ]
+        ),
         .testTarget(
             name: "YouTubeAskCoreTests",
             dependencies: ["YouTubeAskCore"],
@@ -130,7 +170,7 @@ let package = Package(
         ),
         .testTarget(
             name: "KasetTests",
-            dependencies: ["Kaset"],
+            dependencies: ["Kaset", "DiggerKit"],
             exclude: [
                 "FoundationModelsOptimizedPromptIntegrationTests.swift",
                 "MusicIntentIntegrationTests.swift",

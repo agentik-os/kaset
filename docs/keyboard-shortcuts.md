@@ -33,6 +33,7 @@ Playback shortcuts are source-aware where both sources implement an equivalent a
 | `⌘K`     | Open Command Bar |
 | `⇧⌘R`    | Refresh Home suggestions |
 | `⇧⌘Y`    | Switch source (YouTube Music ⟷ YouTube) |
+| `⇧⌘D`    | Show or hide the DIGGER panel (all sources) |
 
 Navigation shortcuts route to the active source's equivalent destination:
 in YouTube mode, `⌘1`/`⌘2`/`⌘F` go to the YouTube Home/Explore/Search

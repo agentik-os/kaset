@@ -157,6 +157,7 @@ struct KasetApp: App {
         let youtubePlayer = YouTubePlayerService(webKitManager: webkit)
         youtubePlayer.youtubeClient = youtubeClient
         let arbiter = PlaybackArbiter(playerService: player, youtubePlayerService: youtubePlayer)
+        DiggerToolbox.shared.configure(client: client, playerService: player, youtubePlayerService: youtubePlayer, arbiter: arbiter)
 
         _authService = State(initialValue: auth)
         _webKitManager = State(initialValue: webkit)
@@ -461,6 +462,7 @@ struct KasetApp: App {
                 }
             }
 
+            DiggerCommands()
             CommandGroup(replacing: .sidebar) {
                 Button(String(localized: "Refresh")) {
                     self.homeRefreshRequestID += 1
@@ -883,6 +885,9 @@ struct SettingsView: View {
                 .tabItem {
                     Label(String(localized: "Digging"), systemImage: "record.circle")
                 }
+
+            DiggerSettingsTabView()
+                .tabItem { DiggerSettingsTabView.tabLabel }
 
             ExtensionsSettingsView()
                 .tabItem {
