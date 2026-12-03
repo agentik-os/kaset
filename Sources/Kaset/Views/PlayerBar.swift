@@ -832,7 +832,13 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             action: {
                 guard let track = self.playerService.currentTrack else { return }
                 HapticService.toggle()
-                VinylFinderPresenter.shared.present(VinylQuery(artist: track.artistsDisplay, title: track.title))
+                VinylFinderPresenter.shared.present(VinylQuery(
+                    artist: track.artistsDisplay,
+                    title: track.title,
+                    rawTitle: track.title,
+                    duration: self.playerService.duration > 0 ? self.playerService.duration : nil,
+                    versionSource: .youtubeMusic
+                ))
             },
             accessibilityLabel: String(localized: "Where to buy"),
             icon: {

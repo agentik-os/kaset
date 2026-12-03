@@ -1,0 +1,53 @@
+{
+  "artists": [
+    {
+      "anv": "",
+      "id": 3057,
+      "join": "",
+      "name": "Ricardo Villalobos",
+      "role": "",
+      "tracks": ""
+    }
+  ],
+  "country": "Germany",
+  "data_quality": "Needs Vote",
+  "format_quantity": 1,
+  "formats": [
+    {
+      "descriptions": [
+        "12\"",
+        "Reissue"
+      ],
+      "name": "Vinyl",
+      "qty": "1",
+      "text": "Transparent Purple"
+    }
+  ],
+  "id": 39149760,
+  "identifiers": [],
+  "labels": [
+    {
+      "catno": "RV-03",
+      "id": 260689,
+      "name": "Rawax"
+    }
+  ],
+  "released": "2026-10-26",
+  "title": "Heike",
+  "tracklist": [
+    {
+      "duration": "",
+      "position": "A",
+      "title": "Heike",
+      "type_": "track"
+    },
+    {
+      "duration": "",
+      "position": "B",
+      "title": "Heike (Mood Mix)",
+      "type_": "track"
+    }
+  ],
+  "uri": "https://www.discogs.com/release/39149760-Ricardo-Villalobos-Heike",
+  "year": 2026
+}

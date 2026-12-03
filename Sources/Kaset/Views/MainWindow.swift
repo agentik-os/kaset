@@ -61,6 +61,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     @State private var showLoginSheet = false
     @State private var vinylFinder = VinylFinderPresenter.shared
+    @State private var versionCheck = VersionCheckPresenter.shared
     @State private var diggingCapture = DiggingCaptureController.shared
     @State private var diggerPanel = DiggerPanelState.shared
     @State private var isCommandBarPresented = false
@@ -245,6 +246,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
         .sheet(item: self.$vinylFinder.query) { query in
             VinylFinderView(query: query)
+        }
+        .sheet(item: self.$versionCheck.session) { session in
+            VersionCheckView(model: session.model)
         }
         .sheet(item: self.$diggingCapture.editing) { request in
             DigQuickEditSheet(findID: request.id)

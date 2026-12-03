@@ -235,7 +235,10 @@ struct BandcampPlayerBar: View {
                     VinylFinderPresenter.shared.present(VinylQuery(
                         artist: track.artist,
                         title: track.albumTitle ?? track.title,
-                        sourceURL: track.albumURL
+                        sourceURL: track.albumURL,
+                        trackTitle: track.title,
+                        duration: track.duration > 0 ? track.duration : nil,
+                        versionSource: .bandcamp
                     ))
                 },
                 accessibilityLabel: String(localized: "Where to buy"),

@@ -1,0 +1,59 @@
+{
+  "artists": [
+    {
+      "anv": "",
+      "id": 3057,
+      "join": "",
+      "name": "Ricardo Villalobos",
+      "role": "",
+      "tracks": ""
+    }
+  ],
+  "country": "Germany",
+  "data_quality": "Needs Vote",
+  "format_quantity": 1,
+  "formats": [
+    {
+      "descriptions": [
+        "12\"",
+        "33 ⅓ RPM",
+        "45 RPM",
+        "Limited Edition",
+        "Reissue",
+        "Remastered"
+      ],
+      "name": "Vinyl",
+      "qty": "1",
+      "text": "Baby Blue"
+    }
+  ],
+  "id": 32840070,
+  "identifiers": [],
+  "labels": [
+    {
+      "catno": "RV-03",
+      "id": 260689,
+      "name": "Rawax"
+    }
+  ],
+  "master_id": 194211,
+  "notes": "Limited to 300 copies",
+  "released": "2025-01-13",
+  "title": "Heike",
+  "tracklist": [
+    {
+      "duration": "",
+      "position": "A",
+      "title": "Heike (Original Mix)",
+      "type_": "track"
+    },
+    {
+      "duration": "",
+      "position": "B",
+      "title": "Heike (Mood Mix)",
+      "type_": "track"
+    }
+  ],
+  "uri": "https://www.discogs.com/release/32840070-Ricardo-Villalobos-Heike",
+  "year": 2025
+}

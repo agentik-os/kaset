@@ -1,0 +1,78 @@
+{
+  "pagination": {
+    "items": 2,
+    "page": 1,
+    "pages": 1,
+    "per_page": 20
+  },
+  "results": [
+    {
+      "barcode": [],
+      "catno": "Lo-Fi Stereo-005",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "33 ⅓ RPM",
+        "White Label"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "33 ⅓ RPM",
+            "White Label"
+          ],
+          "name": "Vinyl",
+          "qty": "1"
+        }
+      ],
+      "id": 2771028,
+      "label": [
+        "Lo-Fi Stereo",
+        "Neuton",
+        "MPO",
+        "Dubplates & Mastering"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/2771028-Ricardo-Villalobos-Heike",
+      "year": "1998"
+    },
+    {
+      "barcode": [],
+      "catno": "Lo-Fi 005",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "33 ⅓ RPM"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "33 ⅓ RPM"
+          ],
+          "name": "Vinyl",
+          "qty": "1"
+        }
+      ],
+      "id": 105494,
+      "label": [
+        "Lo-Fi Stereo",
+        "MPO",
+        "Dubplates & Mastering",
+        "Neuton"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/105494-Ricardo-Villalobos-Heike",
+      "year": "1998"
+    }
+  ]
+}

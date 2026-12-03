@@ -9,6 +9,7 @@ struct DigFindInspector: View {
     @State private var store = DiggingMemoryStore.shared
     @State private var priceText = ""
     @AppStorage(VinylSettings.currencyKey) private var defaultCurrency = VinylSettings.defaultCurrency
+    @AppStorage(DiscogsWantlistSettings.enabledKey) private var wantlistEnabled = false
 
     var body: some View {
         if let find = self.store.find(id: self.findID) {
@@ -313,6 +314,17 @@ struct DigFindInspector: View {
             }
             if let id = find.subject.ids.discogsReleaseId, let url = URL(string: "https://www.discogs.com/release/\(id)") {
                 Link(String(localized: "Discogs release page"), destination: url)
+            }
+            if let pin = find.pinnedRelease {
+                PinnedReleaseBadge(pin: pin)
+            }
+            Button(String(localized: "Which record?")) {
+                VersionCheckPresenter.shared.present(VersionCheckRequest(find: find))
+            }
+            if self.wantlistEnabled {
+                Button(String(localized: "Add to Discogs wantlist")) {
+                    DiscogsWantlistController.shared.want(find: find)
+                }
             }
             Button(String(localized: "Where to buy")) {
                 VinylFinderPresenter.shared.present(VinylQuery(

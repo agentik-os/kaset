@@ -1,0 +1,383 @@
+{
+  "pagination": {
+    "items": 10,
+    "page": 1,
+    "pages": 1,
+    "per_page": 20
+  },
+  "results": [
+    {
+      "barcode": [],
+      "catno": "Lo-Fi Stereo-005",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "33 ⅓ RPM",
+        "White Label"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "33 ⅓ RPM",
+            "White Label"
+          ],
+          "name": "Vinyl",
+          "qty": "1"
+        }
+      ],
+      "id": 2771028,
+      "label": [
+        "Lo-Fi Stereo",
+        "Neuton",
+        "MPO",
+        "Dubplates & Mastering"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/2771028-Ricardo-Villalobos-Heike",
+      "year": "1998"
+    },
+    {
+      "barcode": [],
+      "catno": "Lo-Fi 005",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "33 ⅓ RPM"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "33 ⅓ RPM"
+          ],
+          "name": "Vinyl",
+          "qty": "1"
+        }
+      ],
+      "id": 105494,
+      "label": [
+        "Lo-Fi Stereo",
+        "MPO",
+        "Dubplates & Mastering",
+        "Neuton"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/105494-Ricardo-Villalobos-Heike",
+      "year": "1998"
+    },
+    {
+      "barcode": [],
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": [
+        "File",
+        "FLAC",
+        "Stereo"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "FLAC",
+            "Stereo"
+          ],
+          "name": "File",
+          "qty": "2",
+          "text": "24-bit/44.1kHz"
+        }
+      ],
+      "id": 33673155,
+      "label": [
+        "Rawax"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/33673155-Ricardo-Villalobos-Heike",
+      "year": "2025"
+    },
+    {
+      "barcode": [
+        "880319 2182 1 7",
+        "880319218217",
+        "LOFI 038-A-",
+        "LoFi 038 B"
+      ],
+      "catno": "LOFI STEREO 038",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "45 RPM",
+        "33 ⅓ RPM",
+        "Limited Edition",
+        "Reissue"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "45 RPM",
+            "33 ⅓ RPM",
+            "Limited Edition",
+            "Reissue"
+          ],
+          "name": "Vinyl",
+          "qty": "1"
+        }
+      ],
+      "id": 804439,
+      "label": [
+        "Lo-Fi Stereo",
+        "Lo-Fi Stereo",
+        "Lo-Fi Stereo",
+        "Kompakt Distribution",
+        "Rough Trade",
+        "Kompakt"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike (Original & Remix)",
+      "type": "release",
+      "uri": "/release/804439-Ricardo-Villalobos-Heike-Original-Remix",
+      "year": "2006"
+    },
+    {
+      "barcode": [
+        "RV-03A LHaudio.com",
+        "RV-03B"
+      ],
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "33 ⅓ RPM",
+        "45 RPM",
+        "Reissue",
+        "Remastered"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "33 ⅓ RPM",
+            "45 RPM",
+            "Reissue",
+            "Remastered"
+          ],
+          "name": "Vinyl",
+          "qty": "1"
+        }
+      ],
+      "id": 32640795,
+      "label": [
+        "Rawax",
+        "DBH Music",
+        "DBH Music",
+        "Manmade Mastering",
+        "LH Audio Services",
+        "Record Industry",
+        "Ricardo Villalobos RAWAX series"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/32640795-Ricardo-Villalobos-Heike",
+      "year": "2025"
+    },
+    {
+      "barcode": [],
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "Reissue"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "Reissue"
+          ],
+          "name": "Vinyl",
+          "qty": "1",
+          "text": "Transparent Purple"
+        }
+      ],
+      "id": 39149760,
+      "label": [
+        "Rawax",
+        "Ricardo Villalobos RAWAX series"
+      ],
+      "master_id": 0,
+      "master_url": null,
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/39149760-Ricardo-Villalobos-Heike",
+      "year": "2026"
+    },
+    {
+      "barcode": [],
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "33 ⅓ RPM",
+        "45 RPM",
+        "Limited Edition",
+        "Reissue",
+        "Remastered"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "33 ⅓ RPM",
+            "45 RPM",
+            "Limited Edition",
+            "Reissue",
+            "Remastered"
+          ],
+          "name": "Vinyl",
+          "qty": "1",
+          "text": "Purple"
+        }
+      ],
+      "id": 38967617,
+      "label": [
+        "Rawax",
+        "Ricardo Villalobos RAWAX series"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/38967617-Ricardo-Villalobos-Heike",
+      "year": "2026"
+    },
+    {
+      "barcode": [],
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": [
+        "Vinyl",
+        "12\"",
+        "33 ⅓ RPM",
+        "45 RPM",
+        "Limited Edition",
+        "Reissue",
+        "Remastered"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "12\"",
+            "33 ⅓ RPM",
+            "45 RPM",
+            "Limited Edition",
+            "Reissue",
+            "Remastered"
+          ],
+          "name": "Vinyl",
+          "qty": "1",
+          "text": "Baby Blue"
+        }
+      ],
+      "id": 32840070,
+      "label": [
+        "Rawax",
+        "Ricardo Villalobos RAWAX series"
+      ],
+      "master_id": 194211,
+      "master_url": "https://api.discogs.com/masters/194211",
+      "title": "Ricardo Villalobos - Heike",
+      "type": "release",
+      "uri": "/release/32840070-Ricardo-Villalobos-Heike",
+      "year": "2025"
+    },
+    {
+      "barcode": [],
+      "catno": "RX-BOX01",
+      "country": "Germany",
+      "format": [
+        "File",
+        "FLAC",
+        "Compilation"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "FLAC",
+            "Compilation"
+          ],
+          "name": "File",
+          "qty": "13",
+          "text": "16-bit/44.1kHz"
+        }
+      ],
+      "id": 36329596,
+      "label": [
+        "Rawax"
+      ],
+      "master_id": 4124170,
+      "master_url": "https://api.discogs.com/masters/4124170",
+      "title": "Ricardo Villalobos - RAWAX Collectors Box",
+      "type": "release",
+      "uri": "/release/36329596-Ricardo-Villalobos-RAWAX-Collectors-Box",
+      "year": "2025"
+    },
+    {
+      "barcode": [],
+      "catno": "RX-BOX01",
+      "country": "Germany",
+      "format": [
+        "Box Set",
+        "Compilation",
+        "Vinyl",
+        "12\"",
+        "Limited Edition"
+      ],
+      "formats": [
+        {
+          "descriptions": [
+            "Compilation"
+          ],
+          "name": "Box Set",
+          "qty": "1"
+        },
+        {
+          "descriptions": [
+            "12\"",
+            "Limited Edition"
+          ],
+          "name": "Vinyl",
+          "qty": "5",
+          "text": "Colored"
+        }
+      ],
+      "id": 36404347,
+      "label": [
+        "Rawax"
+      ],
+      "master_id": 4124170,
+      "master_url": "https://api.discogs.com/masters/4124170",
+      "title": "Ricardo Villalobos - RAWAX Collectors Box",
+      "type": "release",
+      "uri": "/release/36404347-Ricardo-Villalobos-RAWAX-Collectors-Box",
+      "year": "2025"
+    }
+  ]
+}

@@ -3,6 +3,8 @@ import SwiftUI
 struct VinylFinderView: View {
     @State private var model: VinylFinderModel
     @State private var tokenStore = DiscogsTokenStore.shared
+    @State private var versionCheck: VersionCheckSession?
+    @AppStorage(DiscogsWantlistSettings.enabledKey) private var wantlistEnabled = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -29,6 +31,9 @@ struct VinylFinderView: View {
             }
         }
         .frame(minWidth: 680, idealWidth: 760, minHeight: 560, idealHeight: 720)
+        .sheet(item: self.$versionCheck) { session in
+            VersionCheckView(model: session.model)
+        }
         .task {
             self.tokenStore.loadIfNeeded()
             await self.model.search()
@@ -66,7 +71,18 @@ struct VinylFinderView: View {
 
     private var discogsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            self.sectionTitle(String(localized: "Vinyl pressings on Discogs"), systemImage: "opticaldisc")
+            HStack {
+                self.sectionTitle(String(localized: "Vinyl pressings on Discogs"), systemImage: "opticaldisc")
+                Spacer()
+                Button {
+                    self.openVersionCheck(pinnedCandidateID: nil)
+                } label: {
+                    Label(String(localized: "Which record?"), systemImage: "square.stack.3d.down.right")
+                }
+                .buttonStyle(.borderless)
+                .disabled(!self.tokenStore.hasToken)
+                .help(String(localized: "Check which records carry the exact version you heard"))
+            }
 
             if !self.tokenStore.hasToken {
                 VStack(alignment: .leading, spacing: 8) {
@@ -146,6 +162,15 @@ struct VinylFinderView: View {
                 if let marketplaceURL = pressing.marketplaceURL {
                     Button(String(localized: "See copies for sale")) {
                         self.open(marketplaceURL)
+                    }
+                }
+                Divider()
+                Button(String(localized: "Which record is it?")) {
+                    self.openVersionCheck(pinnedCandidateID: pressing.id)
+                }
+                if self.wantlistEnabled {
+                    Button(String(localized: "Add to Discogs wantlist")) {
+                        DiscogsWantlistController.shared.want(pressing: pressing, request: self.model.versionCheckRequest())
                     }
                 }
                 if let label = pressing.labels.first {
@@ -287,6 +312,10 @@ struct VinylFinderView: View {
             URLQueryItem(name: "format", value: "Vinyl"),
         ]
         return components?.url
+    }
+
+    private func openVersionCheck(pinnedCandidateID: Int?) {
+        self.versionCheck = VersionCheckSession(model: VersionCheckModel(request: self.model.versionCheckRequest(pinnedCandidateID: pinnedCandidateID)))
     }
 
     private func open(_ url: URL?) {

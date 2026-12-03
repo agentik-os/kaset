@@ -1,0 +1,90 @@
+{
+  "artists": [
+    {
+      "anv": "Lil Louis",
+      "id": 789,
+      "join": "",
+      "name": "Lil' Louis",
+      "role": "",
+      "tracks": ""
+    }
+  ],
+  "country": "UK",
+  "data_quality": "Needs Vote",
+  "extraartists": [
+    {
+      "anv": "Lil Louis",
+      "id": 789,
+      "join": "",
+      "name": "Lil' Louis",
+      "role": "Written-By, Producer, Mixed By, Arranged By",
+      "tracks": ""
+    }
+  ],
+  "format_quantity": 1,
+  "formats": [
+    {
+      "descriptions": [
+        "12\"",
+        "45 RPM"
+      ],
+      "name": "Vinyl",
+      "qty": "1"
+    }
+  ],
+  "id": 5973,
+  "identifiers": [
+    {
+      "description": "Text",
+      "type": "Barcode",
+      "value": "0 42288 66751 3"
+    },
+    {
+      "description": "Scanned, UPC-A",
+      "type": "Barcode",
+      "value": "042288667513"
+    },
+    {
+      "description": "Side A, stamped",
+      "type": "Matrix / Runout",
+      "value": "FX 155 A-1U-1-1"
+    },
+    {
+      "description": "Side B, stamped",
+      "type": "Matrix / Runout",
+      "value": "FX 155 B-1U-1-1"
+    }
+  ],
+  "labels": [
+    {
+      "catno": "FX 115",
+      "id": 297,
+      "name": "FFRR"
+    },
+    {
+      "catno": "886 675-1",
+      "id": 297,
+      "name": "FFRR"
+    }
+  ],
+  "master_id": 9593,
+  "notes": "Brings \"U\" Music From The Mind\r\n\r\nWritten, produced, mixed & arranged for 7 Days Productions\r\n\r\n℗ 1989 Diamond Records\r\n© 1989 Diamond Records\r\n\r\nOriginal sound recording made by Diamond Records\r\n\r\nSimilar to [url=http://www.discogs.com/release/2019386]Lil Louis - French Kiss[/url], but this issue has a barcode and publisher is Copyright Control (instead of London Music).\r\n",
+  "released": "1989",
+  "title": "French Kiss",
+  "tracklist": [
+    {
+      "duration": "10:02",
+      "position": "A",
+      "title": "French Kiss",
+      "type_": "track"
+    },
+    {
+      "duration": "7:18",
+      "position": "B",
+      "title": "Wargames",
+      "type_": "track"
+    }
+  ],
+  "uri": "https://www.discogs.com/release/5973-Lil-Louis-French-Kiss",
+  "year": 1989
+}

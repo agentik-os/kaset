@@ -515,9 +515,11 @@ struct YouTubePlayerBar: View {
             action: {
                 guard let video = self.youtubePlayer.currentVideo else { return }
                 HapticService.toggle()
-                VinylFinderPresenter.shared.present(
-                    VinylQueryParser.query(fromVideoTitle: video.title, channelName: self.currentChannelName)
-                )
+                var query = VinylQueryParser.query(fromVideoTitle: video.title, channelName: self.currentChannelName)
+                query.rawTitle = VinylQueryParser.versionedTitle(fromVideoTitle: video.title, artist: query.artist)
+                query.duration = self.youtubePlayer.duration > 0 ? self.youtubePlayer.duration : nil
+                query.versionSource = .youtube
+                VinylFinderPresenter.shared.present(query)
             },
             accessibilityLabel: String(localized: "Where to buy"),
             icon: {

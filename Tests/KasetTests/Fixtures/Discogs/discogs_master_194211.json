@@ -1,0 +1,47 @@
+{
+  "artists": [
+    {
+      "anv": "",
+      "id": 3057,
+      "join": "",
+      "name": "Ricardo Villalobos",
+      "role": "",
+      "tracks": ""
+    }
+  ],
+  "id": 194211,
+  "main_release": 105494,
+  "title": "Heike",
+  "tracklist": [
+    {
+      "duration": "",
+      "extraartists": [
+        {
+          "anv": "",
+          "id": 32529,
+          "join": "",
+          "name": "Nelson Machado",
+          "role": "Remix",
+          "tracks": ""
+        }
+      ],
+      "position": "A1",
+      "title": "Heike (Nelson Machado Mix)",
+      "type_": "track"
+    },
+    {
+      "duration": "",
+      "position": "A2",
+      "title": "Heike (Original Mix)",
+      "type_": "track"
+    },
+    {
+      "duration": "",
+      "position": "B",
+      "title": "Heike (Villalobos Mood Mix)",
+      "type_": "track"
+    }
+  ],
+  "uri": "https://www.discogs.com/master/194211-Ricardo-Villalobos-Heike",
+  "year": 1998
+}

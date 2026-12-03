@@ -1,0 +1,101 @@
+{
+  "pagination": {
+    "items": 7,
+    "page": 1,
+    "pages": 1,
+    "per_page": 50
+  },
+  "versions": [
+    {
+      "catno": "Lo-Fi 005",
+      "country": "Germany",
+      "format": "12\", 33 ⅓ RPM",
+      "id": 105494,
+      "label": "Lo-Fi Stereo",
+      "major_formats": [
+        "Vinyl"
+      ],
+      "released": "1998",
+      "status": "Accepted",
+      "title": "Heike"
+    },
+    {
+      "catno": "Lo-Fi Stereo-005",
+      "country": "Germany",
+      "format": "12\", 33 ⅓ RPM, White Label",
+      "id": 2771028,
+      "label": "Lo-Fi Stereo",
+      "major_formats": [
+        "Vinyl"
+      ],
+      "released": "1998",
+      "status": "Accepted",
+      "title": "Heike"
+    },
+    {
+      "catno": "LOFI STEREO 038, LOFI STEREO #038",
+      "country": "Germany",
+      "format": "12\", 45 RPM, 33 ⅓ RPM, Limited Edition, Reissue",
+      "id": 804439,
+      "label": "Lo-Fi Stereo",
+      "major_formats": [
+        "Vinyl"
+      ],
+      "released": "2006",
+      "status": "Accepted",
+      "title": "Heike (Original & Remix)"
+    },
+    {
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": "12\", 33 ⅓ RPM, 45 RPM, Reissue, Remastered",
+      "id": 32640795,
+      "label": "Rawax",
+      "major_formats": [
+        "Vinyl"
+      ],
+      "released": "2025",
+      "status": "Accepted",
+      "title": "Heike"
+    },
+    {
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": "12\", 33 ⅓ RPM, 45 RPM, Limited Edition, Reissue, Remastered",
+      "id": 32840070,
+      "label": "Rawax",
+      "major_formats": [
+        "Vinyl"
+      ],
+      "released": "2025",
+      "status": "Accepted",
+      "title": "Heike"
+    },
+    {
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": "FLAC, Stereo",
+      "id": 33673155,
+      "label": "Rawax",
+      "major_formats": [
+        "File"
+      ],
+      "released": "2025",
+      "status": "Accepted",
+      "title": "Heike"
+    },
+    {
+      "catno": "RV-03",
+      "country": "Germany",
+      "format": "12\", 33 ⅓ RPM, 45 RPM, Limited Edition, Reissue, Remastered",
+      "id": 38967617,
+      "label": "Rawax",
+      "major_formats": [
+        "Vinyl"
+      ],
+      "released": "2026",
+      "status": "Accepted",
+      "title": "Heike"
+    }
+  ]
+}
