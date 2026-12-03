@@ -45,6 +45,10 @@ public struct DiggerToolError: Error, Codable, Hashable, Sendable {
         public static let timeout = "timeout"
         public static let badReply = "bad_reply"
         public static let usage = "usage"
+        public static let memoryDisabled = "memory_disabled"
+        public static let suggestionsDisabled = "suggestions_disabled"
+        public static let readOnly = "read_only"
+        public static let notSignedIn = "not_signed_in"
     }
 }
 
@@ -501,6 +505,11 @@ public enum DiggerToolPayload: Hashable, Sendable {
     case nowPlaying(DiggerNowPlaying)
     case page(DiggerPage)
     case action(DiggerActionResult)
+    case memory(DiggerMemoryResults)
+    case memoryWrite(DiggerMemoryWrite)
+    case influence(DiggerInfluenceList)
+    case forYou(DiggerForYouList)
+    case chores(DiggerChoreResult)
 
     public init?(tool: DiggerTool, result: DiggerJSON) {
         do {
@@ -521,8 +530,18 @@ public enum DiggerToolPayload: Hashable, Sendable {
                 self = try .nowPlaying(result.decode(DiggerNowPlaying.self))
             case .currentPage:
                 self = try .page(result.decode(DiggerPage.self))
-            case .playBandcamp, .openBandcamp, .playMusic, .queueMusic, .playback, .openWhereToBuy, .bandcampWishlistAdd:
+            case .playBandcamp, .openBandcamp, .playMusic, .queueMusic, .playback, .openWhereToBuy, .bandcampWishlistAdd, .likeCurrent:
                 self = try .action(result.decode(DiggerActionResult.self))
+            case .memorySearch:
+                self = try .memory(result.decode(DiggerMemoryResults.self))
+            case .memorySave, .crateSuggest:
+                self = try .memoryWrite(result.decode(DiggerMemoryWrite.self))
+            case .influenceList:
+                self = try .influence(result.decode(DiggerInfluenceList.self))
+            case .foryouList:
+                self = try .forYou(result.decode(DiggerForYouList.self))
+            case .dataChores:
+                self = try .chores(result.decode(DiggerChoreResult.self))
             }
         } catch {
             return nil

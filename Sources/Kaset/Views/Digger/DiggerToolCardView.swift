@@ -124,6 +124,8 @@ struct DiggerToolCardView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
+        default:
+            DiggerDiggingCardContent(payload: payload, origin: self.origin, visibleRows: Self.visibleRows)
         }
     }
 

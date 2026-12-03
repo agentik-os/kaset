@@ -35,7 +35,9 @@ final class ClaudeRunner {
     }
 
     func status(id: String) async -> DiggerHelperStatus {
-        let probe = await self.probe()
+        async let claudeProbe = self.probe()
+        async let codexProbe = CodexRunner.shared.probe()
+        let (probe, codex) = await (claudeProbe, codexProbe)
         return DiggerHelperStatus(
             id: id,
             claudePath: probe.claude?.path,
@@ -44,7 +46,10 @@ final class ClaudeRunner {
             subscription: probe.auth?.isSubscription ?? false,
             subscriptionType: probe.auth?.isSubscription == true ? probe.auth?.subscriptionType : nil,
             kasetctlPath: HelperEnvironment.kasetctlPath,
-            bundleID: HelperEnvironment.kasetBundleID
+            bundleID: HelperEnvironment.kasetBundleID,
+            codexPath: codex.codex?.path,
+            codexVersion: codex.version,
+            codexSubscription: codex.auth?.isSubscription ?? false
         )
     }
 

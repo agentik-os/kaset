@@ -27,6 +27,10 @@ enum HelperEnvironment {
         directory.appendingPathComponent(DiggerHelperProtocol.claudeDirectoryName, isDirectory: true)
     }
 
+    static var codexWorkingDirectory: URL {
+        directory.appendingPathComponent(DiggerHelperProtocol.codexDirectoryName, isDirectory: true)
+    }
+
     static var kasetHelpersDirectory: URL? {
         let bundleURL = Bundle.main.bundleURL
         guard bundleURL.pathExtension == "app" else { return nil }
@@ -50,7 +54,7 @@ enum HelperEnvironment {
 
     static func prepareDirectories() throws {
         let manager = FileManager.default
-        for url in [Self.directory, Self.claudeWorkingDirectory] {
+        for url in [Self.directory, Self.claudeWorkingDirectory, Self.codexWorkingDirectory] {
             try manager.createDirectory(at: url, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
         }
@@ -83,18 +87,32 @@ enum HelperEnvironment {
 
     static func findClaude() async -> URL? {
         let home = Self.home.path
-        let candidates = [
+        return await Self.findExecutable("claude", candidates: [
             "\(home)/.local/bin/claude",
             "/opt/homebrew/bin/claude",
             "/usr/local/bin/claude",
             "\(home)/.claude/local/claude",
-        ]
+        ])
+    }
+
+    static func findCodex() async -> URL? {
+        let home = Self.home.path
+        return await Self.findExecutable("codex", candidates: [
+            "\(home)/.local/bin/codex",
+            "\(home)/.local/node/bin/codex",
+            "/opt/homebrew/bin/codex",
+            "/usr/local/bin/codex",
+            "\(home)/.npm-global/bin/codex",
+        ])
+    }
+
+    private static func findExecutable(_ name: String, candidates: [String]) async -> URL? {
         if let path = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) {
             return URL(fileURLWithPath: path)
         }
         let result = await ChildProcess.capture(
             URL(fileURLWithPath: "/bin/zsh"),
-            arguments: ["-lc", "command -v claude"],
+            arguments: ["-lc", "command -v \(name)"],
             environment: Self.baseEnvironment(path: "/usr/bin:/bin:/usr/sbin:/sbin")
         )
         guard let result, result.status == 0 else { return nil }
@@ -123,9 +141,21 @@ enum HelperEnvironment {
             environment["HOME"] = Self.home.path
         }
         environment["PATH"] = path
-        for key in Self.removedEnvironmentKeys {
+        for key in Self.removedEnvironmentKeys + CodexCommand.removedEnvironmentKeys {
             environment.removeValue(forKey: key)
         }
+        return environment
+    }
+
+    static func codexEnvironment(codex: URL) -> [String: String] {
+        var path = [codex.deletingLastPathComponent().path]
+        let resolved = codex.resolvingSymlinksInPath().deletingLastPathComponent().path
+        if !path.contains(resolved) {
+            path.append(resolved)
+        }
+        path += ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+        var environment = Self.baseEnvironment(path: path.joined(separator: ":"))
+        environment["NO_COLOR"] = "1"
         return environment
     }
 
@@ -153,15 +183,21 @@ struct ChildProcessResult: Sendable {
 }
 
 enum ChildProcess {
-    static func capture(_ executable: URL, arguments: [String], environment: [String: String]) async -> ChildProcessResult? {
+    static func capture(
+        _ executable: URL,
+        arguments: [String],
+        environment: [String: String],
+        includeStandardError: Bool = false,
+        directory: URL = HelperEnvironment.claudeWorkingDirectory
+    ) async -> ChildProcessResult? {
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments
         process.environment = environment
-        process.currentDirectoryURL = HelperEnvironment.claudeWorkingDirectory
+        process.currentDirectoryURL = directory
         let output = Pipe()
         process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
+        process.standardError = includeStandardError ? output : FileHandle.nullDevice
         process.standardInput = FileHandle.nullDevice
         let exit = Self.exitStream(for: process)
         do {

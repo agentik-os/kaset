@@ -161,20 +161,27 @@ final class HelperSession {
                 self.send(.event(id: chat.id, event: .error(code: DiggerHelperErrorCode.badRequest, message: "Invalid chat request.")))
                 return
             }
-            guard !ClaudeRunner.shared.isBusy else {
+            guard !ClaudeRunner.shared.isBusy, !CodexRunner.shared.isBusy else {
                 self.send(.event(id: chat.id, event: .error(code: DiggerHelperErrorCode.busy, message: "DIGGER is already answering. Wait or press Stop.")))
                 return
             }
             self.ownedChatIDs.insert(chat.id)
             Task {
-                await ClaudeRunner.shared.run(chat) { event in
+                let emit: @MainActor (DiggerHelperEvent) -> Void = { event in
                     self.send(.event(id: chat.id, event: event))
+                }
+                switch chat.engine {
+                case .claude:
+                    await ClaudeRunner.shared.run(chat, emit: emit)
+                case .codex:
+                    await CodexRunner.shared.run(chat, emit: emit)
                 }
                 self.ownedChatIDs.remove(chat.id)
             }
         case let .cancel(id):
             if self.ownedChatIDs.contains(id) {
                 ClaudeRunner.shared.cancel(id: id)
+                CodexRunner.shared.cancel(id: id)
             }
         }
     }
@@ -203,6 +210,7 @@ final class HelperSession {
         self.closed = true
         for id in self.ownedChatIDs {
             ClaudeRunner.shared.cancel(id: id)
+            CodexRunner.shared.cancel(id: id)
         }
         self.connection.cancel()
         self.onClose(self)

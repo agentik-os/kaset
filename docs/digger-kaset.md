@@ -2,13 +2,14 @@
 
 ## What it is
 
-DIGGER is a crate-digging agent. Kaset gives it one tool set to search Bandcamp, read release pages, find similar artists and labels, look up vinyl pressings and record shops, and play music in Kaset. DIGGER can run in three engines, picked in Kaset → Settings → DIGGER:
+DIGGER is a crate-digging agent. Kaset gives it one tool set to search Bandcamp, read release pages, find similar artists and labels, look up vinyl pressings and record shops, play music in Kaset, and work with your digging memory, Influence and For you. DIGGER can run in four engines, picked in Kaset → Settings → DIGGER:
 
 - Grok Bot + DIGGER (default): the DIGGER agent in Grok Bot drives Kaset through the `kasetctl` command-line tool.
 - Claude (Anthropic subscription): Kaset's helper runs Claude Code with your subscription, limited to `kasetctl`.
+- OpenAI (Codex CLI, subscription): Kaset's helper runs `codex exec` with your ChatGPT plan. Codex gets Kaset's tools over MCP (`kasetctl mcp`) and nothing else: no shell, no files, no other MCP servers.
 - Ollama (local): a local model calls the same tools inside Kaset.
 
-Kaset never buys anything. "Buy" only opens the seller's page, and adding to the Bandcamp wishlist always asks you first inside Kaset.
+Kaset never buys anything. "Buy" only opens the seller's page. Adding to the Bandcamp wishlist and liking what is playing always ask you first inside Kaset.
 
 ## Setup
 
@@ -42,12 +43,21 @@ kasetctl queue VIDEO_ID --next                  # queue videoIds, at the end or 
 kasetctl pause | resume | toggle | next | previous   # control playback of the active source
 kasetctl where-to-buy --artist A --title T      # open Kaset's Where to buy sheet
 kasetctl wishlist-add https://x.bandcamp.com/album/y   # ask the user to add a release to their Bandcamp wishlist
+kasetctl memory "dub" --status all --limit 20   # search the digging memory: finds (with ids and links) and crates
+kasetctl memory-save --url https://x.bandcamp.com/track/y --reason "why" --source "bandcamp_similar on Z"   # save a find; or --now-playing, --video-id V, --find ID (adds a note)
+kasetctl crate-suggest --new "Sunday set" FIND_ID FIND_ID --reason "why" --source "memory"   # suggest finds for a crate (or give a crate id); the user accepts in Kaset
+kasetctl like                                   # ask the user to like what is playing (Bandcamp wishlist, YouTube Music or YouTube like)
+kasetctl influence --section all                # new releases from followed artists and labels, and influences to follow; --heard includes heard ones, --refresh reloads
+kasetctl foryou --limit 20                      # Bandcamp For you picks with reasons and sources
+kasetctl chores rank --scope memory --goal "peak-time techno"   # data chores on the local model: rank, dedup, tags or summary; --scope memory|influence|foryou
 
 Rules:
-- Use only URLs and videoIds that kasetctl returned. Never invent an artist, a label, a release, an id or a link.
-- Only https://bandcamp.com and https://*.bandcamp.com addresses work. Labels on their own domain give not_bandcamp_url; search for them instead.
+- Use only URLs, videoIds and find ids that kasetctl returned. Never invent an artist, a label, a release, an id or a link.
+- Bandcamp commands accept only https://bandcamp.com and https://*.bandcamp.com addresses. Labels on their own domain give not_bandcamp_url; search for them instead.
 - Kaset cannot buy anything. Never say you bought, ordered or paid for something. Give the seller links so the user can decide.
-- wishlist-add waits for the user's confirmation inside Kaset. The result status is added, already_wishlisted, declined or not_signed_in. Report declined as the user's choice and do not retry.
+- wishlist-add and like wait for the user's confirmation inside Kaset. wishlist-add answers added, already_wishlisted, declined or not_signed_in; like answers liked, already_liked, declined or saved_to_memory. Report declined as the user's choice and do not retry.
+- Check memory before suggesting records. memory-save always needs --reason and --source. Never claim the user liked, kept or bought something. Private notes stay hidden unless the user allows them.
+- There is no way to follow, unlike, remove from a wishlist, or delete finds and crates. Say so if asked.
 - If you get kaset_not_running, run open -b com.sertacozercan.Kaset only when the user asked you to start Kaset.
 - automation_denied means macOS blocked Grok Bot from controlling Kaset. Ask the user to allow Grok Bot in System Settings → Privacy & Security → Automation. If Grok Bot isn't listed there, macOS never asked; suggest DIGGER inside Kaset (Claude or Ollama engine) instead.
 - Keep answers short. List releases as "Artist - Title" with their URL.
@@ -56,3 +66,62 @@ Rules:
 ## How "Open DIGGER in Grok Bot" works
 
 The button in Kaset's DIGGER panel copies a short context (what is playing, the open Bandcamp page) to the clipboard and opens `grokbot://app/v1/prompt?id=<agent>&text=<context>`. Grok Bot first asks you to confirm, then pre-fills DIGGER's message box with the context and focuses it. If DIGGER already has a draft, Grok Bot keeps it and the context stays on the clipboard. Nothing is sent until you press Send in Grok Bot. If the link doesn't open, Kaset opens the DIGGER agent with `grokbot://app/v1/agent?id=<agent>` and you can paste the context.
+
+## Tools
+
+Every engine gets the same tools. `kasetctl tools` prints them with their JSON schemas, and each schema says whether the tool writes (`writes`: `none`, `local` or `account`) and whether Kaset asks you first (`confirmation`).
+
+| Tool | kasetctl | Writes | What it does |
+|------|----------|--------|--------------|
+| `now_playing` | `now-playing` | none | What is playing |
+| `current_page` | `page` | none | What Kaset shows |
+| `bandcamp_search` | `search` | none | Search Bandcamp |
+| `bandcamp_release` | `release` | none | Tracks, tags, formats and prices of a release |
+| `bandcamp_artist` | `artist` | none | An artist or label page and its releases |
+| `bandcamp_similar` | `similar` | none | Recommended releases and similar artists and labels |
+| `bandcamp_discover` | `discover` | none | Bandcamp Discover |
+| `find_vinyl` | `vinyl` | none | Discogs pressings, record shops and stores |
+| `music_search` | `music-search` | none | YouTube Music songs |
+| `play_bandcamp` | `play` | none | Play a Bandcamp release |
+| `open_bandcamp` | `open` | none | Show a Bandcamp page |
+| `play_music` | `music-play` | none | Play YouTube Music songs |
+| `queue_music` | `queue` | none | Queue YouTube Music songs |
+| `playback` | `pause`, `resume`, `toggle`, `next`, `previous` | none | Control playback |
+| `open_where_to_buy` | `where-to-buy` | none | Open the Where to buy sheet |
+| `bandcamp_wishlist_add` | `wishlist-add` | account, confirmed | Add a release to the Bandcamp wishlist |
+| `memory_search` | `memory` | none | Search your finds and crates |
+| `memory_save` | `memory-save` | local | Save a find with a reason and a source, or add a DIGGER note to a find |
+| `crate_suggest` | `crate-suggest` | local | Suggest finds for a crate; you accept or dismiss them |
+| `like_current` | `like` | account, confirmed | ♥ what is playing |
+| `influence_list` | `influence` | none | New releases from who you follow, and influences to follow |
+| `foryou_list` | `foryou` | none | Bandcamp For you picks with reasons |
+| `data_chores` | `chores` | none | Rank, dedup, tag summary or summary, on the local model |
+
+### Digging memory
+
+- `memory_search` reads finds and crates. Your private "why" notes stay out unless you turn on "Share my private notes (why) with DIGGER" in Settings → Digging. If you turn off "Let DIGGER read my digging memory", the memory tools answer `memory_disabled`; if you turn off "Let DIGGER add suggestions", `memory_save` and `crate_suggest` answer `suggestions_disabled`.
+- `memory_save` creates a find marked as a DIGGER suggestion (verdict "To relisten", not liked), or adds a note to a find you already have. It never changes liked, verdict, owned or your own notes. Saving needs `reason` and `source`, and a URL or videoId that a tool returned. URLs may be on Bandcamp, YouTube, YouTube Music or Discogs.
+- `crate_suggest` adds pending suggestions to a crate (or a new crate). Nothing moves into the crate until you accept it.
+- There are no tools to delete finds or crates, or to edit them.
+
+### Like
+
+`like_current` takes no arguments, so it can only act on what is playing. Kaset shows an alert first, with Cancel as the default button, and checks that the track has not changed when you answer. On Bandcamp the like adds the release to your wishlist, on YouTube Music and YouTube it adds a like, and every like is also saved to Finds. The answer is `liked`, `already_liked`, `declined` or `saved_to_memory` (signed out, so only Finds changed). DIGGER can never unlike.
+
+### Influence and For you
+
+`influence_list` and `foryou_list` read the same data as the Influence and For you pages, through the shared Bandcamp request limiter and caches. When nothing is loaded yet, Kaset loads it and waits up to 150 seconds; a slower load answers `status: loading` with what is ready so far. Following an influence stays a button in Kaset: DIGGER cannot follow.
+
+### Data chores
+
+`data_chores` ranks a list for a goal, finds duplicates, counts tags or writes a short summary. The list is your memory, your Influence releases or your For you picks. When Ollama is running and "Run data chores on Ollama" is on (Settings → DIGGER), Kaset sends the list to the local model with `format: "json"` and keeps only refs that were in the list. Otherwise, or when the model's answer can't be used, it uses built-in rules. The answer says which engine ran (`ollama:<model>` or `builtin`). Cloud engines can call it, so long lists are sorted on your Mac.
+
+## OpenAI (Codex CLI)
+
+1. Install the Codex CLI and sign in with your ChatGPT plan: `codex login`. Kaset checks `codex login status` before every chat and refuses API-key sign-ins.
+2. Install the helper in Kaset → Settings → DIGGER (the same helper as Claude).
+3. Pick "OpenAI (Codex CLI, subscription)" as the engine. Leave the model empty for Codex's default.
+
+The helper runs `codex exec --json` in an empty folder with `--ignore-user-config`, `--ignore-rules`, `--disable shell_tool`, `sandbox_mode="read-only"` and `approval_policy="never"`. Kaset's tools come from one MCP server, `kasetctl mcp`, whose calls are pre-approved. The environment has no `OPENAI_API_KEY` or `CODEX_API_KEY`. If Codex ever reports a shell command, a file change or another MCP server, the helper stops the run. Later turns use `codex exec resume <thread id>`.
+
+`kasetctl mcp` serves the same tools over MCP on stdin and stdout, so any MCP client on this Mac can use DIGGER's tools with the same rules.

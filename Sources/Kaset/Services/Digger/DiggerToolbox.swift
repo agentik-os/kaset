@@ -26,6 +26,22 @@ final class DiggerToolbox {
         try await BandcampAccount.shared.toggleWishlist(album)
     }
 
+    var memoryStore: DiggingMemoryStore = .shared
+
+    var memoryAccess: @MainActor () -> DiggingMemorySettings.AgentAccess = { .current() }
+
+    var likeTarget: @MainActor (DiggerContextProvider) -> DiggerLikeTarget? = { DiggerToolbox.liveLikeTarget($0) }
+
+    var confirmLike: @MainActor (DiggerLikeTarget, DiggerOrigin) async -> Bool = { target, origin in
+        await DiggerConfirmation.confirmLike(target, origin: origin)
+    }
+
+    var choresOnOllama: @MainActor () -> Bool = { DiggerSettings.shared.choresOnOllama }
+
+    var choreModel: @MainActor () async -> String? = { await DiggerToolbox.liveChoreModel() }
+
+    var runChore: @MainActor (OllamaChatRequest) async throws -> String = { try await DiggerToolbox.liveRunChore($0) }
+
     private let logger = DiagnosticsLogger.scripting
 
     init(log: DiggerActivityLog = .shared) {
@@ -105,6 +121,11 @@ final class DiggerToolbox {
             return try await .success(tool: tool, payload: self.findVinyl(artist: artist, title: title))
         case let .musicSearch(query, limit):
             return try await .success(tool: tool, payload: self.musicSearch(query, limit: limit))
+        case .memorySearch, .memorySave, .crateSuggest, .likeCurrent, .influenceList, .foryouList, .dataChores:
+            guard let envelope = try await self.runDigging(call, origin: origin) else {
+                throw DiggerToolError.unknownTool(tool)
+            }
+            return envelope
         default:
             return try await .success(tool: tool, payload: self.runAction(call, origin: origin))
         }
