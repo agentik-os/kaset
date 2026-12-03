@@ -1,4 +1,4 @@
-# ADR-0056: Quick play on covers, and downloading Bandcamp purchases
+# ADR-0065: Quick play on covers, and downloading Bandcamp purchases
 
 ## Status
 
