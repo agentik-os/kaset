@@ -6,15 +6,14 @@ struct BandcampContentView: View {
 
     var body: some View {
         self.navigation
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                BandcampPlayerBar { albumURL in
-                    self.path.append(BandcampRoute.album(albumURL))
-                }
-            }
             .tint(BandcampStyle.accent)
         .onChange(of: self.section) { _, _ in
             self.path = NavigationPath()
         }
+    }
+
+    private func openAlbum(_ albumURL: URL) {
+        self.path.append(BandcampRoute.album(albumURL))
     }
 
     private var navigation: some View {
@@ -38,15 +37,19 @@ struct BandcampContentView: View {
                 }
             }
             .id(self.section)
+            .bandcampPlayerBarInset(onOpenAlbum: self.openAlbum)
             .navigationDestination(for: BandcampRoute.self) { route in
-                switch route {
-                case let .album(url):
-                    BandcampAlbumView(url: url)
-                case let .fan(url):
-                    BandcampFanView(url: url)
-                case let .band(url):
-                    BandcampBandView(url: url)
+                Group {
+                    switch route {
+                    case let .album(url):
+                        BandcampAlbumView(url: url)
+                    case let .fan(url):
+                        BandcampFanView(url: url)
+                    case let .band(url):
+                        BandcampBandView(url: url)
+                    }
                 }
+                .bandcampPlayerBarInset(onOpenAlbum: self.openAlbum)
             }
         }
     }
@@ -197,5 +200,13 @@ extension BandcampItem {
         lhs.host()?.lowercased() == rhs.host()?.lowercased()
             && lhs.path().trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             == rhs.path().trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    }
+}
+
+extension View {
+    func bandcampPlayerBarInset(onOpenAlbum: @escaping (URL) -> Void) -> some View {
+        self.safeAreaInset(edge: .bottom, spacing: 0) {
+            BandcampPlayerBar(onOpenAlbum: onOpenAlbum)
+        }
     }
 }

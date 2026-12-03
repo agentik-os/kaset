@@ -6,7 +6,6 @@ struct BandcampPlayerBar: View {
     private static let hiddenDetailsBreakpoint: CGFloat = 560
     private static let hiddenDetailsLeadingInset: CGFloat = 16
     private static let optionCount = 3
-    static let reservedHeight: CGFloat = 68
 
     let onOpenAlbum: (URL) -> Void
 
