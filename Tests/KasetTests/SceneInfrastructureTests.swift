@@ -18,6 +18,34 @@ struct SceneResidentAdvisorQueryTests {
         #expect(ResidentAdvisorQueries.aliasCount(ResidentAdvisorQueries.artistEvents(slugCount: 25, kind: .upcoming, limit: 20)) == 10)
     }
 
+    @Test("Id and date arguments are validated literals")
+    func literalArguments() {
+        let listings = ResidentAdvisorQueries.eventListings(
+            area: 44,
+            from: SceneDay(year: 2026, month: 12, day: 3),
+            to: SceneDay(year: 2026, month: 12, day: 6),
+            page: 0
+        )
+        #expect(listings.contains("areas:{ eq:44 }"))
+        #expect(listings.contains(#"listingDate:{ gte:"2026-12-03", lte:"2026-12-06" }"#))
+        #expect(listings.contains("page:1,"))
+        #expect(!listings.contains("$"))
+        #expect(ResidentAdvisorQueries.eventDetail(id: 2_556_827).contains("event(id:2556827)"))
+        #expect(!ResidentAdvisorQueries.promoter(id: 1697).contains("$"))
+        #expect(!ResidentAdvisorQueries.venue(id: 5031).contains("$"))
+    }
+
+    @Test("GraphQL errors without data are reported, partial data is kept")
+    func graphQLErrors() throws {
+        let failed: [String: Any] = ["errors": [["message": "Variable of type DateTime! is not valid"]], "data": NSNull()]
+        #expect(throws: SceneSourceError.parse) {
+            try ResidentAdvisorClient.checkErrors(failed)
+        }
+        let partial: [String: Any] = ["errors": [["message": "a1 not found"]], "data": ["a0": ["id": "1"], "a1": NSNull()]]
+        try ResidentAdvisorClient.checkErrors(partial)
+        try ResidentAdvisorClient.checkErrors(["data": ["a0": NSNull()]])
+    }
+
     @Test("Mutations and user fields are refused")
     func refusals() {
         #expect(!ResidentAdvisorQueries.isReadOnly("mutation { follow(id: 1) }"))
@@ -189,6 +217,54 @@ struct SceneHTTPClientTests {
         _ = try await client.getJSON(url)
         #expect(calls.withLock { $0 } == 2)
         #expect(waits.withLock { $0 }.contains { $0 > .seconds(1) })
+    }
+
+    @Test("A cancelled wait gives its slot back")
+    func cancelledWaitRefunds() async throws {
+        let session = MockURLProtocol.makeMockSession { request in
+            let url = try #require(request.url)
+            let response = try #require(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil))
+            return (response, Data("{}".utf8))
+        }
+        let cancelNext = Mutex(false)
+        let client = SceneHTTPClient(
+            session: session,
+            policies: ["ra.co": .init(interval: .seconds(2), windowLimit: 30)],
+            sleep: { _ in
+                if cancelNext.withLock({ $0 }) {
+                    throw CancellationError()
+                }
+            }
+        )
+        let url = try #require(URL(string: "https://ra.co/graphql"))
+        _ = try await client.postGraphQL(url, query: ResidentAdvisorQueries.areas, variables: ["t": .string("Paris")])
+        #expect(await client.reservedStampCount(for: "ra.co") == 1)
+        cancelNext.withLock { $0 = true }
+        await #expect(throws: CancellationError.self) {
+            _ = try await client.postGraphQL(url, query: ResidentAdvisorQueries.areas, variables: ["t": .string("Paris")])
+        }
+        #expect(await client.reservedStampCount(for: "ra.co") == 1)
+        #expect(await client.requestCount == 1)
+    }
+
+    @Test("A wait longer than the host allows is reported instead of slept")
+    func longWaitIsRefused() async throws {
+        let session = MockURLProtocol.makeMockSession { request in
+            let url = try #require(request.url)
+            let response = try #require(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil))
+            return (response, Data("{}".utf8))
+        }
+        let client = SceneHTTPClient(
+            session: session,
+            policies: ["ra.co": .init(interval: .milliseconds(1), windowLimit: 1, maxWait: .seconds(5))],
+            sleep: { _ in }
+        )
+        let url = try #require(URL(string: "https://ra.co/graphql"))
+        _ = try await client.postGraphQL(url, query: ResidentAdvisorQueries.areas, variables: ["t": .string("Paris")])
+        await #expect(throws: SceneSourceError.rateLimited) {
+            _ = try await client.postGraphQL(url, query: ResidentAdvisorQueries.areas, variables: ["t": .string("Paris")])
+        }
+        #expect(await client.requestCount == 1)
     }
 
     @Test("Refusals and non-query documents raise errors")

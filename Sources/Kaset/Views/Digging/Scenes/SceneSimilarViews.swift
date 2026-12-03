@@ -149,6 +149,7 @@ struct BandcampSceneSection: View {
 
     @State private var similar = SceneLoader<SceneSimilarResult>()
     @State private var shows: [SceneEvent] = []
+    @State private var isDeep = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -165,20 +166,34 @@ struct BandcampSceneSection: View {
                 }
             }
             SceneSimilarSection(result: self.similar.value, isLoading: self.similar.isLoading || self.isLoadingRecommendations)
+            if self.similar.value?.usesDiscogs == true {
+                DiscogsAttribution()
+            }
             HStack(spacing: 10) {
                 NavigationLink(value: self.band.isLabel ? SceneRoute.label(self.labelRef) : SceneRoute.artist(self.ref)) {
                     Label(String(localized: "Explore the scene"), systemImage: "point.3.connected.trianglepath.dotted")
                 }
                 .buttonStyle(.bordered)
+                if !self.isDeep {
+                    Button {
+                        self.isDeep = true
+                    } label: {
+                        Label(String(localized: "More reasons"), systemImage: "sparkle.magnifyingglass")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(self.similar.isLoading || self.isLoadingRecommendations)
+                    .help(String(localized: "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"))
+                }
                 SceneLinkOutMenu(query: self.band.name)
             }
         }
         .task(id: self.band.url) {
+            self.isDeep = false
             await self.loadShows()
         }
-        .task(id: "\(self.band.url.absoluteString)|\(self.isLoadingRecommendations)") {
+        .task(id: "\(self.band.url.absoluteString)|\(self.isLoadingRecommendations)|\(self.isDeep)") {
             guard !self.isLoadingRecommendations else { return }
-            await self.loadSimilar()
+            await self.loadSimilar(deep: self.isDeep)
         }
     }
 
@@ -203,7 +218,7 @@ struct BandcampSceneSection: View {
         self.shows = events.filter { $0.isUpcoming(today: today) }.sorted { ($0.day ?? today) < ($1.day ?? today) }
     }
 
-    private func loadSimilar() async {
+    private func loadSimilar(deep: Bool) async {
         let sellers = BandcampRecommendationsParser.similarSellers(
             from: self.recommendations,
             excludingHosts: Set([self.band.url.host()?.lowercased()].compactMap(\.self))
@@ -214,15 +229,19 @@ struct BandcampSceneSection: View {
         let url = self.band.url
         let repository = SceneRepository.shared
         let roster = isLabel ? await BandcampClient.shared.labelArtists(at: self.band.url).map(\.title) : []
-        await self.similar.load(key: self.band.url.absoluteString) {
-            let artist: SceneArtist? = isLabel ? nil : await repository.resolve(ref)
+        await self.similar.load(key: "\(self.band.url.absoluteString)|\(deep)") {
+            var artist: SceneArtist?
+            if !isLabel {
+                artist = deep ? await repository.resolve(ref) : await repository.store.artist(ref.key) ?? SceneArtist(ref: ref, resolvedAt: .distantPast)
+            }
             return await repository.similar(
                 subjectName: name,
                 isLabel: isLabel,
                 artist: artist,
                 recommendations: sellers,
                 roster: roster,
-                subjectURL: url
+                subjectURL: url,
+                deep: deep
             )
         }
     }

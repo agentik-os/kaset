@@ -10,6 +10,18 @@ final class SceneLoader<Value: Sendable> {
 
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var taskKey: String?
+    @ObservationIgnored private var previewKey: String?
+
+    func preview(_ value: Value, key: String) {
+        guard self.loadedKey != key || self.value == nil else { return }
+        self.value = value
+        self.previewKey = key
+    }
+
+    func replace(_ value: Value, key: String) {
+        guard self.loadedKey == key else { return }
+        self.value = value
+    }
 
     func load(key: String, force: Bool = false, _ work: @escaping @Sendable () async -> Value) async {
         if !force, self.loadedKey == key, self.value != nil {
@@ -20,7 +32,7 @@ final class SceneLoader<Value: Sendable> {
             return
         }
         self.task?.cancel()
-        if self.loadedKey != key {
+        if self.loadedKey != key, self.previewKey != key {
             self.value = nil
         }
         self.isLoading = true
@@ -30,6 +42,7 @@ final class SceneLoader<Value: Sendable> {
             guard !Task.isCancelled, let self, self.taskKey == key else { return }
             self.value = result
             self.loadedKey = key
+            self.previewKey = nil
             self.isLoading = false
             self.task = nil
             self.taskKey = nil
@@ -71,6 +84,14 @@ final class NextNightsModel {
             let seeds = await Self.seeds(force: force, repository: repository, youtubeClient: youtubeClient)
             let places = SceneSettings.homePlaces
             let scope = SceneSettings.scope
+            if self?.result == nil {
+                let cached = await repository.nextNights(seeds: seeds, places: places, scope: scope, force: false, refresh: false)
+                guard !Task.isCancelled, let self else { return }
+                if self.result == nil, !(cached.plan.nights.isEmpty && cached.plan.festivals.isEmpty) {
+                    self.result = cached
+                    self.seedCount = seeds.count
+                }
+            }
             let result = await repository.nextNights(seeds: seeds, places: places, scope: scope, force: force)
             guard !Task.isCancelled, let self else { return }
             self.result = result
@@ -133,6 +154,7 @@ final class ScenesHomeModel {
     private(set) var searchedQuery = ""
 
     @ObservationIgnored private let repository: SceneRepository
+    @ObservationIgnored private var searchGeneration = 0
 
     init(repository: SceneRepository = .shared) {
         self.repository = repository
@@ -148,18 +170,22 @@ final class ScenesHomeModel {
 
     func search(_ query: String) async {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed != self.searchedQuery else { return }
+        guard trimmed != self.searchedQuery || (self.isSearching && trimmed.count < 2) else { return }
+        self.searchGeneration += 1
+        let generation = self.searchGeneration
         guard trimmed.count >= 2 else {
             self.results = SceneSearchResults()
             self.searchedQuery = trimmed
+            self.isSearching = false
             return
         }
         self.isSearching = true
         let results = await self.repository.search(trimmed)
+        guard generation == self.searchGeneration else { return }
+        defer { self.isSearching = false }
         guard !Task.isCancelled else { return }
         self.results = results
         self.searchedQuery = trimmed
-        self.isSearching = false
     }
 }
 

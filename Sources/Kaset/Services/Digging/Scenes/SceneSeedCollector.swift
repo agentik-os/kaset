@@ -71,9 +71,17 @@ enum SceneSeedCollector {
         if let youtubeClient, enabled.contains(.ytSubscriptions),
            let channels = try? await youtubeClient.getSubscribedChannels()
         {
-            candidates += channels.prefix(Self.bandcampLimit).map { SceneSeedCandidate(name: $0.name, origin: .ytSubscriptions) }
+            candidates += channels.prefix(Self.bandcampLimit).compactMap { channel in
+                Self.artistName(fromChannel: channel.name).map { SceneSeedCandidate(name: $0, origin: .ytSubscriptions) }
+            }
         }
         return SceneSeedRanker.seeds(from: candidates, enabled: enabled)
+    }
+
+    nonisolated static func artistName(fromChannel name: String) -> String? {
+        guard let range = name.range(of: #"\s+-\s+Topic$"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        let artist = name[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
+        return artist.isEmpty ? nil : artist
     }
 
     static func memoryCandidates() -> [SceneSeedCandidate] {
@@ -83,7 +91,7 @@ enum SceneSeedCollector {
             default: find.subject.artist
             }
             guard let name, !name.isEmpty else { return nil }
-            let bandcamp = find.subject.ids.bandcampAlbumURL ?? find.subject.ids.bandcampTrackURL
+            let bandcamp = find.subject.kind == .artist ? find.subject.ids.bandcampAlbumURL ?? find.subject.ids.bandcampTrackURL : nil
             return SceneSeedCandidate(
                 name: name,
                 origin: .diggingMemory,

@@ -45,6 +45,7 @@ actor SceneHTTPClient {
         var interval: Duration
         var windowLimit: Int?
         var window: Duration = .seconds(600)
+        var maxWait: Duration?
     }
 
     static let shared = SceneHTTPClient()
@@ -52,7 +53,7 @@ actor SceneHTTPClient {
 
     static let defaultPolicies: [String: HostPolicy] = [
         "musicbrainz.org": HostPolicy(interval: .milliseconds(1100)),
-        "ra.co": HostPolicy(interval: .seconds(2), windowLimit: 30),
+        "ra.co": HostPolicy(interval: .seconds(2), windowLimit: 30, maxWait: .seconds(20)),
     ]
 
     private let session: URLSession
@@ -148,21 +149,47 @@ actor SceneHTTPClient {
     private func reserveSlot(for host: String) async throws {
         let policy = self.policy(for: host)
         let now = self.clock.now
-        var start = max(now, self.nextAllowed[host] ?? now)
+        let previousNext = self.nextAllowed[host]
+        var start = max(now, previousNext ?? now)
+        var stamps: [ContinuousClock.Instant] = []
         if let limit = policy.windowLimit {
-            var stamps = (self.windowStamps[host] ?? []).filter { start - $0 < policy.window }
+            stamps = (self.windowStamps[host] ?? []).filter { start - $0 < policy.window }
             if stamps.count >= limit, let oldest = stamps.first {
                 start = max(start, oldest + policy.window)
-                stamps.removeFirst()
             }
+        }
+        let wait = start - now
+        if let maxWait = policy.maxWait, wait > maxWait {
+            throw SceneSourceError.rateLimited
+        }
+        if policy.windowLimit != nil {
+            stamps = stamps.filter { start - $0 < policy.window }
             stamps.append(start)
             self.windowStamps[host] = stamps
         }
-        self.nextAllowed[host] = start + policy.interval
-        let wait = start - now
-        if wait > .zero {
+        let reserved = start + policy.interval
+        self.nextAllowed[host] = reserved
+        guard wait > .zero else { return }
+        do {
             try await self.sleep(wait)
+        } catch {
+            self.release(host: host, stamp: start, reserved: reserved, previous: previousNext)
+            throw error
         }
+    }
+
+    private func release(host: String, stamp: ContinuousClock.Instant, reserved: ContinuousClock.Instant, previous: ContinuousClock.Instant?) {
+        if var stamps = self.windowStamps[host], let index = stamps.lastIndex(of: stamp) {
+            stamps.remove(at: index)
+            self.windowStamps[host] = stamps
+        }
+        if self.nextAllowed[host] == reserved {
+            self.nextAllowed[host] = previous
+        }
+    }
+
+    func reservedStampCount(for host: String) -> Int {
+        self.windowStamps[host]?.count ?? 0
     }
 
     private func policy(for host: String) -> HostPolicy {

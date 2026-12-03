@@ -157,6 +157,22 @@ struct SceneProximityEngineTests {
         #expect(suggestions.ranked.map(\.candidate.name) == ["Friend"])
         #expect(suggestions.alsoOnLineup.map(\.name) == ["Stranger"])
     }
+
+    @Test("Unlinked line-up names are never suggested or linked")
+    func unlinkedNamesStayUnlinked() {
+        var current = event("ra:now", lineup: ["Seed", "Friend"], promoter: "ra:now")
+        current.lineup.append(SceneSlot(unlinkedName: "Mystery Guest", order: 2))
+        var b2b = event("ra:old", lineup: [], promoter: "ra:old")
+        b2b.lineup = [slot("Seed", order: 0, group: 1), slot("Mystery Guest", order: 1, group: 1)]
+        let suggestions = SceneProximityEngine.lineupSuggestions(
+            event: current,
+            seeds: [SceneArtistRef(name: "Seed")],
+            contexts: SceneProximityEngine.contexts(from: b2b),
+            hideOmnipresent: true
+        )
+        #expect(!suggestions.ranked.contains { $0.candidate.name == "Mystery Guest" })
+        #expect(!suggestions.alsoOnLineup.contains { $0.name == "Mystery Guest" })
+    }
 }
 
 @Suite("Scene event merging")
@@ -287,15 +303,90 @@ struct NextNightsPlannerTests {
         let late = event("ra:3", day: SceneDay(year: 2027, month: 6, day: 1), lineup: ["Follow"], venue: SceneVenue(name: "C", city: "Berlin"))
         let past = event("ra:4", day: SceneDay(year: 2026, month: 11, day: 1), lineup: ["Follow"], venue: SceneVenue(name: "D", city: "Berlin"))
         let fest = event("ra:5", day: SceneDay(year: 2026, month: 12, day: 20), lineup: ["Follow"], festival: true, venue: SceneVenue(name: "E", city: "Berlin"))
+        let seeds = [Self.seed("Wish", .bandcampWishlist), Self.seed("Follow", .bandcampFollowing), Self.seed("Library", .ytmLibrary)]
+        let marked: Set = ["ra:1", "ra:2", "ra:3", "ra:4", "ra:5"]
         let plan = NextNightsPlanner.matches(
             events: [soon, same, late, past, fest],
-            seeds: [Self.seed("Wish", .bandcampWishlist), Self.seed("Follow", .bandcampFollowing), Self.seed("Library", .ytmLibrary)],
-            query: NextNightsQuery(places: [], scope: .anywhere, radiusKm: 50, today: Self.today, horizonDays: 60)
+            seeds: seeds,
+            query: NextNightsQuery(
+                places: [],
+                scope: .anywhere,
+                radiusKm: 50,
+                today: Self.today,
+                horizonDays: 60,
+                identities: Dictionary(uniqueKeysWithValues: seeds.map {
+                    ($0.artist.key, NextNightsSeedIdentity(ref: $0.artist, markedEventIDs: marked))
+                })
+            )
         )
         #expect(plan.nights.map(\.event.id) == ["ra:2", "ra:1"])
         #expect(plan.festivals.map(\.event.id) == ["ra:5"])
         #expect(plan.nights[0].seeds.count == 2)
         #expect(plan.nights[0].reason.contains("Follow (you follow on Bandcamp)"))
+    }
+
+    private static func raEvent(_ id: String, slug: String?, name: String = "Shed") -> SceneEvent {
+        var night = event(id, day: SceneDay(year: 2026, month: 12, day: 5), lineup: [], venue: SceneVenue(name: "Club", city: "Paris", countryCode: "FR"))
+        night.lineup = [
+            SceneSlot(artist: SceneArtistRef(name: name, raSlug: slug), order: 0),
+            SceneSlot(artist: SceneArtistRef(name: "Other", raSlug: "other"), order: 1),
+        ]
+        return night
+    }
+
+    private static func query(_ identities: [String: NextNightsSeedIdentity]) -> NextNightsQuery {
+        NextNightsQuery(
+            places: [SceneHomePlace(name: "Paris", countryCode: "FR")],
+            scope: .myCities,
+            radiusKm: 50,
+            today: self.today,
+            horizonDays: 60,
+            cityListingIDs: ["ra:listing"],
+            identities: identities
+        )
+    }
+
+    @Test("A rejected Resident Advisor slug in a city listing never feeds Next nights")
+    func rejectedNamesake() {
+        let seed = Self.seed("Shed", .ytmLibrary)
+        let identity = NextNightsSeedIdentity(ref: seed.artist, rejected: ["residentAdvisor:shed"])
+        let plan = NextNightsPlanner.matches(events: [Self.raEvent("ra:listing", slug: "shed")], seeds: [seed], query: Self.query(["shed": identity]))
+        #expect(plan.nights.isEmpty)
+        #expect(plan.possible.isEmpty)
+    }
+
+    @Test("A name-only line-up match goes to possible matches, not to the nights")
+    func nameOnlyIsPossible() {
+        let seed = Self.seed("Shed", .ytmLibrary)
+        let plan = NextNightsPlanner.matches(
+            events: [Self.raEvent("ra:listing", slug: "shed"), Self.raEvent("ra:plain", slug: nil)],
+            seeds: [seed],
+            query: Self.query([:])
+        )
+        #expect(plan.nights.isEmpty)
+        #expect(plan.possible.map(\.candidate.externalID) == ["shed"])
+        #expect(plan.possible.first?.events.map(\.id) == ["ra:listing"])
+    }
+
+    @Test("Resolved identifiers and the seed's own fetches are strong matches; a different slug is not")
+    func strongMatches() {
+        let seed = Self.seed("Shed", .bandcampFollowing)
+        let resolved = NextNightsSeedIdentity(ref: SceneArtistRef(name: "Shed", raSlug: "shed"))
+        var plan = NextNightsPlanner.matches(events: [Self.raEvent("ra:listing", slug: "shed")], seeds: [seed], query: Self.query(["shed": resolved]))
+        #expect(plan.nights.map(\.event.id) == ["ra:listing"])
+        plan = NextNightsPlanner.matches(events: [Self.raEvent("ra:listing", slug: "shed-uk")], seeds: [seed], query: Self.query(["shed": resolved]))
+        #expect(plan.nights.isEmpty)
+        #expect(plan.possible.isEmpty)
+        let marked = NextNightsSeedIdentity(ref: seed.artist, markedEventIDs: ["ra:plain"])
+        plan = NextNightsPlanner.matches(events: [Self.raEvent("ra:plain", slug: nil)], seeds: [seed], query: Self.query(["shed": marked]))
+        #expect(plan.nights.map(\.event.id) == ["ra:plain"])
+    }
+
+    @Test("Only auto-generated Topic channels become artist seeds")
+    func topicChannels() {
+        #expect(SceneSeedCollector.artistName(fromChannel: "Shed - Topic") == "Shed")
+        #expect(SceneSeedCollector.artistName(fromChannel: "Boiler Room") == nil)
+        #expect(SceneSeedCollector.artistName(fromChannel: " - Topic") == nil)
     }
 
     @Test("History seeds need two plays and merge across origins")

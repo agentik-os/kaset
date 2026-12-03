@@ -97,6 +97,7 @@ struct SceneSimilarInput: Sendable {
 struct SceneSimilarResult: Hashable, Sendable {
     var labels: [SceneSimilarItem]
     var artists: [SceneSimilarItem]
+    var usesDiscogs = false
 }
 
 enum SceneSimilarityEngine {

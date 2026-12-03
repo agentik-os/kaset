@@ -88,6 +88,103 @@ enum SceneLineupBuilder {
 struct NextNightsPlan: Sendable {
     let nights: [SceneNightMatch]
     let festivals: [SceneNightMatch]
+    var possible: [ScenePossibleMatch] = []
+}
+
+struct NextNightsSeedIdentity: Hashable, Sendable {
+    var ref: SceneArtistRef
+    var markedEventIDs: Set<String> = []
+    var rejected: Set<String> = []
+
+    static func token(_ source: SceneSource, _ externalID: String) -> String {
+        "\(source.rawValue):\(externalID)"
+    }
+
+    func isRejected(_ ref: SceneArtistRef) -> Bool {
+        Self.tokens(of: ref).contains { self.rejected.contains($0) }
+    }
+
+    func isSameArtist(_ other: SceneArtistRef) -> Bool {
+        if let left = self.ref.raSlug?.lowercased(), let right = other.raSlug?.lowercased(), left == right {
+            return true
+        }
+        if let left = self.ref.raID, let right = other.raID, left == right {
+            return true
+        }
+        if let left = self.ref.mbid?.lowercased(), let right = other.mbid?.lowercased(), left == right {
+            return true
+        }
+        if let left = self.ref.discogsID, let right = other.discogsID, left == right {
+            return true
+        }
+        if let left = self.ref.bandcampURL, let right = other.bandcampURL,
+           SceneIdentityResolver.normalizedURL(BandcampClient.bandRoot(of: left).absoluteString)
+           == SceneIdentityResolver.normalizedURL(BandcampClient.bandRoot(of: right).absoluteString)
+        {
+            return true
+        }
+        return false
+    }
+
+    func conflicts(with other: SceneArtistRef) -> Bool {
+        if let left = self.ref.raSlug?.lowercased(), let right = other.raSlug?.lowercased(), left != right {
+            return true
+        }
+        if let left = self.ref.mbid?.lowercased(), let right = other.mbid?.lowercased(), left != right {
+            return true
+        }
+        if let left = self.ref.discogsID, let right = other.discogsID, left != right {
+            return true
+        }
+        return false
+    }
+
+    func candidate(for other: SceneArtistRef) -> SceneArtistCandidate? {
+        guard !self.conflicts(with: other) else { return nil }
+        if self.ref.raSlug == nil, let slug = other.raSlug {
+            return SceneArtistCandidate(
+                source: .residentAdvisor,
+                externalID: slug,
+                name: other.name,
+                detail: nil,
+                url: URL(string: "https://ra.co/dj/\(slug)")
+            )
+        }
+        if self.ref.mbid == nil, let mbid = other.mbid {
+            return SceneArtistCandidate(
+                source: .musicBrainz,
+                externalID: mbid,
+                name: other.name,
+                detail: nil,
+                url: URL(string: "https://musicbrainz.org/artist/\(mbid)")
+            )
+        }
+        if self.ref.discogsID == nil, let discogsID = other.discogsID {
+            return SceneArtistCandidate(
+                source: .discogs,
+                externalID: "\(discogsID)",
+                name: other.name,
+                detail: nil,
+                url: URL(string: "https://www.discogs.com/artist/\(discogsID)")
+            )
+        }
+        return nil
+    }
+
+    private static func tokens(of ref: SceneArtistRef) -> [String] {
+        var tokens: [String] = []
+        if let slug = ref.raSlug {
+            tokens.append(Self.token(.residentAdvisor, slug))
+            tokens.append(Self.token(.residentAdvisor, slug.lowercased()))
+        }
+        if let mbid = ref.mbid {
+            tokens.append(Self.token(.musicBrainz, mbid))
+        }
+        if let discogsID = ref.discogsID {
+            tokens.append(Self.token(.discogs, "\(discogsID)"))
+        }
+        return tokens
+    }
 }
 
 struct NextNightsQuery: Sendable {
@@ -97,6 +194,7 @@ struct NextNightsQuery: Sendable {
     var today: SceneDay
     var horizonDays: Int
     var cityListingIDs: Set<String> = []
+    var identities: [String: NextNightsSeedIdentity] = [:]
 }
 
 enum NextNightsPlanner {
@@ -109,13 +207,29 @@ enum NextNightsPlanner {
         let seedsByKey = Dictionary(seeds.map { ($0.artist.key, $0) }, uniquingKeysWith: { lhs, rhs in lhs.weight >= rhs.weight ? lhs : rhs })
         var nights: [SceneNightMatch] = []
         var festivals: [SceneNightMatch] = []
+        var possible: [String: ScenePossibleMatch] = [:]
         for event in SceneEventMerger.dedupe(events) {
             guard let day = event.day, let offset = day.days(from: today, calendar: calendar),
                   offset >= 0 || (event.endDay.map { $0 >= today } ?? false),
                   offset <= query.horizonDays
             else { continue }
             guard Self.isInScope(event, places: query.places, scope: query.scope, radiusKm: query.radiusKm) else { continue }
-            let matched = event.lineupKeys.compactMap { seedsByKey[$0] }.sorted { $0.weight > $1.weight }
+            var matched: [SceneSeed] = []
+            for key in event.lineupKeys.sorted() {
+                guard let seed = seedsByKey[key] else { continue }
+                let identity = query.identities[key] ?? NextNightsSeedIdentity(ref: seed.artist)
+                switch Self.match(event, seed: seed, identity: identity) {
+                case .strong:
+                    matched.append(seed)
+                case let .candidate(candidate):
+                    let id = "\(seed.id)|\(candidate.id)"
+                    let events = (possible[id]?.events ?? []) + [event]
+                    possible[id] = ScenePossibleMatch(seed: seed, candidate: candidate, events: events)
+                case .none:
+                    break
+                }
+            }
+            matched.sort { $0.weight > $1.weight }
             guard !matched.isEmpty else { continue }
             let fromListing = query.cityListingIDs.contains(event.id)
             var score = matched.reduce(0) { $0 + $1.weight }
@@ -140,7 +254,33 @@ enum NextNightsPlanner {
             }
             return lhs.score != rhs.score ? lhs.score > rhs.score : lhs.event.id < rhs.event.id
         }
-        return NextNightsPlan(nights: nights.sorted(by: order), festivals: festivals.sorted(by: order))
+        return NextNightsPlan(
+            nights: nights.sorted(by: order),
+            festivals: festivals.sorted(by: order),
+            possible: possible.values.sorted { $0.id < $1.id }
+        )
+    }
+
+    enum SlotMatch: Equatable {
+        case strong
+        case candidate(SceneArtistCandidate)
+        case none
+    }
+
+    static func match(_ event: SceneEvent, seed: SceneSeed, identity: NextNightsSeedIdentity) -> SlotMatch {
+        let refs = event.lineup.filter { SceneIdentity.key(for: $0.displayName) == seed.artist.key }.compactMap(\.artist)
+        if refs.contains(where: identity.isRejected) {
+            return .none
+        }
+        if identity.markedEventIDs.contains(event.id) || refs.contains(where: identity.isSameArtist) {
+            return .strong
+        }
+        for ref in refs {
+            if let candidate = identity.candidate(for: ref) {
+                return .candidate(candidate)
+            }
+        }
+        return .none
     }
 
     static func isInScope(_ event: SceneEvent, places: [SceneHomePlace], scope: SceneScope, radiusKm: Double) -> Bool {

@@ -240,6 +240,19 @@ struct SceneParserTests {
         #expect(DiscogsSceneParser.splitCredit("Various") == [])
     }
 
+    @Test("Name-only Discogs release searches count only exact, repeated credits")
+    func exactReleaseCredits() {
+        let hits = [
+            DiscogsSearchHit(id: 1, title: "Shed - Shedding The Past", type: "release", labels: ["Ostgut Ton"], year: 2008),
+            DiscogsSearchHit(id: 2, title: "Shed* - The Traveller", type: "release", labels: ["50 Weapons"], year: 2012),
+            DiscogsSearchHit(id: 3, title: "Shed (2) - Garden Songs", type: "release", labels: ["Folk Label"], year: 1999),
+            DiscogsSearchHit(id: 4, title: "Shed & Friend - Split", type: "release", labels: ["Other"], year: 2015),
+            DiscogsSearchHit(id: 5, title: "Shedding - Untitled", type: "release", labels: ["Elsewhere"], year: 2001),
+        ]
+        #expect(SceneRepository.exactArtistLabels(hits, name: "Shed") == ["Ostgut Ton", "50 Weapons"])
+        #expect(SceneRepository.exactArtistLabels(Array(hits.prefix(1)), name: "Shed").isEmpty)
+    }
+
     @Test("Discogs label exposes its Bandcamp root")
     func discogsLabel() {
         let label = DiscogsSceneParser.label(Data("""

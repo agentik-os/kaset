@@ -114,10 +114,16 @@ struct SceneArtistView: View {
     private func load(force: Bool) async {
         let ref = self.ref
         let repository = SceneRepository.shared
+        if !force, let cached = await repository.cachedArtistPage(ref) {
+            self.page.preview(cached, key: ref.key)
+        }
         await self.page.load(key: ref.key, force: force) {
-            await repository.artistPage(ref, force: force)
+            await repository.artistPage(ref, force: force, enrich: false)
         }
         guard let artist = self.page.value?.artist else { return }
+        let enriched = await repository.enrichedArtistPage(artist)
+        guard !Task.isCancelled else { return }
+        self.page.replace(enriched, key: ref.key)
         await self.similar.load(key: ref.key, force: force) {
             await repository.similar(subjectName: artist.name, isLabel: false, artist: artist, recommendations: [], roster: [])
         }

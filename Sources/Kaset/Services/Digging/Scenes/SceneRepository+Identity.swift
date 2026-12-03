@@ -34,7 +34,7 @@ extension SceneRepository {
         }
         if artist.mbid == nil, let bandcamp = artist.bandcampURL,
            let linked = try? await self.musicBrainz.artists(linkedTo: bandcamp),
-           let match = linked.first(where: { SceneIdentity.sameName($0.name, artist.name) }) ?? (linked.count == 1 ? linked.first : nil)
+           let match = linked.first(where: { SceneIdentity.sameName($0.name, artist.name) })
         {
             artist.mbid = match.mbid
             artist.confidence = .linked
@@ -228,13 +228,34 @@ extension SceneRepository {
         return releases
     }
 
-    func discogsReleaseLabels(of name: String, token: String) async -> [String] {
-        let key = SceneIdentity.key(for: name)
-        if let cached = await self.store.discogsReleaseSearch(key) {
-            return cached.compactMap(\.labels.first)
+    func discogsReleaseLabels(of name: String, discogsID: Int? = nil, token: String, cachedOnly: Bool = false) async -> [String] {
+        if let discogsID {
+            let releases = cachedOnly
+                ? await self.store.discogsArtistReleases(discogsID)
+                : await (try? self.discogsArtistReleases(discogsID, token: token))
+            return (releases ?? []).filter { $0.role == nil || $0.role == "Main" }.compactMap(\.labels.first)
         }
-        guard let hits = try? await self.discogs.sceneReleases(byArtist: name, token: token) else { return [] }
-        await self.store.setDiscogsReleaseSearch(key, hits)
-        return hits.compactMap(\.labels.first)
+        let key = SceneIdentity.key(for: name)
+        var hits = await self.store.discogsReleaseSearch(key)
+        if hits == nil, !cachedOnly, let fetched = try? await self.discogs.sceneReleases(byArtist: name, token: token) {
+            await self.store.setDiscogsReleaseSearch(key, fetched)
+            hits = fetched
+        }
+        return Self.exactArtistLabels(hits ?? [], name: name)
+    }
+
+    static let minimumExactReleaseHits = 2
+
+    static func exactArtistLabels(_ hits: [DiscogsSearchHit], name: String) -> [String] {
+        let exact = hits.filter { Self.isExactArtistHit($0, name: name) }
+        guard exact.count >= Self.minimumExactReleaseHits else { return [] }
+        return exact.compactMap(\.labels.first)
+    }
+
+    static func isExactArtistHit(_ hit: DiscogsSearchHit, name: String) -> Bool {
+        guard let range = hit.title.range(of: " - ") else { return false }
+        let credit = hit.title[..<range.lowerBound].replacingOccurrences(of: "*", with: "").trimmingCharacters(in: .whitespaces)
+        guard credit.range(of: #"\(\d+\)$"#, options: .regularExpression) == nil else { return false }
+        return SceneIdentity.sameName(credit, name)
     }
 }

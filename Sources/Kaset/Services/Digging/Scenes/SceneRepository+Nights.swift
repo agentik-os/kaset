@@ -1,39 +1,102 @@
 import Foundation
 
 extension SceneRepository {
-    func nextNights(seeds: [SceneSeed], places: [SceneHomePlace], scope: SceneScope, force: Bool) async -> SceneNextNightsResult {
+    func nextNights(
+        seeds: [SceneSeed],
+        places: [SceneHomePlace],
+        scope: SceneScope,
+        force: Bool,
+        refresh: Bool = true
+    ) async -> SceneNextNightsResult {
         let sources = self.sources
         let today = self.today
         let horizon = SceneSettings.horizonDays
         var possible: [ScenePossibleMatch] = []
         var listingIDs = Set<String>()
-        if sources.contains(.bandcamp) {
+        if refresh, sources.contains(.bandcamp) {
             await self.refreshBandcampShows(seeds: seeds, force: force)
         }
-        if sources.contains(.musicBrainz) {
+        if refresh, sources.contains(.musicBrainz) {
             await self.refreshMusicBrainzEvents(seeds: seeds, force: force)
         }
         if sources.contains(.residentAdvisor) {
-            possible = await self.residentAdvisorNights(seeds: seeds, force: force)
-            listingIDs = await self.refreshListings(places: places, force: force, horizon: horizon)
+            if refresh {
+                possible = await self.residentAdvisorNights(seeds: seeds, force: force)
+                listingIDs = await self.refreshListings(places: places, force: force, horizon: horizon)
+            } else {
+                listingIDs = await self.cachedListingIDs(places: places)
+            }
         }
-        let query = NextNightsQuery(
+        let query = await NextNightsQuery(
             places: places,
             scope: scope,
             radiusKm: SceneSettings.radiusKm,
             today: today,
             horizonDays: horizon,
-            cityListingIDs: listingIDs
+            cityListingIDs: listingIDs,
+            identities: self.seedIdentities(seeds)
         )
         let events = await self.store.allEvents().filter { $0.isUpcoming(today: today) }
         let plan = NextNightsPlanner.matches(events: events, seeds: seeds, query: query)
         return SceneNextNightsResult(
             plan: plan,
-            possible: Self.inScope(possible, query: query),
+            possible: Self.merge(Self.inScope(possible, query: query), plan.possible),
             sourcesSearched: SceneSource.allCases.filter { sources.contains($0) && $0 != .discogs },
             seeds: seeds,
             raRefused: self.residentAdvisor.wasRefused
         )
+    }
+
+    func seedIdentities(_ seeds: [SceneSeed]) async -> [String: NextNightsSeedIdentity] {
+        var identities: [String: NextNightsSeedIdentity] = [:]
+        for seed in seeds {
+            let key = seed.artist.key
+            let artist = await self.store.artist(key)
+            let trusted = artist.map { $0.confidence != .nameOnly } ?? false
+            let pinnedRA = await self.store.pinnedID(key, source: .residentAdvisor)
+            let pinnedMB = await self.store.pinnedID(key, source: .musicBrainz)
+            let pinnedDiscogs = await self.store.pinnedID(key, source: .discogs).flatMap(Int.init)
+            var ref = SceneArtistRef(name: seed.artist.name, bandcampURL: seed.artist.bandcampURL)
+            ref.raSlug = pinnedRA ?? (trusted ? artist?.raSlug : nil)
+            ref.raID = pinnedRA == nil && trusted ? artist?.raID : nil
+            ref.mbid = pinnedMB ?? (trusted ? artist?.mbid : nil)
+            ref.discogsID = pinnedDiscogs ?? (trusted ? artist?.discogsID : nil)
+            var marked = Set<String>()
+            if ref.raSlug != nil, let mark = await self.store.fetchMark(key, source: .residentAdvisor) {
+                marked.formUnion(mark.upcoming)
+            }
+            if ref.mbid != nil, let mark = await self.store.fetchMark(key, source: .musicBrainz) {
+                marked.formUnion(mark.upcoming)
+            }
+            if let own = seed.artist.bandcampURL, Self.sameBandcamp(own, artist?.bandcampURL ?? own),
+               let mark = await self.store.fetchMark(key, source: .bandcamp)
+            {
+                marked.formUnion(mark.upcoming)
+            }
+            identities[key] = await NextNightsSeedIdentity(ref: ref, markedEventIDs: marked, rejected: self.store.rejectedTokens(key))
+        }
+        return identities
+    }
+
+    static func sameBandcamp(_ lhs: URL, _ rhs: URL) -> Bool {
+        SceneIdentityResolver.normalizedURL(BandcampClient.bandRoot(of: lhs).absoluteString)
+            == SceneIdentityResolver.normalizedURL(BandcampClient.bandRoot(of: rhs).absoluteString)
+    }
+
+    static func merge(_ lhs: [ScenePossibleMatch], _ rhs: [ScenePossibleMatch]) -> [ScenePossibleMatch] {
+        var order: [String] = []
+        var byID: [String: ScenePossibleMatch] = [:]
+        for match in lhs + rhs {
+            if let existing = byID[match.id] {
+                let known = Set(existing.events.map(\.id))
+                let events = existing.events + match.events.filter { !known.contains($0.id) }
+                byID[match.id] = ScenePossibleMatch(seed: existing.seed, candidate: existing.candidate, events: events)
+            } else {
+                order.append(match.id)
+                byID[match.id] = match
+            }
+        }
+        return order.compactMap { byID[$0] }
     }
 
     static func inScope(_ possible: [ScenePossibleMatch], query: NextNightsQuery) -> [ScenePossibleMatch] {
@@ -106,6 +169,15 @@ extension SceneRepository {
             upcoming: attached.filter { $0.isUpcoming(today: today) }.map(\.id),
             past: attached.filter { !$0.isUpcoming(today: today) }.map(\.id)
         )
+    }
+
+    func cachedListingIDs(places: [SceneHomePlace]) async -> Set<String> {
+        var ids = Set<String>()
+        for place in places {
+            guard let areaID = place.raAreaID, let mark = await self.store.listingMark("ra:\(areaID)") else { continue }
+            ids.formUnion(mark.upcoming)
+        }
+        return ids
     }
 
     func refreshListings(places: [SceneHomePlace], force: Bool, horizon: Int) async -> Set<String> {

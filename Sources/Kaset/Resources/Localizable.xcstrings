@@ -72559,6 +72559,112 @@
         }
       }
     },
+    "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher sur Discogs, Resident Advisor et dans les dates Bandcamp d’autres labels et artistes similaires"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Look up Discogs, Resident Advisor and Bandcamp shows for more similar labels and artists"
+          }
+        }
+      }
+    },
     "Looking for nights with the artists you listen to…": {
       "localizations": {
         "ar": {
@@ -75851,6 +75957,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "More picks"
+          }
+        }
+      }
+    },
+    "More reasons": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de raisons"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "More reasons"
           }
         }
       }

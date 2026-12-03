@@ -284,7 +284,7 @@ enum SceneProximityEngine {
         let presentSeeds = seeds.filter { lineupKeys.contains($0.key) }
         guard !presentSeeds.isEmpty else { return ([], []) }
         let seedKeys = Set(presentSeeds.map(\.key))
-        let candidates = lineupRefs.filter { !seedKeys.contains($0.key) }
+        let candidates = event.lineup.compactMap(\.artist).filter { !seedKeys.contains($0.key) }
         let currentContexts = Self.contexts(from: event)
         let otherContexts = contexts.filter { $0.eventID != event.id }
         let ranked = Self.rank(

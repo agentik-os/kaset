@@ -133,6 +133,11 @@ actor SceneStore {
         return (self.snapshot.rejected[artistKey] ?? []).contains("\(source.rawValue):\(externalID)")
     }
 
+    func rejectedTokens(_ artistKey: String) -> Set<String> {
+        self.loadIfNeeded()
+        return Set(self.snapshot.rejected[artistKey] ?? [])
+    }
+
     func pinnedID(_ artistKey: String, source: SceneSource) -> String? {
         self.loadIfNeeded()
         return self.snapshot.pinned[artistKey]?[source.rawValue]

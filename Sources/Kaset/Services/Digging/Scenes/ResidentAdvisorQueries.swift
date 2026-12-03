@@ -29,10 +29,12 @@ enum ResidentAdvisorQueries {
     \(ResidentAdvisorQueries.artistFragment)
     """
 
-    static let eventDetail = """
-    query($id:ID!) { event(id:$id){ ...E lineup flyerFront artists{ id name urlSafeName } setTimes{ status lineup } childEvents{ id title date } } }
-    \(ResidentAdvisorQueries.eventFragment)
-    """
+    static func eventDetail(id: Int) -> String {
+        """
+        query { event(id:\(id)){ ...E lineup flyerFront artists{ id name urlSafeName } setTimes{ status lineup } childEvents{ id title date } } }
+        \(self.eventFragment)
+        """
+    }
 
     static func search(count: Int) -> String {
         let total = min(max(count, 1), Self.maxBatch)
@@ -43,22 +45,29 @@ enum ResidentAdvisorQueries {
         return "query(\(parameters)) { \(fields) }"
     }
 
-    static let promoter = """
-    query($id:ID!) { promoter(id:$id){ id name isFestival website area{ name } upcoming: events(limit:20, type: LATEST){ ...E } past: events(limit:20, type: PREVIOUS){ ...E } } }
-    \(ResidentAdvisorQueries.eventFragment)
-    """
+    static func promoter(id: Int) -> String {
+        """
+        query { promoter(id:\(id)){ id name isFestival website area{ name } upcoming: events(limit:20, type: LATEST){ ...E } \
+        past: events(limit:20, type: PREVIOUS){ ...E } } }
+        \(self.eventFragment)
+        """
+    }
 
-    static let venue = """
-    query($id:ID!) { venue(id:$id){ id name address location{ latitude longitude } area{ id name country{ urlCode } } \
-    upcoming: events(limit:30, type: LATEST){ ...E } past: events(limit:30, type: PREVIOUS){ ...E } topArtists{ id name urlSafeName } } }
-    \(ResidentAdvisorQueries.eventFragment)
-    """
+    static func venue(id: Int) -> String {
+        """
+        query { venue(id:\(id)){ id name address location{ latitude longitude } area{ id name country{ urlCode } } \
+        upcoming: events(limit:30, type: LATEST){ ...E } past: events(limit:30, type: PREVIOUS){ ...E } topArtists{ id name urlSafeName } } }
+        \(self.eventFragment)
+        """
+    }
 
-    static let eventListings = """
-    query($area:Int!, $from:DateTime!, $to:DateTime!, $page:Int!) { eventListings(filters:{ areas:{ eq:$area }, listingDate:{ gte:$from, lte:$to } }, \
-    pageSize:50, page:$page, sort:{ listingDate:{ order:ASCENDING } }){ totalResults data{ listingDate event{ ...E artists{ id name urlSafeName } } } } }
-    \(ResidentAdvisorQueries.eventFragment)
-    """
+    static func eventListings(area: Int, from: SceneDay, to: SceneDay, page: Int) -> String {
+        """
+        query { eventListings(filters:{ areas:{ eq:\(area) }, listingDate:{ gte:"\(from.isoString)", lte:"\(to.isoString)" } }, \
+        pageSize:50, page:\(max(1, page)), sort:{ listingDate:{ order:ASCENDING } }){ totalResults data{ listingDate event{ ...E artists{ id name urlSafeName } } } } }
+        \(self.eventFragment)
+        """
+    }
 
     static let areas = """
     query($t:String!) { areas(searchTerm:$t){ id name country{ name urlCode } } }
@@ -69,11 +78,11 @@ enum ResidentAdvisorQueries {
             artistEvents(slugCount: maxBatch, kind: .upcoming, limit: 20),
             artistEvents(slugCount: maxBatch, kind: .past, limit: 50),
             artistProfile,
-            eventDetail,
+            eventDetail(id: 2_556_827),
             search(count: maxBatch),
-            promoter,
-            venue,
-            eventListings,
+            promoter(id: 1697),
+            venue(id: 1),
+            eventListings(area: 44, from: SceneDay(year: 2026, month: 12, day: 3), to: SceneDay(year: 2026, month: 12, day: 6), page: 1),
             areas,
         ]
     }

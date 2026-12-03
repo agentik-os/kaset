@@ -112,10 +112,26 @@ struct SceneRepository: Sendable {
         return await MainActor.run { DiscogsTokenStore.shared.token }
     }
 
-    func artistPage(_ ref: SceneArtistRef, force: Bool = false) async -> SceneArtistPage {
+    func artistPage(_ ref: SceneArtistRef, force: Bool = false, enrich: Bool = true) async -> SceneArtistPage {
         let artist = await self.resolve(ref, force: force)
         await self.store.noteRecent(artist.ref)
-        let events = await self.artistEvents(artist, force: force)
+        let events = await self.artistEvents(artist, force: force, enrich: enrich)
+        return await self.page(for: artist, events: events)
+    }
+
+    func cachedArtistPage(_ ref: SceneArtistRef) async -> SceneArtistPage? {
+        let cached = await self.store.artist(ref.key)
+        let events = await self.store.events(featuring: ref.key)
+        guard cached != nil || !events.isEmpty else { return nil }
+        return await self.page(for: cached ?? SceneArtist(ref: ref, resolvedAt: .distantPast), events: events)
+    }
+
+    func enrichedArtistPage(_ artist: SceneArtist) async -> SceneArtistPage {
+        await self.enrich(featuring: artist.id)
+        return await self.page(for: artist, events: self.store.events(featuring: artist.id))
+    }
+
+    private func page(for artist: SceneArtist, events: [SceneEvent]) async -> SceneArtistPage {
         let today = self.today
         let upcoming = SceneEventMerger.dedupe(events.filter { $0.isUpcoming(today: today) }).sorted { ($0.day ?? today) < ($1.day ?? today) }
         let past = SceneEventMerger.dedupe(events.filter { !$0.isUpcoming(today: today) }).sorted { ($0.day ?? today) > ($1.day ?? today) }
@@ -123,7 +139,7 @@ struct SceneRepository: Sendable {
         return SceneArtistPage(artist: artist, upcoming: upcoming, past: past, close: close, sources: self.sources)
     }
 
-    func artistEvents(_ artist: SceneArtist, force: Bool = false) async -> [SceneEvent] {
+    func artistEvents(_ artist: SceneArtist, force: Bool = false, enrich: Bool = true) async -> [SceneEvent] {
         let sources = self.sources
         let key = artist.id
         let ref = artist.ref
@@ -168,7 +184,9 @@ struct SceneRepository: Sendable {
                 await self.store.mark(key, source: .bandcamp, upcoming: events.map(\.id), past: [])
             }
         }
-        await self.enrich(featuring: key)
+        if enrich {
+            await self.enrich(featuring: key)
+        }
         return await self.store.events(featuring: key)
     }
 

@@ -93,30 +93,40 @@ extension SceneRepository {
         artist: SceneArtist?,
         recommendations: [BandcampSimilarSeller],
         roster: [String],
-        subjectURL: URL? = nil
+        subjectURL: URL? = nil,
+        deep: Bool = true
     ) async -> SceneSimilarResult {
         var input = SceneSimilarInput(subjectName: subjectName, subjectIsLabel: isLabel, recommendations: recommendations, roster: roster)
         let token = await self.discogsToken()
+        var usedDiscogs = false
         if isLabel {
             var rosterNames = roster
             if let token {
-                let page = await self.labelPage(SceneLabelRef(name: subjectName, bandcampURL: subjectURL ?? artist?.bandcampURL))
-                rosterNames += page.roster.prefix(12).map(\.name)
+                let ref = SceneLabelRef(name: subjectName, bandcampURL: subjectURL ?? artist?.bandcampURL)
+                let releases = deep ? await self.labelPage(ref).releases : await self.cachedLabelReleases(ref)
+                let page = Self.roster(from: releases, excluding: subjectName)
+                usedDiscogs = usedDiscogs || !page.isEmpty
+                rosterNames += page.prefix(12).map(\.name)
                 var seen = Set<String>()
                 rosterNames = rosterNames.filter { seen.insert(SceneIdentity.key(for: $0)).inserted }
                 input.roster = rosterNames
                 for name in rosterNames.prefix(Self.rosterLookupBudget) {
-                    let labels = await self.discogsReleaseLabels(of: name, token: token)
+                    let labels = await self.discogsReleaseLabels(of: name, token: token, cachedOnly: !deep)
                     input.rosterLabels[name] = labels.filter { !SceneIdentity.sameName($0, subjectName) }
                 }
             }
         } else if let artist {
             if let token, let id = artist.discogsID {
-                input.subjectReleases = await (try? self.discogsArtistReleases(id, token: token)) ?? []
+                input.subjectReleases = deep
+                    ? await (try? self.discogsArtistReleases(id, token: token)) ?? []
+                    : await self.store.discogsArtistReleases(id) ?? []
                 for label in Self.topLabels(in: input.subjectReleases, limit: Self.labelmateLabelBudget) {
-                    guard let labelID = await self.resolveDiscogsLabel(SceneLabelRef(name: label), token: token) else { continue }
-                    let releases = await self.discogsLabelReleases(labelID, token: token)
-                    input.labelmates[label] = Self.roster(from: releases, excluding: label).prefix(15).map(\.name)
+                    let ref = SceneLabelRef(name: label)
+                    let releases = deep ? await self.resolvedLabelReleases(ref, token: token) : await self.cachedLabelReleases(ref)
+                    let mates = Self.roster(from: releases, excluding: label).prefix(15).map(\.name)
+                    if !mates.isEmpty {
+                        input.labelmates[label] = mates
+                    }
                 }
             }
             input.proximities = await self.closeInScene(artist)
@@ -125,14 +135,38 @@ extension SceneRepository {
         var result = SceneSimilarityEngine.similar(input)
         if !isLabel, let token {
             for item in result.artists.prefix(Self.rosterLookupBudget) {
-                input.neighbourLabels[item.name] = await self.discogsReleaseLabels(of: item.name, token: token)
+                input.neighbourLabels[item.name] = await self.discogsReleaseLabels(
+                    of: item.name,
+                    discogsID: item.artistRef.discogsID,
+                    token: token,
+                    cachedOnly: !deep
+                )
             }
             result = SceneSimilarityEngine.similar(input)
         }
-        return await self.attachUpcoming(result)
+        usedDiscogs = usedDiscogs || !input.subjectReleases.isEmpty || !input.labelmates.isEmpty
+            || input.rosterLabels.values.contains { !$0.isEmpty } || input.neighbourLabels.values.contains { !$0.isEmpty }
+            || input.proximities.contains { $0.topContexts.contains { $0.context.source == .discogs } }
+        result = await self.attachUpcoming(result, fetches: deep)
+        result.usesDiscogs = usedDiscogs
+        return result
     }
 
-    func attachUpcoming(_ result: SceneSimilarResult) async -> SceneSimilarResult {
+    func resolvedLabelReleases(_ label: SceneLabelRef, token: String) async -> [DiscogsSceneRelease] {
+        guard let id = await self.resolveDiscogsLabel(label, token: token) else { return [] }
+        return await self.discogsLabelReleases(id, token: token)
+    }
+
+    func cachedLabelReleases(_ label: SceneLabelRef) async -> [DiscogsSceneRelease] {
+        var id = label.discogsID
+        if id == nil {
+            id = await self.store.discogsLabelLink(label.key)
+        }
+        guard let id else { return [] }
+        return await self.store.discogsLabelReleases(id) ?? []
+    }
+
+    func attachUpcoming(_ result: SceneSimilarResult, fetches: Bool = true) async -> SceneSimilarResult {
         var result = result
         let today = self.today
         let events = await self.store.allEvents()
@@ -140,7 +174,7 @@ extension SceneRepository {
         for index in result.artists.indices {
             let item = result.artists[index]
             let key = SceneIdentity.key(for: item.name)
-            if let url = item.bandcampURL, fetched < Self.similarShowBudget, self.sources.contains(.bandcamp) {
+            if fetches, let url = item.bandcampURL, fetched < Self.similarShowBudget, self.sources.contains(.bandcamp) {
                 let mark = await self.store.fetchMark(key, source: .bandcamp)
                 if await !self.store.isFresh(mark?.fetchedAt, ttl: SceneTTL.bandcampShows) {
                     fetched += 1

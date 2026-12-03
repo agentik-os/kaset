@@ -25,7 +25,7 @@ Sources were checked with read-only requests on 2026-12-03:
 
 - `DiggingDestination` gains `.nights` and `.scenes`, so both rows appear in the Digging section of the YouTube Music, YouTube and Bandcamp sidebars, after Influence, Finds and Crates.
 - `SceneRoute` (`artist`, `event`, `venue`, `promoter`, `label`) is one `navigationDestination` per stack: registered once at the root of the Bandcamp stack (so a Bandcamp band page can push scene pages and scene pages can push `BandcampRoute.band`), and on the Next nights and Scenes roots in the YouTube Music and YouTube hosts. Outside the Bandcamp stack, a Bandcamp link goes through `BandcampNavigator`. Browsing never ends: artist → events → event or festival line-up → other artists → their events, and artist → labels → roster → artists.
-- The Bandcamp band page gets one embedded section under the existing recommendations: upcoming shows from the page, **Similar labels** and **Similar artists**, "Explore the scene" and the ticket search links. It reuses the recommendations that view already loaded.
+- The Bandcamp band page gets one embedded section under the existing recommendations: upcoming shows from the page, **Similar labels** and **Similar artists**, "Explore the scene" and the ticket search links. It reuses the recommendations that view already loaded. On its own the shelf uses only data already loaded or cached (recommendations, the Bandcamp roster, cached identities, Discogs lookups and events); Discogs, RA and Bandcamp show lookups run only when the user presses **More reasons** or opens "Explore the scene". "Data provided by Discogs" shows under the shelf whenever a reason comes from Discogs.
 
 ### Models and cache
 
@@ -35,8 +35,8 @@ Sources were checked with read-only requests on 2026-12-03:
 
 ### Requests
 
-- `SceneHTTPClient` is an actor with per-host spacing (musicbrainz.org 1.1 s; ra.co 2 s and at most 30 requests per 10 minutes; other hosts 10 s), retries 429 and 503 with 2, 4 and 8 s back-off, sends no cookies, and uses the honest User-Agent `Kaset/1.0 ( https://github.com/agentik-os/kaset )`. Bandcamp requests go through the shared `BandcampRequestLimiter`; Discogs requests through `DiscogsClient`.
-- RA requests are POSTs of a fixed whitelist of nine `query` documents in `ResidentAdvisorQueries`, with user input only in GraphQL variables. The client refuses any document that does not start with `query` or contains a mutation, ticketing, guest list, presale, payment or `user` field. A 401 or 403 turns RA off for the session and the page says so.
+- `SceneHTTPClient` is an actor with per-host spacing (musicbrainz.org 1.1 s; ra.co 2 s and at most 30 requests per 10 minutes; other hosts 10 s). A request whose RA slot is more than 20 s away fails as rate limited instead of sleeping, and a request cancelled while it waits gives its slot back. It retries 429 and 503 with 2, 4 and 8 s back-off, sends no cookies, and uses the honest User-Agent `Kaset/1.0 ( https://github.com/agentik-os/kaset )`. Bandcamp requests go through the shared `BandcampRequestLimiter`; Discogs requests through `DiscogsClient`.
+- RA requests are POSTs of a fixed whitelist of nine `query` documents in `ResidentAdvisorQueries`. Free text (search terms, slugs) goes only in `String!` variables, the type verified on 2026-12-03; event, promoter, venue and area ids are validated integers and dates are ISO days, written as literals in the forms verified that day. A GraphQL `errors` answer with no data is reported as a parse error, not as an empty result. The client refuses any document that does not start with `query` or contains a mutation, ticketing, guest list, presale, payment or `user` field. A 401 or 403 turns RA off for the session and the page says so.
 - Budgets per page: at most 12 event details per artist page, 20 Bandcamp band pages and 10 MusicBrainz identity lookups per Next nights refresh, 6 Discogs release searches for a label's roster, 2 label rosters for an artist's label mates, 6 Bandcamp show lookups for similar artists. Everything else comes from the cache.
 - Nothing is written to any account: no follow, wishlist, wantlist or RSVP, and no ticket purchase.
 
@@ -44,7 +44,7 @@ Sources were checked with read-only requests on 2026-12-03:
 
 - Artists are keyed by a normalized name (case, diacritics and punctuation folded, " - Topic" and Discogs "(8)" suffixes dropped, "&" = "and"). The identity record pins external ids per source.
 - Resolution order: a pinned mapping; MusicBrainz URL reverse lookup of the Bandcamp root (`linked`); MusicBrainz search with an exact name, accepted only with a corroboration (a url-rel equal to a known URL, or a unique best match in the known country); RA search with an exact name, accepted when RA's `bandcamp` field equals the Bandcamp root or MusicBrainz already links the slug; Discogs from MusicBrainz or RA links, or a search accepted when the Discogs artist's `urls` contain the Bandcamp root.
-- A name-only match never feeds Next nights silently. It appears under **Possible matches — "Is this X?"** with Confirm (pins it) and Not this artist (rejects it); both persist.
+- A name-only match never feeds Next nights silently. A line-up slot counts for a seed only when it carries the seed's resolved or pinned id (RA slug or id, MBID, Discogs id, Bandcamp root) or the event came from the seed's own identified fetch; a slot with a rejected id never counts. A namesake slot with an id the seed does not have yet appears **Possible matches — "Is this X?"** with Confirm (pins it) and Not this artist (rejects it); both persist.
 - Aliases, groups, members and real names from MusicBrainz, Discogs and RA are shown as chips with their source; merging is visible, never silent.
 
 ### Proximity ("Close in the scene", "Artists you might like from this lineup")
@@ -57,14 +57,16 @@ Sources were checked with read-only requests on 2026-12-03:
 
 ### Next nights
 
-- Seeds: Bandcamp following (1.0), YouTube Music library (1.0), Bandcamp purchases (0.9), digging memory finds (0.8), Bandcamp wishlist (0.7), YouTube subscriptions (0.6), YouTube Music history (0.5 + 0.1 × plays, at least 2 plays). Capped at 60, recomputed at most every 12 h or on Refresh. Each source can be turned off in Settings.
+- Seeds: Bandcamp following (1.0), YouTube Music library (1.0), Bandcamp purchases (0.9), digging memory finds (0.8), Bandcamp wishlist (0.7), YouTube subscriptions (0.6; only auto-generated "Artist - Topic" channels, since other channels can be promoters, labels or media), YouTube Music history (0.5 + 0.1 × plays, at least 2 plays). Capped at 60, recomputed at most every 12 h or on Refresh. Each source can be turned off in Settings.
+- Purchases and wishlist seeds use the Bandcamp page they are sold on together with that page's own name; digging memory finds give a Bandcamp root only for artist finds, because a release URL can sit on a label page. MusicBrainz URL lookups of a Bandcamp root are accepted only for an artist of the same name.
+- Next nights and artist pages show the cached result first, then the refreshed one; event details for an artist page load after the first render.
 - Fetch plan: Bandcamp shows (band details from the catalog cache first), MusicBrainz events for resolved seeds, and with RA on, batched artist searches and upcoming events (10 per request) plus city listings for home places that carry an RA area id.
 - Filter by scope (My cities: city name, or radius when both sides have coordinates; My countries: country code; Anywhere) and horizon (default 60 days). Rank by the sum of matched seed weights, +0.3 for a city-listing event with two or more seeds, +0.2 for small nights. Festivals are listed apart. When RA is off a dismissible note says club nights are only partly covered, and every list names the sources searched.
 
 ### Similar labels and similar artists
 
 - `SceneSimilarityEngine` is pure and every item carries its reasons:
-  - **shared roster**: other labels where at least two of this label's artists released (Discogs release search, first label of each hit);
+  - **shared roster**: other labels where at least two of this label's artists released (the artist's Discogs releases when the id is known; otherwise a Discogs release search by name that counts only hits credited exactly to that name, without a Discogs number, and only when there are at least two);
   - **co-release**: artists credited together with this artist on a Discogs release;
   - **recommendation overlap**: sellers that come back in Bandcamp "fans also bought" recommendations of this page, counted;
   - **shared scenes**: the proximity engine's "Close in the scene" result with its reason;

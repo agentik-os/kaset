@@ -51,9 +51,9 @@ final class ResidentAdvisorClient: Sendable {
     }
 
     func event(id: String, fetchedAt: Date = .now) async throws -> SceneEvent? {
-        guard id.allSatisfy(\.isNumber), !id.isEmpty else { return nil }
+        guard id.allSatisfy({ $0.isASCII && $0.isNumber }), let number = Int(id), number > 0 else { return nil }
         return try await ResidentAdvisorParser.eventDetail(
-            self.post(ResidentAdvisorQueries.eventDetail, variables: ["id": .string(id)]),
+            self.post(ResidentAdvisorQueries.eventDetail(id: number), variables: [:]),
             fetchedAt: fetchedAt
         )
     }
@@ -75,17 +75,17 @@ final class ResidentAdvisorClient: Sendable {
     }
 
     func promoter(id: String, fetchedAt: Date = .now) async throws -> ResidentAdvisorEventList? {
-        guard id.allSatisfy(\.isNumber), !id.isEmpty else { return nil }
+        guard id.allSatisfy({ $0.isASCII && $0.isNumber }), let number = Int(id), number > 0 else { return nil }
         return try await ResidentAdvisorParser.promoter(
-            self.post(ResidentAdvisorQueries.promoter, variables: ["id": .string(id)]),
+            self.post(ResidentAdvisorQueries.promoter(id: number), variables: [:]),
             fetchedAt: fetchedAt
         )
     }
 
     func venue(id: String, fetchedAt: Date = .now) async throws -> ResidentAdvisorEventList? {
-        guard id.allSatisfy(\.isNumber), !id.isEmpty else { return nil }
+        guard id.allSatisfy({ $0.isASCII && $0.isNumber }), let number = Int(id), number > 0 else { return nil }
         return try await ResidentAdvisorParser.venue(
-            self.post(ResidentAdvisorQueries.venue, variables: ["id": .string(id)]),
+            self.post(ResidentAdvisorQueries.venue(id: number), variables: [:]),
             fetchedAt: fetchedAt
         )
     }
@@ -93,12 +93,7 @@ final class ResidentAdvisorClient: Sendable {
     func listings(areaID: Int, from: SceneDay, to: SceneDay, maxPages: Int = 3, fetchedAt: Date = .now) async throws -> [SceneEvent] {
         var events: [SceneEvent] = []
         for page in 1 ... max(1, maxPages) {
-            let json = try await self.post(ResidentAdvisorQueries.eventListings, variables: [
-                "area": .int(areaID),
-                "from": .string(from.isoString),
-                "to": .string(to.isoString),
-                "page": .int(page),
-            ])
+            let json = try await self.post(ResidentAdvisorQueries.eventListings(area: areaID, from: from, to: to, page: page), variables: [:])
             let result = ResidentAdvisorParser.listings(json, fetchedAt: fetchedAt)
             events += result.events
             if result.events.isEmpty || events.count >= result.total {
@@ -112,12 +107,23 @@ final class ResidentAdvisorClient: Sendable {
         try await ResidentAdvisorParser.areas(self.post(ResidentAdvisorQueries.areas, variables: ["t": .string(term)]))
     }
 
+    static func checkErrors(_ json: Any) throws {
+        guard let object = json as? [String: Any], let errors = object["errors"] as? [Any], !errors.isEmpty else { return }
+        let data = object["data"] as? [String: Any]
+        let hasData = data?.values.contains { !($0 is NSNull) } ?? false
+        if !hasData {
+            throw SceneSourceError.parse
+        }
+    }
+
     private func post(_ document: String, variables: [String: SceneGraphQLVariable]) async throws -> Any {
         guard self.isEnabled() else { throw SceneSourceError.disabled }
         guard !self.wasRefused else { throw SceneSourceError.refused }
         guard let endpoint = Self.endpoint else { throw SceneSourceError.parse }
         do {
-            return try await SceneHTTPClient.json(self.http.postGraphQL(endpoint, query: document, variables: variables))
+            let json = try await SceneHTTPClient.json(self.http.postGraphQL(endpoint, query: document, variables: variables))
+            try Self.checkErrors(json)
+            return json
         } catch SceneSourceError.refused {
             self.refusedThisSession.withLock { $0 = true }
             throw SceneSourceError.refused
