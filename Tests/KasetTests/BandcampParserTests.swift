@@ -172,4 +172,50 @@ struct BandcampParserTests {
     func formEncoding() {
         #expect(BandcampClient.formEncode(["b": "x y", "a": "1&2"]) == "a=1%262&b=x%20y")
     }
+
+    @Test("Fan pages give the fan id, name and shelf counts")
+    func fanProfile() throws {
+        let blob: [String: Any] = [
+            "fan_data": [
+                "trackpipe_url": "https://bandcamp.com/ramangill", "username": "ramangill", "name": "Arkatekt",
+                "fan_id": 5_255_147, "location": NSNull(), "bio": "", "fav_genre": "Electronic",
+                "photo": ["image_id": 31_979_538, "width": 913, "height": 913], "following_bands_count": 12,
+            ],
+            "collection_data": ["item_count": 52],
+            "wishlist_data": ["item_count": 7],
+        ]
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: blob), as: UTF8.self)
+            .replacingOccurrences(of: "\"", with: "&quot;")
+        let url = try #require(URL(string: "https://bandcamp.com/ramangill"))
+        let profile = try #require(BandcampParser.fanProfile(fromHTML: #"<div id="pagedata" data-blob=""# + json + #""></div>"#, url: url))
+        #expect(profile.fan.id == 5_255_147)
+        #expect(profile.name == "Arkatekt")
+        #expect(profile.bio == nil)
+        #expect(profile.location == nil)
+        #expect(profile.collectionCount == 52)
+        #expect(profile.wishlistCount == 7)
+        #expect(profile.imageURL?.absoluteString == "https://f4.bcbits.com/img/0031979538_42.jpg")
+    }
+
+    @Test("Followed fans and fan search results open fan pages")
+    func fans() throws {
+        let page = BandcampParser.libraryPage([
+            "more_available": false,
+            "followeers": [[
+                "fan_id": 5_255_147, "image_id": 31_979_538, "trackpipe_url": "https://bandcamp.com/ramangill",
+                "name": "Arkatekt", "location": NSNull(),
+            ]],
+        ], kind: .followingFans)
+        let fan = try #require(page.items.first)
+        #expect(fan.kind == .fan)
+        #expect(fan.route == .fan(fan.url))
+        #expect(fan.tralbumKey == "f5255147")
+
+        let found = try #require(BandcampParser.searchItem([
+            "type": "f", "id": 10_865_001, "name": "techno_ian_techno",
+            "item_url_root": "https://bandcamp.com/techno_ian_techno", "img": "https://f4.bcbits.com/img/0036442938_3.jpg",
+        ]))
+        #expect(found.kind == .fan)
+        #expect(found.route == .fan(found.url))
+    }
 }

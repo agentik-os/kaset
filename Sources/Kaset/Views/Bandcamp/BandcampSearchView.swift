@@ -5,6 +5,7 @@ struct BandcampSearchView: View {
     @State private var results: [BandcampItem] = []
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var fansOnly = false
 
     var body: some View {
         List {
@@ -43,7 +44,16 @@ struct BandcampSearchView: View {
             }
         }
         .searchable(text: self.$query, placement: .toolbar, prompt: String(localized: "Search Bandcamp"))
+        .searchScopes(self.$fansOnly) {
+            Text(String(localized: "Music")).tag(false)
+            Text(String(localized: "Fans")).tag(true)
+        }
         .onSubmit(of: .search) {
+            Task {
+                await self.search()
+            }
+        }
+        .onChange(of: self.fansOnly) { _, _ in
             Task {
                 await self.search()
             }
@@ -68,7 +78,7 @@ struct BandcampSearchView: View {
         self.errorMessage = nil
         defer { self.isLoading = false }
         do {
-            self.results = try await BandcampClient.shared.search(text)
+            self.results = try await BandcampClient.shared.search(text, fansOnly: self.fansOnly)
         } catch {
             self.errorMessage = error.localizedDescription
         }

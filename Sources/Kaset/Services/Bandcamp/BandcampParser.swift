@@ -18,6 +18,7 @@ enum BandcampParser {
         case "a": kind = .album
         case "t": kind = .track
         case "b": kind = json["is_label"] as? Bool == true ? .label : .band
+        case "f": kind = .fan
         default: return nil
         }
         let id = (json["id"] as? NSNumber)?.stringValue ?? urlString
@@ -184,10 +185,12 @@ enum BandcampParser {
     static func libraryPage(_ json: [String: Any], kind: BandcampLibraryKind) -> BandcampLibraryPage {
         let more = (json["more_available"] as? Bool) ?? false
         let token = more ? json["last_token"] as? String : nil
-        let rows = json[kind == .following ? "followeers" : "items"] as? [[String: Any]] ?? []
-        let items = kind == .following
-            ? rows.compactMap(Self.followedBand)
-            : rows.compactMap { Self.collectionItem($0, kind: kind) }
+        let rows = json[kind.isFollowList ? "followeers" : "items"] as? [[String: Any]] ?? []
+        let items: [BandcampItem] = switch kind {
+        case .following: rows.compactMap(Self.followedBand)
+        case .followingFans: rows.compactMap(Self.followedFan)
+        case .collection, .wishlist: rows.compactMap { Self.collectionItem($0, kind: kind) }
+        }
         return BandcampLibraryPage(items: items, nextToken: items.isEmpty ? nil : token)
     }
 
@@ -220,6 +223,49 @@ enum BandcampParser {
             physicalFormat: (json["package_details"] as? [String: Any])?["type_name"] as? String
                 ?? ((json["package_details"] as? [[String: Any]])?.first?["type_name"] as? String),
             tralbumKey: tralbumID.map { "\(type)\($0)" }
+        )
+    }
+
+    static func followedFan(_ json: [String: Any]) -> BandcampItem? {
+        guard let name = json["name"] as? String,
+              let urlString = json["trackpipe_url"] as? String,
+              let url = URL(string: urlString)
+        else { return nil }
+        let fanID = (json["fan_id"] as? NSNumber)?.stringValue ?? urlString
+        return BandcampItem(
+            id: "fan-\(fanID)",
+            kind: .fan,
+            title: name,
+            url: url,
+            artURL: BandcampImage.image((json["image_id"] as? NSNumber)?.int64Value, size: 42),
+            subtitle: json["location"] as? String,
+            tralbumKey: "f\(fanID)"
+        )
+    }
+
+    static func fanProfile(fromHTML html: String, url: URL) -> BandcampFanProfile? {
+        guard let blob = Self.jsonAttribute("data-blob", in: html, elementID: "pagedata"),
+              let data = blob["fan_data"] as? [String: Any],
+              let fanID = (data["fan_id"] as? NSNumber)?.int64Value
+        else { return nil }
+        let username = data["username"] as? String
+        let photoID = ((data["photo"] as? [String: Any])?["image_id"] as? NSNumber)?.int64Value
+        let count: (String) -> Int? = { key in
+            ((blob[key] as? [String: Any])?["item_count"] as? NSNumber)?.intValue
+        }
+        let nonEmpty: (Any?) -> String? = { value in
+            (value as? String).flatMap { $0.isEmpty ? nil : $0 }
+        }
+        return BandcampFanProfile(
+            fan: BandcampFan(id: fanID, username: username, imageID: photoID),
+            name: nonEmpty(data["name"]) ?? username ?? String(fanID),
+            url: (data["trackpipe_url"] as? String).flatMap(URL.init(string:)) ?? url,
+            location: nonEmpty(data["location"]),
+            bio: nonEmpty(data["bio"]),
+            favoriteGenre: nonEmpty(data["fav_genre"]),
+            collectionCount: count("collection_data") ?? (blob["collection_count"] as? NSNumber)?.intValue,
+            wishlistCount: count("wishlist_data"),
+            followingCount: (data["following_bands_count"] as? NSNumber)?.intValue
         )
     }
 

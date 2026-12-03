@@ -59,12 +59,37 @@ final class BandcampClient: Sendable {
     func library(_ kind: BandcampLibraryKind, fanID: Int64, token: String? = nil, count: Int = 60) async throws
         -> BandcampLibraryPage
     {
-        let start = token ?? (kind == .following
+        let start = token ?? (kind.isFollowList
             ? "\(Int(Date().timeIntervalSince1970) + 86400):0"
             : "\(Int(Date().timeIntervalSince1970) + 86400)::a::")
         let body: [String: Any] = ["fan_id": fanID, "older_than_token": start, "count": count]
         let json = try await self.postJSON("https://bandcamp.com/api/fancollection/1/\(kind.endpoint)", body: body)
         return BandcampParser.libraryPage(json, kind: kind)
+    }
+
+    func fanProfile(at url: URL) async throws -> BandcampFanProfile {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "bandcamp.com"
+        components.path = "/" + (url.pathComponents.dropFirst().first ?? "")
+        let profileURL = components.url ?? url
+        let html = try await self.getHTML(profileURL)
+        guard let profile = BandcampParser.fanProfile(fromHTML: html, url: profileURL) else {
+            throw BandcampError.parse(String(localized: "fan page"))
+        }
+        return profile
+    }
+
+    func allItems(_ kind: BandcampLibraryKind, fanID: Int64, limit: Int = 1000) async throws -> [BandcampItem] {
+        var items: [BandcampItem] = []
+        var token: String?
+        repeat {
+            let page = try await self.library(kind, fanID: fanID, token: token, count: 500)
+            let known = Set(items.map(\.id))
+            items += page.items.filter { !known.contains($0.id) }
+            token = page.nextToken
+        } while token != nil && items.count < limit
+        return items
     }
 
     func allKeys(_ kind: BandcampLibraryKind, fanID: Int64, limit: Int = 5000) async throws -> Set<String> {
@@ -144,8 +169,10 @@ final class BandcampClient: Sendable {
         }.joined(separator: "&")
     }
 
-    func search(_ query: String) async throws -> [BandcampItem] {
-        let body: [String: Any] = ["search_text": query, "search_filter": "", "full_page": false, "fan_id": NSNull()]
+    func search(_ query: String, fansOnly: Bool = false) async throws -> [BandcampItem] {
+        let body: [String: Any] = [
+            "search_text": query, "search_filter": fansOnly ? "f" : "", "full_page": false, "fan_id": NSNull(),
+        ]
         let json = try await self.postJSON("https://bandcamp.com/api/bcsearch_public_api/1/autocomplete_elastic", body: body)
         let results = ((json["auto"] as? [String: Any])?["results"] as? [[String: Any]]) ?? []
         return results.compactMap(BandcampParser.searchItem)

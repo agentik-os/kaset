@@ -86,22 +86,6 @@ final class BandcampPlayerService {
         self.load(index: start)
     }
 
-    func replaceQueueKeepingCurrent(_ tracks: [BandcampTrack]) {
-        guard let current = self.currentTrack else {
-            self.play(tracks)
-            return
-        }
-        var playable = tracks.filter(\.isStreamable)
-        if let index = playable.firstIndex(where: { $0.id == current.id }) {
-            self.queue = playable
-            self.currentIndex = index
-        } else {
-            playable.insert(current, at: 0)
-            self.queue = playable
-            self.currentIndex = 0
-        }
-    }
-
     func playPause() {
         if self.isPlaying {
             self.pause()

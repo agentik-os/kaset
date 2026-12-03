@@ -27,6 +27,8 @@ struct BandcampContentView: View {
                 switch route {
                 case let .album(url):
                     BandcampAlbumView(url: url)
+                case let .fan(url):
+                    BandcampFanView(url: url)
                 case let .band(url):
                     BandcampBandView(url: url)
                 }
@@ -210,7 +212,10 @@ struct BandcampArtwork: View {
 
 extension BandcampItem {
     var route: BandcampRoute {
-        self.kind.isRelease ? .album(self.url) : .band(self.url)
+        if self.kind.isRelease {
+            return .album(self.url)
+        }
+        return self.kind == .fan ? .fan(self.url) : .band(self.url)
     }
 
     static func isSameRelease(_ lhs: URL, _ rhs: URL) -> Bool {

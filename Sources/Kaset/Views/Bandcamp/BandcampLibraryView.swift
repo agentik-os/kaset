@@ -9,6 +9,12 @@ struct BandcampLibraryView: View {
     @State private var errorMessage: String?
     @State private var filter = ""
     @State private var showsSignIn = false
+    @State private var showsFans = false
+    @State private var queueBuilder = BandcampReleaseQueueBuilder()
+
+    private var effectiveKind: BandcampLibraryKind {
+        self.kind == .following && self.showsFans ? .followingFans : self.kind
+    }
 
     private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
 
@@ -42,7 +48,7 @@ struct BandcampLibraryView: View {
         switch self.kind {
         case .collection: String(localized: "Purchases")
         case .wishlist: String(localized: "Wishlist")
-        case .following: String(localized: "Following")
+        case .following, .followingFans: String(localized: "Following")
         }
     }
 
@@ -58,23 +64,27 @@ struct BandcampLibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
+                    if self.kind == .following {
+                        Picker(String(localized: "Following"), selection: self.$showsFans) {
+                            Text(String(localized: "Artists & labels")).tag(false)
+                            Text(String(localized: "Fans")).tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                    }
                     TextField(String(localized: "Filter"), text: self.$filter)
                         .textFieldStyle(.roundedBorder)
                         .frame(maxWidth: 260)
                     Spacer()
-                    if self.kind != .following {
-                        Button {
-                            self.playAll()
-                        } label: {
-                            Label(String(localized: "Play"), systemImage: "play.fill")
-                        }
-                        .disabled(self.visibleItems.isEmpty)
-                    }
                     if let profile = fan.profileURL {
                         Link(destination: profile) {
                             Label(String(localized: "Open on Bandcamp"), systemImage: "safari")
                         }
                     }
+                }
+                if !self.kind.isFollowList {
+                    BandcampPlayAllBar(releases: self.visibleItems, builder: self.queueBuilder)
                 }
                 if let errorMessage {
                     Label(errorMessage, systemImage: "exclamationmark.triangle")
@@ -106,7 +116,7 @@ struct BandcampLibraryView: View {
             }
             .padding(24)
         }
-        .task(id: "\(fan.id)-\(self.kind.rawValue)-\(self.account.libraryRevision)") {
+        .task(id: "\(fan.id)-\(self.effectiveKind.rawValue)-\(self.account.libraryRevision)") {
             await self.load(fan: fan, reset: true)
         }
     }
@@ -118,9 +128,10 @@ struct BandcampLibraryView: View {
         defer { self.isLoading = false }
         do {
             let page = try await BandcampClient.shared.library(
-                self.kind,
+                self.effectiveKind,
                 fanID: fan.id,
-                token: reset ? nil : self.nextToken
+                token: reset ? nil : self.nextToken,
+                count: 500
             )
             if reset {
                 self.items = page.items
@@ -132,27 +143,6 @@ struct BandcampLibraryView: View {
         } catch is CancellationError {
         } catch {
             self.errorMessage = error.localizedDescription
-        }
-    }
-
-    private func playAll() {
-        let releases = self.visibleItems.filter(\.kind.isRelease).prefix(25)
-        guard !releases.isEmpty else { return }
-        Task {
-            var tracks: [BandcampTrack] = []
-            for item in releases {
-                if let album = try? await BandcampClient.shared.album(at: item.url) {
-                    tracks += album.tracks.filter(\.isStreamable)
-                    if tracks.count >= 8, BandcampPlayerService.shared.currentTrack == nil {
-                        BandcampPlayerService.shared.play(tracks)
-                    }
-                }
-            }
-            if BandcampPlayerService.shared.currentTrack == nil {
-                BandcampPlayerService.shared.play(tracks)
-            } else {
-                BandcampPlayerService.shared.replaceQueueKeepingCurrent(tracks)
-            }
         }
     }
 }

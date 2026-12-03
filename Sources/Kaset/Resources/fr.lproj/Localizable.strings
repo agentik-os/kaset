@@ -822,3 +822,11 @@
 "%lld tracks queued" = "%lld morceaux dans la file";
 "Bandcamp did not answer. Try again in a moment." = "Bandcamp ne répond pas. Réessaie dans un instant.";
 "Open tracklist" = "Ouvrir la tracklist";
+"Artists & labels" = "Artistes et labels";
+"Fans" = "Fans";
+"Shelf" = "Rayon";
+"This wishlist is empty or private." = "Cette wishlist est vide ou privée.";
+"This collection is empty or private." = "Cette collection est vide ou privée.";
+"fan page" = "page fan";
+"%lld purchases" = "%lld achats";
+"%lld in wishlist" = "%lld dans la wishlist";

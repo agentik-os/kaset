@@ -38,6 +38,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
 enum BandcampRoute: Hashable {
     case album(URL)
     case band(URL)
+    case fan(URL)
 }
 
 enum BandcampStyle {

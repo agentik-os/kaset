@@ -159,13 +159,35 @@ enum BandcampLibraryKind: String, CaseIterable, Hashable, Sendable {
     case collection
     case wishlist
     case following
+    case followingFans
 
     var endpoint: String {
         switch self {
         case .collection: "collection_items"
         case .wishlist: "wishlist_items"
         case .following: "following_bands"
+        case .followingFans: "following_fans"
         }
+    }
+
+    var isFollowList: Bool {
+        self == .following || self == .followingFans
+    }
+}
+
+struct BandcampFanProfile: Hashable, Sendable {
+    let fan: BandcampFan
+    let name: String
+    let url: URL
+    let location: String?
+    let bio: String?
+    let favoriteGenre: String?
+    let collectionCount: Int?
+    let wishlistCount: Int?
+    let followingCount: Int?
+
+    var imageURL: URL? {
+        BandcampImage.image(self.fan.imageID, size: 42)
     }
 }
 
