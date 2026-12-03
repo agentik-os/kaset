@@ -17,6 +17,7 @@ final class BandcampListeningLog {
     static let shared = BandcampListeningLog()
 
     static let heardThreshold: TimeInterval = 30
+    static let maxProgressStep: Double = 1.5
     static let capacity = 20000
 
     static var defaultFileURL: URL {
@@ -32,6 +33,8 @@ final class BandcampListeningLog {
     @ObservationIgnored private var isObserving = false
     @ObservationIgnored private var currentTrackID: String?
     @ObservationIgnored private var markedCurrentTrack = false
+    @ObservationIgnored private var lastProgress: Double?
+    @ObservationIgnored private var playedSeconds: Double = 0
 
     init(fileURL: URL? = BandcampListeningLog.defaultFileURL, debounce: Duration = .seconds(1)) {
         if let fileURL {
@@ -109,14 +112,31 @@ final class BandcampListeningLog {
         self.observe(player)
     }
 
-    func noteProgress(trackID: String?, albumURL: URL?, progress: Double, duration: Double, at date: Date = .now) {
+    func noteProgress(
+        trackID: String?,
+        albumURL: URL?,
+        progress: Double,
+        duration: Double,
+        isPlaying: Bool = true,
+        at date: Date = .now
+    ) {
         if trackID != self.currentTrackID {
             self.currentTrackID = trackID
             self.markedCurrentTrack = false
+            self.lastProgress = nil
+            self.playedSeconds = 0
         }
+        let previous = self.lastProgress
+        self.lastProgress = progress
         guard !self.markedCurrentTrack, trackID != nil, let albumURL else { return }
+        if isPlaying, let previous {
+            let step = progress - previous
+            if step > 0, step <= Self.maxProgressStep {
+                self.playedSeconds += step
+            }
+        }
         let threshold = duration > 1 ? min(Self.heardThreshold, duration - 1) : Self.heardThreshold
-        guard progress >= threshold else { return }
+        guard self.playedSeconds >= threshold else { return }
         self.markedCurrentTrack = true
         let alias = Self.urlAlias(albumURL)
         self.setHeard(true, key: self.aliases[alias], url: albumURL, at: date)
@@ -128,13 +148,19 @@ final class BandcampListeningLog {
 
     private func observe(_ player: BandcampPlayerService) {
         let state = withObservationTracking {
-            (player.currentTrack, player.progress, player.duration)
+            (player.currentTrack, player.progress, player.duration, player.isPlaying)
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 self?.observe(player)
             }
         }
-        self.noteProgress(trackID: state.0?.id, albumURL: state.0?.albumURL, progress: state.1, duration: state.2)
+        self.noteProgress(
+            trackID: state.0?.id,
+            albumURL: state.0?.albumURL,
+            progress: state.1,
+            duration: state.2,
+            isPlaying: state.3
+        )
     }
 
     private func identifiers(for ref: BandcampReleaseRef) -> [String] {
@@ -156,5 +182,13 @@ final class BandcampListeningLog {
         guard entries.count > Self.capacity else { return entries }
         let kept = entries.sorted { $0.value > $1.value }.prefix(Self.capacity)
         return Dictionary(uniqueKeysWithValues: kept.map { ($0.key, $0.value) })
+    }
+}
+
+extension BandcampListeningLog.Snapshot {
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        self.entries = try container.decodeIfPresent([String: Date].self, forKey: .entries) ?? [:]
     }
 }
