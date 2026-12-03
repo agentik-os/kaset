@@ -5,6 +5,12 @@ struct VinylQuery: Identifiable, Hashable, Sendable {
     var title: String
     var label: String?
     var sourceURL: URL?
+    var trackTitle: String?
+    var rawTitle: String?
+    var duration: TimeInterval?
+    var versionSource: VersionCheckSource?
+    var candidate: DigCaptureCandidate?
+    var findID: UUID?
 
     var id: String {
         "\(self.artist)|\(self.title)|\(self.label ?? "")"

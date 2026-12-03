@@ -3847,6 +3847,7 @@ func showHelp() {
                                          Read-only: follow a synthesized brand /signin and report
                                          whether the session identity flips (issue #277)
           signin-probe-real [next]       Read-only: follow the server-issued brand signin URL
+          discogs-get <path> [k=v ...]   Read-only Discogs catalogue GET with the debug token file
           help                           Show this help message
 
         Options:
@@ -4453,6 +4454,15 @@ func runMain() async {
     case "signin-probe-real":
         let realNext = filteredArgs.count >= 2 ? filteredArgs[1] : "\(activeOrigin)/"
         await probeSigninSwitchReal(nextURLString: realNext)
+
+    case "discogs-get":
+        guard filteredArgs.count >= 2 else {
+            print("❌ Usage: discogs-get <path> [key=value ...]")
+            return
+        }
+        if await !discogsProbe(path: filteredArgs[1], arguments: Array(filteredArgs.dropFirst(2)), outputFile: outputFile) {
+            exit(1)
+        }
 
     case "help", "-h", "--help":
         showHelp()

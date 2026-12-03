@@ -553,6 +553,7 @@ struct DigFind: Codable, Hashable, Sendable, Identifiable {
     var diggerNotes: [DigAgentNote]
     var bpm: Double?
     var musicalKey: String?
+    var pinnedRelease: DigPinnedRelease?
 
     init(
         id: UUID = UUID(),
@@ -586,6 +587,7 @@ struct DigFind: Codable, Hashable, Sendable, Identifiable {
         self.diggerNotes = []
         self.bpm = nil
         self.musicalKey = nil
+        self.pinnedRelease = nil
     }
 
     init(from decoder: Decoder) throws {
@@ -611,6 +613,7 @@ struct DigFind: Codable, Hashable, Sendable, Identifiable {
         self.diggerNotes = container.digValue(.diggerNotes, default: [])
         self.bpm = container.digOptional(.bpm)
         self.musicalKey = container.digOptional(.musicalKey)
+        self.pinnedRelease = container.digOptional(.pinnedRelease)
     }
 
     var firstSighting: DigSighting? {

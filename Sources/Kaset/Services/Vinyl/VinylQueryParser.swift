@@ -32,6 +32,28 @@ enum VinylQueryParser {
         return VinylQuery(artist: artist, title: cleaned)
     }
 
+    private static let videoNoisePatterns = [
+        #"\((?:official|full|hq|hd|4k|audio|video|lyric|visuali[sz]er|premiere|preview|clip)[^)]*\)"#,
+        #"\[(?:official|full|hq|hd|4k|audio|video|lyric|visuali[sz]er|premiere|preview|clip|free|out now)[^\]]*\]"#,
+        #"\[[A-Z0-9]{2,}[- ]?\d{1,5}[A-Z]?\]"#,
+        #"\b(?:out now|free download|premiere)\b.*$"#,
+    ]
+
+    static func versionedTitle(fromVideoTitle title: String, artist: String) -> String {
+        var cleaned = title
+        for pattern in Self.videoNoisePatterns {
+            cleaned = cleaned.replacingOccurrences(of: pattern, with: "", options: [.regularExpression, .caseInsensitive])
+        }
+        cleaned = Self.collapseWhitespace(cleaned)
+        for separator in Self.separators {
+            let parts = cleaned.components(separatedBy: separator)
+            if parts.count >= 2, Self.collapseWhitespace(parts[0]).caseInsensitiveCompare(artist) == .orderedSame {
+                return Self.collapseWhitespace(parts.dropFirst().joined(separator: separator))
+            }
+        }
+        return cleaned
+    }
+
     static func cleanChannelName(_ name: String) -> String {
         let cleaned = name
             .replacingOccurrences(of: #"\s*-\s*Topic$"#, with: "", options: [.regularExpression, .caseInsensitive])
