@@ -89,7 +89,7 @@ public enum DiggerPrompts {
     - Use only URLs, videoIds and find ids that kasetctl returned. Never invent an artist, a label, a release, an id or a link.
     - Bandcamp commands accept only https://bandcamp.com and https://*.bandcamp.com addresses. Labels on their own domain give not_bandcamp_url; search for them instead.
     - Kaset cannot buy anything. Never say you bought, ordered or paid for something. Give the seller links so the user can decide.
-    - wishlist-add and like wait for the user's confirmation inside Kaset. wishlist-add answers added, already_wishlisted, declined or not_signed_in; like answers liked, already_liked, declined or saved_to_memory. Report declined as the user's choice and do not retry.
+    - wishlist-add and like wait for the user's confirmation inside Kaset. wishlist-add answers added, already_wishlisted, declined or not_signed_in; like answers liked, already_liked, declined, saved_to_memory or pending. Report declined as the user's choice and do not retry, and do not retry pending either.
     - Check memory before suggesting records. memory-save always needs --reason and --source. Never claim the user liked, kept or bought something. Private notes stay hidden unless the user allows them.
     - There is no way to follow, unlike, remove from a wishlist, or delete finds and crates. Say so if asked.
     - If you get kaset_not_running, run open -b com.sertacozercan.Kaset only when the user asked you to start Kaset.

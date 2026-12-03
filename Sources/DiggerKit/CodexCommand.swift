@@ -14,6 +14,26 @@ public enum CodexCommand {
         "CODEX_ACCESS_TOKEN",
     ]
 
+    public static let disabledFeatures = [
+        "apps",
+        "plugins",
+        "remote_plugin",
+        "tool_suggest",
+        "skill_search",
+        "image_generation",
+        "view_image",
+        "multi_agent",
+        "multi_agent_v2",
+        "browser_use",
+        "browser_use_external",
+        "computer_use",
+        "in_app_browser",
+        "standalone_web_search",
+        "memories",
+        "hooks",
+        "goals",
+    ]
+
     public static func arguments(for chat: DiggerHelperChat, kasetctl: String, bundleID: String?) -> [String] {
         let prompt = if let context = chat.context, !context.isEmpty {
             "Kaset context:\n\(context)\n\nRequest: \(chat.prompt)"
@@ -34,6 +54,7 @@ public enum CodexCommand {
         var overrides = [
             "sandbox_mode=\(Self.tomlString("read-only"))",
             "approval_policy=\(Self.tomlString("never"))",
+            "web_search=\(Self.tomlString("disabled"))",
             "developer_instructions=\(Self.tomlString(DiggerPrompts.systemPrompt + "\n\n" + DiggerPrompts.codexToolGuide))",
             "mcp_servers.kaset.command=\(Self.tomlString(kasetctl))",
             "mcp_servers.kaset.args=[\(Self.tomlString("mcp"))]",
@@ -42,6 +63,7 @@ public enum CodexCommand {
             "mcp_servers.kaset.startup_timeout_sec=\(Self.startupTimeoutSeconds)",
             "mcp_servers.kaset.env.KASET_DIGGER_ORIGIN=\(Self.tomlString(Self.origin))",
         ]
+        overrides += Self.disabledFeatures.map { "features.\($0)=false" }
         if let bundleID, !bundleID.isEmpty {
             overrides.append("mcp_servers.kaset.env.KASET_BUNDLE_ID=\(Self.tomlString(bundleID))")
         }

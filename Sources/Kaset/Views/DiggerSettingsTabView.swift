@@ -185,7 +185,7 @@ struct DiggerSettingsTabView: View {
             }
             TextField(String(localized: "Model"), text: self.$settings.codexModel, prompt: Text(String(localized: "Default")))
                 .font(.system(.body, design: .monospaced))
-            Text(String(localized: "Uses your ChatGPT plan through the Codex CLI, with only Kaset's tools and no shell. Kaset never uses an API key."))
+            Text(String(localized: "Uses your ChatGPT plan through the Codex CLI. Kaset turns off Codex's shell, web search, connectors and plugins, and stops a chat that reaches for any other tool. Kaset never uses an API key."))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         } header: {

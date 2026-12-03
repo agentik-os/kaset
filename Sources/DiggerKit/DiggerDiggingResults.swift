@@ -219,19 +219,22 @@ public struct DiggerInfluenceList: Codable, Hashable, Sendable {
     public var followedCount: Int
     public var releases: [DiggerInfluenceRelease]
     public var influences: [DiggerInfluenceCandidate]
+    public var note: String?
 
     public init(
         status: String,
         updatedAt: String? = nil,
         followedCount: Int,
         releases: [DiggerInfluenceRelease],
-        influences: [DiggerInfluenceCandidate]
+        influences: [DiggerInfluenceCandidate],
+        note: String? = nil
     ) {
         self.status = status
         self.updatedAt = updatedAt
         self.followedCount = followedCount
         self.releases = releases
         self.influences = influences
+        self.note = note
     }
 }
 
@@ -282,11 +285,13 @@ public struct DiggerForYouList: Codable, Hashable, Sendable {
     public var status: String
     public var updatedAt: String?
     public var picks: [DiggerForYouPick]
+    public var note: String?
 
-    public init(status: String, updatedAt: String? = nil, picks: [DiggerForYouPick]) {
+    public init(status: String, updatedAt: String? = nil, picks: [DiggerForYouPick], note: String? = nil) {
         self.status = status
         self.updatedAt = updatedAt
         self.picks = picks
+        self.note = note
     }
 }
 
@@ -302,4 +307,5 @@ public enum DiggerLikeStatus {
     public static let alreadyLiked = "already_liked"
     public static let declined = "declined"
     public static let savedToMemory = "saved_to_memory"
+    public static let pending = "pending"
 }

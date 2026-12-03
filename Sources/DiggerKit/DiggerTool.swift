@@ -95,7 +95,7 @@ public enum DiggerTool: String, CaseIterable, Sendable {
         case .crateSuggest:
             "Suggest finds for a crate, or a new crate. The user accepts or dismisses each suggestion in Kaset."
         case .likeCurrent:
-            "Ask the user to like (♥) what is playing: Bandcamp adds the release to the wishlist, YouTube Music and YouTube add a like. Kaset always shows a confirmation first; the result status is liked, already_liked, declined or saved_to_memory."
+            "Ask the user to like (♥) what is playing: Bandcamp adds the release to the wishlist, YouTube Music and YouTube add a like. Kaset always shows a confirmation first; the result status is liked, already_liked, declined, saved_to_memory or pending."
         case .influenceList:
             "Influence: new and upcoming releases from the Bandcamp artists and labels the user follows, and influences worth following, each with the evidence."
         case .foryouList:

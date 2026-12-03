@@ -120,7 +120,8 @@ struct DiggerToolCardView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
         case let .action(action):
-            Text(verbatim: [action.status, action.title, action.artist, action.message].compactMap(\.self).joined(separator: " · "))
+            let statusText = DiggerDiggingCardContent.actionStatusText(action.status)
+            Text(verbatim: [statusText ?? action.status, action.title, action.artist, statusText == nil ? action.message : nil].compactMap(\.self).joined(separator: " · "))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .lineLimit(2)

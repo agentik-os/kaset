@@ -29,6 +29,21 @@ struct DiggerChoresTests {
         #expect(result.duplicates?.map { $0.map(\.ref) } == [["b", "c"]])
     }
 
+    @Test("Built-in dedup keeps remixes, dubs and edits apart and ignores remaster and year tags")
+    func builtinDedupVersions() {
+        let items = [
+            DiggerChoreItem(ref: "o", title: "Track (Original Mix)", artist: "Shed"),
+            DiggerChoreItem(ref: "r", title: "Track (Function Remix)", artist: "Shed"),
+            DiggerChoreItem(ref: "d", title: "Track (Dub)", artist: "Shed"),
+            DiggerChoreItem(ref: "d2", title: "Track [dub]", artist: "SHED"),
+            DiggerChoreItem(ref: "m", title: "Track (2012 Remaster)", artist: "Shed"),
+            DiggerChoreItem(ref: "p", title: "Track", artist: "Shed"),
+        ]
+        let result = DiggerChores.builtin(DiggerChoreRequest(chore: .dedup), items: items)
+        #expect(result.duplicates?.map { $0.map(\.ref) } == [["o", "m", "p"], ["d", "d2"]])
+        #expect(DiggerChores.identityKey(artist: "Shed", title: "Track (Function Remix)") == "shed - track - function remix")
+    }
+
     @Test("Built-in tags count each tag once per item")
     func builtinTags() {
         let result = DiggerChores.builtin(DiggerChoreRequest(chore: .tags), items: Self.items)

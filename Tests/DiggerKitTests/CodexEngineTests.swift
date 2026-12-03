@@ -102,6 +102,14 @@ struct CodexCommandTests {
         let overrides = arguments.indices.filter { arguments[$0] == "-c" }.map { arguments[$0 + 1] }
         #expect(overrides.contains(#"sandbox_mode="read-only""#))
         #expect(overrides.contains(#"approval_policy="never""#))
+        #expect(overrides.contains(#"web_search="disabled""#))
+        let disabled = Set(overrides.filter { $0.hasPrefix("features.") && $0.hasSuffix("=false") }.map { $0.dropFirst(9).dropLast(6) }.map(String.init))
+        #expect(disabled == [
+            "apps", "plugins", "remote_plugin", "tool_suggest", "skill_search", "image_generation", "view_image",
+            "multi_agent", "multi_agent_v2", "browser_use", "browser_use_external", "computer_use", "in_app_browser",
+            "standalone_web_search", "memories", "hooks", "goals",
+        ])
+        #expect(!overrides.contains { $0.hasPrefix("features.") && $0.hasSuffix("=true") })
         #expect(overrides.contains(#"mcp_servers.kaset.command="/Apps/Kaset.app/Contents/Helpers/kasetctl""#))
         #expect(overrides.contains(#"mcp_servers.kaset.args=["mcp"]"#))
         #expect(overrides.contains(#"mcp_servers.kaset.default_tools_approval_mode="approve""#))

@@ -11,10 +11,12 @@ struct DiggerDiggingCardContent: View {
         case let .memory(results):
             self.memory(results)
         case let .memoryWrite(write):
-            Self.line([write.status, write.title, write.artist, write.count.map(String.init)].compactMap(\.self))
+            Self.line([Self.memoryWriteText(write.status), write.title, write.artist, write.count.map(String.init)].compactMap(\.self))
         case let .influence(list):
+            self.listStatus(list.status, isEmpty: list.releases.isEmpty && list.influences.isEmpty)
             self.influence(list)
         case let .forYou(list):
+            self.listStatus(list.status, isEmpty: list.picks.isEmpty)
             self.releases(list.picks.map { pick in
                 DiggerRelease(
                     kind: .album,
@@ -71,7 +73,7 @@ struct DiggerDiggingCardContent: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
-            ForEach(list.influences.prefix(self.visibleRows), id: \.name) { candidate in
+            ForEach(Array(list.influences.prefix(self.visibleRows).enumerated()), id: \.offset) { _, candidate in
                 Self.line([candidate.name, candidate.reasons.first].compactMap(\.self))
             }
         }
@@ -115,6 +117,64 @@ struct DiggerDiggingCardContent: View {
             Text(verbatim: "+\(count - self.visibleRows)")
                 .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
+        }
+    }
+
+    @ViewBuilder
+    private func listStatus(_ status: String, isEmpty: Bool) -> some View {
+        if let text = Self.listStatusText(status), isEmpty || status == DiggerListStatus.loading {
+            Self.line([text])
+        }
+    }
+
+    static func listStatusText(_ status: String) -> String? {
+        switch status {
+        case DiggerListStatus.loading:
+            String(localized: "Still loading from Bandcamp. DIGGER can ask again in a minute.")
+        case DiggerListStatus.notSignedIn:
+            String(localized: "Sign in to Bandcamp first.")
+        case DiggerListStatus.empty:
+            String(localized: "Nothing here yet.")
+        default:
+            nil
+        }
+    }
+
+    static func memoryWriteText(_ status: String) -> String {
+        switch status {
+        case DiggerMemoryWrite.Status.added:
+            String(localized: "Saved to Finds")
+        case DiggerMemoryWrite.Status.alreadyInMemory:
+            String(localized: "Already in your Finds")
+        case DiggerMemoryWrite.Status.noteAdded:
+            String(localized: "DIGGER note added")
+        case DiggerMemoryWrite.Status.suggested:
+            String(localized: "Suggested for a crate")
+        default:
+            status
+        }
+    }
+
+    static func actionStatusText(_ status: String) -> String? {
+        switch status {
+        case DiggerLikeStatus.liked:
+            String(localized: "Liked")
+        case DiggerLikeStatus.alreadyLiked:
+            String(localized: "Already liked")
+        case DiggerLikeStatus.declined:
+            String(localized: "You said no")
+        case DiggerLikeStatus.savedToMemory:
+            String(localized: "Saved to Finds only")
+        case DiggerLikeStatus.pending:
+            String(localized: "A like for this release is already on its way")
+        case DiggerActionResult.WishlistStatus.added:
+            String(localized: "Added to your Bandcamp wishlist")
+        case DiggerActionResult.WishlistStatus.alreadyWishlisted:
+            String(localized: "Already in your Bandcamp wishlist")
+        case DiggerActionResult.WishlistStatus.notSignedIn:
+            String(localized: "Sign in to Bandcamp first.")
+        default:
+            nil
         }
     }
 

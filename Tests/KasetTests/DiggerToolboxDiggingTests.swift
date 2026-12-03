@@ -299,6 +299,160 @@ struct DiggerToolboxDiggingTests {
         #expect(DiggerOrigin.external(client: "script").engineName == nil)
         #expect(DiggerEngineKind.allCases == [.grok, .claude, .codex, .ollama])
     }
+
+    private static func trackPage() throws -> BandcampAlbum {
+        let tralbum: [String: Any] = [
+            "artist": "Rhythm & Sound", "id": 77, "item_type": "track",
+            "current": ["title": "Mango Drive (Dub)", "id": 77, "type": "track", "band_id": 5],
+            "trackinfo": [["title": "Mango Drive (Dub)", "track_id": 77, "duration": 412.5]],
+        ]
+        let json = try String(decoding: JSONSerialization.data(withJSONObject: tralbum), as: UTF8.self)
+            .replacingOccurrences(of: "\"", with: "&quot;")
+        let html = #"<span class="fromAlbum">Showcase</span><div data-tralbum=""# + json + #""></div>"#
+        let url = try #require(URL(string: "https://rhythmandsound.bandcamp.com/track/mango-drive-dub"))
+        return try #require(BandcampParser.album(fromHTML: html, url: url))
+    }
+
+    @Test("A Bandcamp track page becomes a track find, not the release")
+    func bandcampTrackPageCandidate() throws {
+        let album = try Self.trackPage()
+        #expect(album.title == "Showcase")
+        let candidate = DiggerToolbox.bandcampPageCandidate(album)
+        #expect(candidate.subject.kind == .track)
+        #expect(candidate.subject.title == "Mango Drive")
+        #expect(candidate.subject.version == "Dub")
+        #expect(candidate.subject.release == "Showcase")
+        #expect(candidate.subject.ids.bandcampTrackURL == album.url)
+        #expect(candidate.subject.ids.bandcampTralbumKey == "t77")
+        #expect(candidate.pageURL == album.url)
+        let player = try DigCaptureCandidateFactory.bandcampTrack(#require(album.tracks.first))
+        #expect(DigIdentity.keys(for: candidate.subject) == DigIdentity.keys(for: player.subject))
+
+        let releaseURL = try #require(URL(string: "https://rhythmandsound.bandcamp.com/album/showcase"))
+        let release = BandcampAlbum(
+            title: "Showcase", artist: "Rhythm & Sound", url: releaseURL, artURL: nil, releaseDate: nil, about: nil,
+            tags: [], tracks: [], packages: [], bandURL: nil, digitalPriceText: nil
+        )
+        #expect(DiggerToolbox.bandcampPageCandidate(release).subject.kind == .release)
+    }
+
+    @Test("memory_save with a Bandcamp track URL saves the track")
+    func memorySaveBandcampTrack() async throws {
+        let (toolbox, store) = self.makeToolbox()
+        let album = try Self.trackPage()
+        toolbox.fetchBandcampAlbum = { _ in album }
+        let envelope = await self.call(toolbox, .memorySave, [
+            "url": .string(album.url.absoluteString),
+            "reason": "Deep roller",
+            "source": "influence_list",
+        ])
+        let write = try #require(envelope.result).decode(DiggerMemoryWrite.self)
+        #expect(write.status == DiggerMemoryWrite.Status.added)
+        #expect(write.title == "Mango Drive")
+        let find = try #require(write.findID.flatMap(UUID.init(uuidString:)).flatMap(store.find(id:)))
+        #expect(find.subject.kind == .track)
+        #expect(find.subject.ids.bandcampTrackURL == album.url)
+    }
+
+    @Test("The list wait has one deadline, even when the load keeps going after the model looks done")
+    func waitBrieflyDeadline() async {
+        let start = ContinuousClock.now
+        await DiggerToolbox.waitBriefly(for: .milliseconds(400)) {
+            try? await Task.sleep(for: .seconds(30))
+        } until: {
+            true
+        }
+        #expect(ContinuousClock.now - start < .seconds(5))
+
+        let quick = ContinuousClock.now
+        await DiggerToolbox.waitBriefly(for: .seconds(30)) {} until: {
+            true
+        }
+        #expect(ContinuousClock.now - quick < .seconds(5))
+    }
+
+    @Test("Agent refreshes are skipped while loading or when the list is fresh")
+    func refreshCooldown() {
+        let now = Date()
+        #expect(DiggerToolbox.refreshSkipNote(loading: true, updatedAt: nil, now: now) != nil)
+        #expect(DiggerToolbox.refreshSkipNote(loading: false, updatedAt: now.addingTimeInterval(-60), now: now) != nil)
+        #expect(DiggerToolbox.refreshSkipNote(loading: false, updatedAt: now.addingTimeInterval(-3600), now: now) == nil)
+        #expect(DiggerToolbox.refreshSkipNote(loading: false, updatedAt: nil, now: now) == nil)
+    }
+
+    @Test("like_current reports owned releases as Finds only, and a like in flight as pending")
+    func likeOwnedAndPending() async throws {
+        let (toolbox, _) = self.makeToolbox()
+        let state = LikeState()
+        toolbox.confirmLike = { _, _ in true }
+        toolbox.likeTarget = { _ in
+            DiggerLikeTarget(
+                key: state.key, title: "Mango Drive", artist: nil, source: .bandcamp, writesAccount: true,
+                isLiked: { state.liked },
+                like: {
+                    state.liked = true
+                    return nil
+                },
+                wroteAccount: { false }
+            )
+        }
+        let owned = await self.call(toolbox, .likeCurrent, [:])
+        #expect(try #require(owned.result)["status"] == .string(DiggerLikeStatus.savedToMemory))
+
+        state.liked = false
+        toolbox.likeTarget = { _ in
+            DiggerLikeTarget(
+                key: state.key, title: "Mango Drive", artist: nil, source: .bandcamp, writesAccount: true,
+                isLiked: { false },
+                like: { nil },
+                isPending: { true }
+            )
+        }
+        let pending = await self.call(toolbox, .likeCurrent, [:])
+        #expect(try #require(pending.result)["status"] == .string(DiggerLikeStatus.pending))
+    }
+
+    @Test("Influence candidates map to plain reasons without repeats")
+    func influenceCandidateMapping() throws {
+        let seedURL = try #require(URL(string: "https://a.bandcamp.com/album/seed"))
+        let labelURL = try #require(URL(string: "https://label.bandcamp.com"))
+        let seed = BandcampInfluenceSeed(key: "a1", title: "Seed LP", url: seedURL, kind: .purchase)
+        let candidate = BandcampInfluenceCandidate(
+            bandID: 9,
+            name: "Deep Label",
+            url: labelURL,
+            isLabel: true,
+            location: "Berlin",
+            evidence: [
+                .recommendedOn(seed: seed, supporterCount: 12),
+                .recommendedOn(seed: seed, supporterCount: 12),
+                .onRoster(labelName: "Deep Label", labelURL: labelURL),
+                .releasesFollowedArtists(artistNames: ["Shed", "Pole"]),
+            ],
+            score: 1.23456
+        )
+        let mapped = DiggerToolbox.influenceCandidate(candidate)
+        #expect(mapped.kind == .label)
+        #expect(mapped.url == labelURL.absoluteString)
+        #expect(mapped.reasons == [
+            "Recommended on Seed LP, supported by 12 fans",
+            "On the roster of Deep Label",
+            "Releases artists you follow: Shed, Pole",
+        ])
+        #expect(mapped.score == 1.23)
+    }
+
+    @Test("Tool cards turn status codes into words")
+    func cardStatusText() {
+        #expect(DiggerDiggingCardContent.memoryWriteText(DiggerMemoryWrite.Status.noteAdded) != DiggerMemoryWrite.Status.noteAdded)
+        #expect(DiggerDiggingCardContent.actionStatusText(DiggerLikeStatus.savedToMemory) != nil)
+        #expect(DiggerDiggingCardContent.actionStatusText(DiggerLikeStatus.pending) != nil)
+        #expect(DiggerDiggingCardContent.actionStatusText("playing") == nil)
+        for status in [DiggerListStatus.loading, DiggerListStatus.notSignedIn, DiggerListStatus.empty] {
+            #expect(DiggerDiggingCardContent.listStatusText(status) != nil)
+        }
+        #expect(DiggerDiggingCardContent.listStatusText(DiggerListStatus.ready) == nil)
+    }
 }
 
 @Suite("Codex DIGGER engine sessions", .serialized, .tags(.service))

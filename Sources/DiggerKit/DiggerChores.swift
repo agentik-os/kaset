@@ -261,11 +261,35 @@ public enum DiggerChores {
     }
 
     public static func identityKey(artist: String?, title: String) -> String {
-        let cleanedTitle = title.replacingOccurrences(of: #"\s*[\(\[].*?[\)\]]"#, with: "", options: .regularExpression)
-        return [artist ?? "", cleanedTitle]
-            .map { Self.words($0).joined(separator: " ") }
+        let bracketPattern = #"[\(\[]([^\)\]]*)[\)\]]"#
+        let cleanedTitle = title.replacingOccurrences(of: bracketPattern, with: " ", options: .regularExpression)
+        let versions = Self.bracketGroups(in: title, pattern: bracketPattern).compactMap(Self.versionWords)
+        return ([artist ?? "", cleanedTitle].map { Self.words($0).joined(separator: " ") } + versions)
             .filter { !$0.isEmpty }
             .joined(separator: " - ")
+    }
+
+    private static let versionNoise: Set<String> = [
+        "remaster", "remastered", "remastering", "digital", "digitally", "explicit", "clean",
+        "official", "audio", "video", "bonus", "track", "hd", "hq",
+    ]
+
+    private static let plainVersions: Set<[String]> = [["original"], ["original", "mix"], ["original", "version"]]
+
+    private static func bracketGroups(in title: String, pattern: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let range = NSRange(title.startIndex..., in: title)
+        return regex.matches(in: title, range: range).compactMap { match in
+            Range(match.range(at: 1), in: title).map { String(title[$0]) }
+        }
+    }
+
+    private static func versionWords(_ group: String) -> String? {
+        let words = Self.words(group).map { $0.lowercased() }.filter { word in
+            !Self.versionNoise.contains(word) && !(word.count == 4 && Int(word).map { (1900 ... 2099).contains($0) } == true)
+        }
+        guard !words.isEmpty, !Self.plainVersions.contains(words) else { return nil }
+        return words.joined(separator: " ")
     }
 
     private static func words(_ text: String) -> [String] {

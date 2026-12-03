@@ -6,7 +6,7 @@ DIGGER is a crate-digging agent. Kaset gives it one tool set to search Bandcamp,
 
 - Grok Bot + DIGGER (default): the DIGGER agent in Grok Bot drives Kaset through the `kasetctl` command-line tool.
 - Claude (Anthropic subscription): Kaset's helper runs Claude Code with your subscription, limited to `kasetctl`.
-- OpenAI (Codex CLI, subscription): Kaset's helper runs `codex exec` with your ChatGPT plan. Codex gets Kaset's tools over MCP (`kasetctl mcp`) and nothing else: no shell, no files, no other MCP servers.
+- OpenAI (Codex CLI, subscription): Kaset's helper runs `codex exec` with your ChatGPT plan. Codex gets Kaset's tools over MCP (`kasetctl mcp`). Kaset turns off Codex's shell, web search, ChatGPT connectors (apps), plugins, image generation, image viewing, browser and computer use, multi-agent, memories, hooks and goals, and ignores your Codex config, rules and MCP servers. Codex 0.173 still keeps a few built-in tools that cannot be turned off from the command line (apply_patch, which the read-only sandbox blocks, MCP resource reads, and sub-agent spawning); if Codex reports any item other than a Kaset tool call, the helper stops the run.
 - Ollama (local): a local model calls the same tools inside Kaset.
 
 Kaset never buys anything. "Buy" only opens the seller's page. Adding to the Bandcamp wishlist and liking what is playing always ask you first inside Kaset.
@@ -55,7 +55,7 @@ Rules:
 - Use only URLs, videoIds and find ids that kasetctl returned. Never invent an artist, a label, a release, an id or a link.
 - Bandcamp commands accept only https://bandcamp.com and https://*.bandcamp.com addresses. Labels on their own domain give not_bandcamp_url; search for them instead.
 - Kaset cannot buy anything. Never say you bought, ordered or paid for something. Give the seller links so the user can decide.
-- wishlist-add and like wait for the user's confirmation inside Kaset. wishlist-add answers added, already_wishlisted, declined or not_signed_in; like answers liked, already_liked, declined or saved_to_memory. Report declined as the user's choice and do not retry.
+- wishlist-add and like wait for the user's confirmation inside Kaset. wishlist-add answers added, already_wishlisted, declined or not_signed_in; like answers liked, already_liked, declined, saved_to_memory or pending. Report declined as the user's choice and do not retry, and do not retry pending either.
 - Check memory before suggesting records. memory-save always needs --reason and --source. Never claim the user liked, kept or bought something. Private notes stay hidden unless the user allows them.
 - There is no way to follow, unlike, remove from a wishlist, or delete finds and crates. Say so if asked.
 - If you get kaset_not_running, run open -b com.sertacozercan.Kaset only when the user asked you to start Kaset.
@@ -106,11 +106,11 @@ Every engine gets the same tools. `kasetctl tools` prints them with their JSON s
 
 ### Like
 
-`like_current` takes no arguments, so it can only act on what is playing. Kaset shows an alert first, with Cancel as the default button, and checks that the track has not changed when you answer. On Bandcamp the like adds the release to your wishlist, on YouTube Music and YouTube it adds a like, and every like is also saved to Finds. The answer is `liked`, `already_liked`, `declined` or `saved_to_memory` (signed out, so only Finds changed). DIGGER can never unlike.
+`like_current` takes no arguments, so it can only act on what is playing. Kaset shows an alert first, with Cancel as the default button, and checks that the track has not changed when you answer. On Bandcamp the like adds the release to your wishlist, on YouTube Music and YouTube it adds a like, and every like is also saved to Finds. The answer is `liked`, `already_liked`, `declined`, `saved_to_memory` (only Finds changed: signed out, the release is already in your Bandcamp collection, or Bandcamp could not be reached) or `pending` (a like for the same Bandcamp release is still being sent). DIGGER can never unlike.
 
 ### Influence and For you
 
-`influence_list` and `foryou_list` read the same data as the Influence and For you pages, through the shared Bandcamp request limiter and caches. When nothing is loaded yet, Kaset loads it and waits up to 150 seconds; a slower load answers `status: loading` with what is ready so far. Following an influence stays a button in Kaset: DIGGER cannot follow.
+`influence_list` and `foryou_list` read the same data as the Influence and For you pages, through the shared Bandcamp request limiter and caches. When nothing is loaded yet, Kaset loads it and waits up to 150 seconds in total, including the influence suggestions; a slower load answers `status: loading` with what is ready so far while Kaset keeps loading. `refresh` is ignored, with a `note` in the answer, while a load is running or when the list is less than 10 minutes old, so an agent cannot undo the per-load Bandcamp request budgets by refreshing in a loop. Following an influence stays a button in Kaset: DIGGER cannot follow.
 
 ### Data chores
 
@@ -122,6 +122,6 @@ Every engine gets the same tools. `kasetctl tools` prints them with their JSON s
 2. Install the helper in Kaset → Settings → DIGGER (the same helper as Claude).
 3. Pick "OpenAI (Codex CLI, subscription)" as the engine. Leave the model empty for Codex's default.
 
-The helper runs `codex exec --json` in an empty folder with `--ignore-user-config`, `--ignore-rules`, `--disable shell_tool`, `sandbox_mode="read-only"` and `approval_policy="never"`. Kaset's tools come from one MCP server, `kasetctl mcp`, whose calls are pre-approved. The environment has no `OPENAI_API_KEY` or `CODEX_API_KEY`. If Codex ever reports a shell command, a file change or another MCP server, the helper stops the run. Later turns use `codex exec resume <thread id>`.
+The helper runs `codex exec --json` in an empty folder with `--ignore-user-config`, `--ignore-rules`, `--disable shell_tool`, `sandbox_mode="read-only"`, `approval_policy="never"`, `web_search="disabled"` and `features.<name>=false` for apps, plugins, remote_plugin, tool_suggest, skill_search, image_generation, view_image, multi_agent, multi_agent_v2, browser_use, browser_use_external, computer_use, in_app_browser, standalone_web_search, memories, hooks and goals (the `-c features.` form, unlike `--disable`, does not fail on an older Codex that lacks a feature). Kaset's tools come from one MCP server, `kasetctl mcp`, whose calls are pre-approved. The environment has no `OPENAI_API_KEY` or `CODEX_API_KEY`. If Codex ever reports a shell command, a file change or another MCP server, the helper stops the run. Later turns use `codex exec resume <thread id>`.
 
 `kasetctl mcp` serves the same tools over MCP on stdin and stdout, so any MCP client on this Mac can use DIGGER's tools with the same rules.

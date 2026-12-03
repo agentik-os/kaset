@@ -1316,7 +1316,6 @@
 "Signed in with ChatGPT" = "Signed in with ChatGPT";
 "Install the helper above to use Codex." = "Install the helper above to use Codex.";
 "Default" = "Default";
-"Uses your ChatGPT plan through the Codex CLI, with only Kaset's tools and no shell. Kaset never uses an API key." = "Uses your ChatGPT plan through the Codex CLI, with only Kaset's tools and no shell. Kaset never uses an API key.";
 "Run data chores on Ollama" = "Run data chores on Ollama";
 "Ranking, duplicate checks, tag and list summaries run on the local model for every engine. When Ollama isn't running, Kaset uses simple built-in rules." = "Ranking, duplicate checks, tag and list summaries run on the local model for every engine. When Ollama isn't running, Kaset uses simple built-in rules.";
 "“%@” by %@" = "“%@” by %@";
@@ -1325,3 +1324,13 @@
 "%@. DIGGER asked to like it in YouTube Music." = "%@. DIGGER asked to like it in YouTube Music.";
 "%@. DIGGER asked to like it on YouTube." = "%@. DIGGER asked to like it on YouTube.";
 "Like what is playing?" = "Like what is playing?";
+"Uses your ChatGPT plan through the Codex CLI. Kaset turns off Codex's shell, web search, connectors and plugins, and stops a chat that reaches for any other tool. Kaset never uses an API key." = "Uses your ChatGPT plan through the Codex CLI. Kaset turns off Codex's shell, web search, connectors and plugins, and stops a chat that reaches for any other tool. Kaset never uses an API key.";
+"Still loading from Bandcamp. DIGGER can ask again in a minute." = "Still loading from Bandcamp. DIGGER can ask again in a minute.";
+"DIGGER note added" = "DIGGER note added";
+"Suggested for a crate" = "Suggested for a crate";
+"Already liked" = "Already liked";
+"You said no" = "You said no";
+"Saved to Finds only" = "Saved to Finds only";
+"A like for this release is already on its way" = "A like for this release is already on its way";
+"Added to your Bandcamp wishlist" = "Added to your Bandcamp wishlist";
+"Already in your Bandcamp wishlist" = "Already in your Bandcamp wishlist";

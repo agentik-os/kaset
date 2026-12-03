@@ -9,10 +9,18 @@ struct DiggerLikeTarget {
     let writesAccount: Bool
     let isLiked: @MainActor () -> Bool
     let like: @MainActor () -> Task<Void, Never>?
+    var isPending: @MainActor () -> Bool = { false }
+    var wroteAccount: (@MainActor () -> Bool)?
+}
+
+@MainActor
+private final class DiggerWaitState {
+    var finished = false
 }
 
 extension DiggerToolbox {
     static let listWait: Duration = .seconds(150)
+    static let agentRefreshCooldown: TimeInterval = 600
 
     func runDigging(_ call: DiggerToolCall, origin: DiggerOrigin) async throws -> DiggerToolEnvelope? {
         let tool = call.tool.rawValue
@@ -145,12 +153,22 @@ extension DiggerToolbox {
         if current.isLiked() {
             return DiggerActionResult(status: DiggerLikeStatus.alreadyLiked, title: current.title, artist: current.artist)
         }
-        await current.like()?.value
+        let task = current.like()
+        await task?.value
         guard current.isLiked() else {
+            if task == nil, current.isPending() {
+                return DiggerActionResult(
+                    status: DiggerLikeStatus.pending,
+                    message: "Kaset is already liking this release. Check the player bar in a moment and don't ask again.",
+                    title: current.title,
+                    artist: current.artist
+                )
+            }
             throw DiggerToolError(code: DiggerToolError.Code.requestFailed, message: "Kaset could not like it. Try again from the player bar.")
         }
+        let wroteAccount = current.wroteAccount?() ?? current.writesAccount
         return DiggerActionResult(
-            status: current.writesAccount ? DiggerLikeStatus.liked : DiggerLikeStatus.savedToMemory,
+            status: wroteAccount ? DiggerLikeStatus.liked : DiggerLikeStatus.savedToMemory,
             title: current.title,
             artist: current.artist
         )
@@ -161,14 +179,19 @@ extension DiggerToolbox {
         guard let fan = BandcampAccount.shared.fan else {
             return DiggerInfluenceList(status: DiggerListStatus.notSignedIn, followedCount: 0, releases: [], influences: [])
         }
+        let wantsInfluences = query.section != .releases
+        let refreshNote = query.refresh
+            ? Self.refreshSkipNote(loading: model.isLoading || model.candidatesLoading, updatedAt: model.lastUpdated)
+            : nil
+        let force = query.refresh && refreshNote == nil
         await Self.waitBriefly {
-            if query.refresh {
+            if force {
                 await model.refresh(fan: fan)
             } else {
                 await model.load(fan: fan)
             }
         } until: {
-            !model.isLoading
+            !model.isLoading && !(wantsInfluences && model.candidatesLoading)
         }
         let releases = query.section == .influences ? [] : model.releases
             .filter { !query.unheardOnly || !model.isHeard($0) }
@@ -178,14 +201,16 @@ extension DiggerToolbox {
             .filter { !model.isFollowing($0) }
             .prefix(query.limit)
             .map(Self.influenceCandidate)
-        let status = model.isLoading ? DiggerListStatus.loading
+        let loading = model.isLoading || (wantsInfluences && model.candidatesLoading)
+        let status = loading ? DiggerListStatus.loading
             : (releases.isEmpty && influences.isEmpty ? DiggerListStatus.empty : DiggerListStatus.ready)
         return DiggerInfluenceList(
             status: status,
             updatedAt: model.lastUpdated.map { $0.formatted(.iso8601) },
             followedCount: model.followed.count,
             releases: Array(releases),
-            influences: Array(influences)
+            influences: Array(influences),
+            note: refreshNote
         )
     }
 
@@ -195,15 +220,29 @@ extension DiggerToolbox {
             return DiggerForYouList(status: DiggerListStatus.notSignedIn, picks: [])
         }
         model.appear(fan: fan)
+        var refreshNote: String?
         if refresh {
-            model.refresh()
+            refreshNote = Self.refreshSkipNote(loading: model.isLoading, updatedAt: model.updatedAt)
+            if refreshNote == nil {
+                model.refresh()
+            }
         }
         await Self.waitBriefly {} until: {
             !model.isLoading
         }
         let picks = Self.forYouPicks(hero: model.hero, sections: model.sections, limit: limit)
         let status = model.isLoading ? DiggerListStatus.loading : (picks.isEmpty ? DiggerListStatus.empty : DiggerListStatus.ready)
-        return DiggerForYouList(status: status, updatedAt: model.updatedAt.map { $0.formatted(.iso8601) }, picks: picks)
+        return DiggerForYouList(status: status, updatedAt: model.updatedAt.map { $0.formatted(.iso8601) }, picks: picks, note: refreshNote)
+    }
+
+    static func refreshSkipNote(loading: Bool, updatedAt: Date?, now: Date = Date()) -> String? {
+        if loading {
+            return "A Bandcamp load is already running, so Kaset did not start another one. Ask again without refresh in a minute."
+        }
+        if let updatedAt, now.timeIntervalSince(updatedAt) < Self.agentRefreshCooldown {
+            return "This list is less than 10 minutes old, so Kaset kept it instead of reloading from Bandcamp."
+        }
+        return nil
     }
 
     func dataChores(_ request: DiggerChoreRequest) async throws -> DiggerChoreResult {
@@ -308,7 +347,7 @@ extension DiggerToolbox {
     private func bandcampCandidate(_ url: URL, save: DiggerMemorySave) async throws -> DigCaptureCandidate {
         do {
             let album = try await self.fetchBandcampAlbum(url)
-            return DigCaptureCandidateFactory.bandcampAlbum(album)
+            return Self.bandcampPageCandidate(album, requestedTitle: save.title)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -323,6 +362,34 @@ extension DiggerToolbox {
             )
             return DigCaptureCandidate(subject: subject, source: .bandcamp, pageURL: url)
         }
+    }
+
+    static func bandcampPageCandidate(_ album: BandcampAlbum, requestedTitle: String? = nil) -> DigCaptureCandidate {
+        guard album.url.path().contains("/track/") || album.itemType == "t" else {
+            return DigCaptureCandidateFactory.bandcampAlbum(album)
+        }
+        var candidate: DigCaptureCandidate
+        if let track = album.tracks.first(where: { $0.albumURL == album.url }) ?? album.tracks.first {
+            candidate = DigCaptureCandidateFactory.bandcampTrack(track)
+            candidate.subject.ids.bandcampTrackURL = album.url
+            candidate.pageURL = album.url
+        } else {
+            let title = requestedTitle.flatMap { $0.isEmpty ? nil : String($0.prefix(300)) } ?? album.title
+            let split = DigVersionParser.split(title)
+            let subject = DigSubject(
+                kind: .track,
+                title: split.title,
+                artist: album.artist.isEmpty ? nil : album.artist,
+                version: split.version,
+                release: album.title == title ? nil : album.title,
+                artworkURL: album.artURL,
+                ids: DigIdentifiers(bandcampTrackURL: album.url)
+            )
+            candidate = DigCaptureCandidate(subject: subject, source: .bandcamp, pageURL: album.url)
+        }
+        candidate.subject.ids.bandcampTralbumKey = album.tralbumKey
+        candidate.subject.year = album.releaseDate.map { Calendar(identifier: .gregorian).component(.year, from: $0) }
+        return candidate
     }
 
     private func nowPlayingCandidate() -> DigCaptureCandidate? {
@@ -359,17 +426,20 @@ extension DiggerToolbox {
         return String(title.prefix(300))
     }
 
-    static func waitBriefly(_ start: @escaping @MainActor () async -> Void, until done: @MainActor () -> Bool) async {
-        let task = Task { @MainActor in
+    static func waitBriefly(
+        for wait: Duration = DiggerToolbox.listWait,
+        _ start: @escaping @MainActor () async -> Void,
+        until done: @MainActor () -> Bool
+    ) async {
+        let state = DiggerWaitState()
+        Task { @MainActor in
             await start()
+            state.finished = true
         }
-        let deadline = ContinuousClock.now.advanced(by: Self.listWait)
+        let deadline = ContinuousClock.now.advanced(by: wait)
         try? await Task.sleep(for: .milliseconds(50))
-        while !done(), ContinuousClock.now < deadline, !Task.isCancelled {
-            try? await Task.sleep(for: .milliseconds(500))
-        }
-        if done() {
-            await task.value
+        while !(state.finished && done()), ContinuousClock.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(250))
         }
     }
 
@@ -554,8 +624,15 @@ extension DiggerToolbox {
                 artist: track.artist.isEmpty ? nil : track.artist,
                 source: .bandcamp,
                 writesAccount: BandcampAccount.shared.isSignedIn && track.albumURL != nil,
-                isLiked: { controller.isBandcampLiked(BandcampPlayerService.shared.currentTrack) },
-                like: { controller.toggleBandcamp(track, position: player.progress) }
+                isLiked: { controller.isBandcampLiked(track) },
+                like: { controller.toggleBandcamp(track, position: player.progress) },
+                isPending: { controller.isBandcampPending(track) },
+                wroteAccount: {
+                    guard controller.bandcamp.isSignedIn, let albumURL = track.albumURL,
+                          let album = controller.albums.cachedAlbum(for: albumURL)
+                    else { return false }
+                    return !controller.bandcamp.owns(album) && controller.bandcamp.isWishlisted(album)
+                }
             )
         case .music:
             guard let player = context.playerService, let song = player.currentTrack else { return nil }
