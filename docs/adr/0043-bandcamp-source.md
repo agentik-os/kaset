@@ -23,3 +23,11 @@ The fork is becoming a digging app: YouTube Music, YouTube and Bandcamp side by 
 
 - Page and endpoint shapes can change without notice, like YouTube's; the parser is covered by unit tests on representative structures.
 - Milestone 2 adds sign-in (collection, wishlist, following, fan feed, wishlist/follow actions). The vinyl crate and the DIGGER agent build on these models.
+
+## Milestone 2: signed-in Bandcamp (2026-12-03)
+
+- Sign-in runs in a `WKWebView` on its own persistent `WKWebsiteDataStore` (fixed identifier), so Bandcamp cookies never mix with the YouTube store or its cookie backup. The `identity` or `js_logged_in` cookie marks a session.
+- `BandcampClient` uses an ephemeral `URLSession` that never stores cookies; the account copies the Bandcamp cookies into a `Cookie` header for `bandcamp.com` hosts only.
+- The fan comes from `pageContext.identity` on the homepage (`HomepageApp` blob), with `pagedata.identities.fan` as a fallback.
+- Purchases, wishlist and followed artists come from `POST /api/fancollection/1/{collection_items,wishlist_items,following_bands}` with an `older_than_token` cursor; these endpoints are public for public profiles, which is how the shapes were verified.
+- Wishlist and follow use the same form posts as Bandcamp's own web code: `/collect_item_cb`, `/uncollect_item_cb` (`fan_id`, `item_id`, `item_type` a/t, `band_id`) and `/fan_follow_band_cb` (`action` follow/unfollow). A missing crumb returns `invalid_crumb` with a fresh one, which the client retries with. Nothing in Kaset can buy.
