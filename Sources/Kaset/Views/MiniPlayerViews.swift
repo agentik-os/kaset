@@ -482,7 +482,7 @@ struct MiniPlayerWindow: View {
 
         return Button {
             guard self.hasPersonalAccount else { return }
-            self.playerService.likeCurrentTrack()
+            DiggingLikeController.shared.toggleMusicLike(playerService: self.playerService)
         } label: {
             MiniPlayerGlassIconLabel(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup", isActive: isLiked, size: 23, fontSize: 12)
         }

@@ -10,6 +10,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case forYou
     case influence
     case watchlist
+    case diggingFinds
+    case diggingCrates
 
     var id: String {
         self.rawValue
@@ -26,6 +28,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .forYou: String(localized: "For you")
         case .influence: String(localized: "Influence")
         case .watchlist: String(localized: "Watch list")
+        case .diggingFinds: DiggingDestination.finds.displayName
+        case .diggingCrates: DiggingDestination.crates.displayName
         }
     }
 
@@ -40,6 +44,17 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .forYou: "wand.and.stars"
         case .influence: "dot.radiowaves.up.forward"
         case .watchlist: "binoculars"
+        case .diggingFinds: DiggingDestination.finds.icon
+        case .diggingCrates: DiggingDestination.crates.icon
+        }
+    }
+}
+
+extension BandcampSection {
+    init(digging destination: DiggingDestination) {
+        switch destination {
+        case .finds: self = .diggingFinds
+        case .crates: self = .diggingCrates
         }
     }
 }
@@ -63,10 +78,19 @@ struct BandcampSidebar: View {
             Section {
                 self.row(for: .search)
             }
-            Section(String(localized: "Digging")) {
-                self.row(for: .influence)
-                self.row(for: .watchlist)
-            }
+            DiggingSidebarSection(
+                isSelected: { self.selection == BandcampSection(digging: $0) },
+                select: { destination in
+                    self.selection = BandcampSection(digging: destination)
+                    HapticService.navigation()
+                },
+                leading: {
+                    self.row(for: .influence)
+                },
+                trailing: {
+                    self.row(for: .watchlist)
+                }
+            )
             Section(String(localized: "Dig")) {
                 self.row(for: .discover)
                 self.row(for: .vinyl)

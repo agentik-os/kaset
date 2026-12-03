@@ -223,10 +223,13 @@ final class KasetWidgetBridge {
         case .previous:
             try? AppIntentsBridge.shared.sendTransportCommand(.trackNavigation(direction: .backward))
         case .toggleLike:
-            if self.routesToVideo {
-                await self.youtubePlayerService?.toggleLike()
-            } else {
-                self.playerService?.likeCurrentTrack()
+            if self.routesToVideo, let youtubePlayer = self.youtubePlayerService {
+                await DiggingLikeController.shared.toggleYouTubeLike(
+                    youtubePlayer: youtubePlayer,
+                    hasPersonalAccount: self.playerService?.canPerformAccountMutation ?? false
+                )?.value
+            } else if let playerService = self.playerService {
+                await DiggingLikeController.shared.toggleMusicLike(playerService: playerService)?.value
             }
         case .toggleSubscribe:
             await self.toggleSubscription()

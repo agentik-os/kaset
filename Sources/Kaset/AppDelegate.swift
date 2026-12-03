@@ -58,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_: Notification) {
         self.playerService?.saveQueueForPersistence()
+        DiggingMemoryStore.shared.flush()
         DiagnosticsLogger.player.info("Application will terminate - saved queue for persistence")
         BandcampListeningLog.shared.flush()
         BandcampInfluenceModel.shared.flush()
@@ -72,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in
             await scrobblingCoordinator.prepareForTermination()
             self.playerService?.saveQueueForPersistence()
+            DiggingMemoryStore.shared.flush()
             application.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
@@ -222,7 +224,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func dockMenuToggleLike() {
-        self.playerService?.likeCurrentTrack()
+        guard let playerService = self.playerService else { return }
+        DiggingLikeController.shared.toggleMusicLike(playerService: playerService)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool {

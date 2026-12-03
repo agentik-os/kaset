@@ -934,6 +934,23 @@ final class YouTubePlayerService {
         await self.setRating(self.currentRating == .dislike ? .none : .dislike)
     }
 
+    func setRating(_ newRating: YouTubeRating, forVideoId videoId: String) async throws {
+        guard let client = self.youtubeClient else { return }
+        let isCurrent = self.currentVideo?.videoId == videoId
+        let previous = self.currentRating
+        if isCurrent {
+            self.currentRating = newRating
+        }
+        do {
+            try await client.rateVideo(videoId: videoId, rating: newRating)
+        } catch {
+            if isCurrent, self.currentVideo?.videoId == videoId {
+                self.currentRating = previous
+            }
+            throw error
+        }
+    }
+
     private func setRating(_ newRating: YouTubeRating) async {
         guard let video = self.currentVideo, let client = self.youtubeClient else { return }
         let previous = self.currentRating

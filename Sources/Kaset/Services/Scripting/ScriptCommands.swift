@@ -348,7 +348,7 @@ final class LikeTrackCommand: NSScriptCommand {
         }
         logger.info("Executing likeTrack command")
         MainActor.assumeIsolated {
-            playerService.likeCurrentTrack()
+            _ = DiggingLikeController.shared.toggleMusicLike(playerService: playerService)
         }
         return nil
     }

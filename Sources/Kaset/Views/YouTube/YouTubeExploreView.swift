@@ -61,6 +61,7 @@ struct YouTubeExploreView: View {
                         VideoCard(video: video)
                     }
                     .buttonStyle(.interactiveCard)
+                    .diggingCaptureMenu(DigCaptureCandidateFactory.youtubeVideo(video))
                 }
             }
             .padding(.vertical, 20)

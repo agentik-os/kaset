@@ -47,6 +47,11 @@ struct Sidebar: View {
                 }
             }
 
+            DiggingSidebarSection(
+                isSelected: { self.currentSidebarSelection == .navigation(NavigationItem(digging: $0)) },
+                select: { self.selectNavigationItem(NavigationItem(digging: $0)) }
+            )
+
             if self.hasPersonalAccount {
                 Section(String(localized: "Collection")) {
                     self.navigationRow(.library)
@@ -238,6 +243,15 @@ struct Sidebar: View {
             } label: {
                 Label(String(localized: "Remove from Sidebar"), systemImage: "sidebar.left")
             }
+        }
+    }
+}
+
+extension NavigationItem {
+    init(digging destination: DiggingDestination) {
+        switch destination {
+        case .finds: self = .diggingFinds
+        case .crates: self = .diggingCrates
         }
     }
 }

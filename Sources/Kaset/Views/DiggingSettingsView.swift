@@ -63,6 +63,8 @@ struct DiggingSettingsView: View {
                     }
                 }
             }
+
+            DiggingMemorySettingsSection()
         }
         .formStyle(.grouped)
         .task {

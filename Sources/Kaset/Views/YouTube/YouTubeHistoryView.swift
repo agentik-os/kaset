@@ -48,6 +48,7 @@ struct YouTubeHistoryView: View {
                         VideoCard(video: video)
                     }
                     .buttonStyle(.interactiveCard)
+                    .diggingCaptureMenu(DigCaptureCandidateFactory.youtubeVideo(video))
                 }
 
                 if self.viewModel.hasMoreVideos {

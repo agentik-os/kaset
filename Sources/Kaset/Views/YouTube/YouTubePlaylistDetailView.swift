@@ -68,6 +68,7 @@ struct YouTubePlaylistDetailView: View {
                                 VideoCard(video: video)
                             }
                             .buttonStyle(.interactiveCard)
+                            .diggingCaptureMenu(DigCaptureCandidateFactory.youtubeVideo(video))
                         }
                     }
                 }

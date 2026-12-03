@@ -22,6 +22,15 @@ Mute is still available from the Playback menu and AppleScript, but Kaset intent
 
 Playback shortcuts are source-aware where both sources implement an equivalent action: play/pause, skip, seek, and volume route to regular YouTube when a YouTube video was the last active playback source. Shuffle, repeat, queue, and lyrics remain YouTube Music concepts.
 
+## Digging
+
+| Shortcut | Action |
+| -------- | ------ |
+| `⌘D`     | Save the current track, video or mix moment to Finds (Digging menu) |
+| `⌥⌘D`    | Save to Finds and open the quick editor |
+
+Both act on the active source's current item, with the playhead position and the mix tracklist line or chapter when there is one. The ♥ in each player bar likes the item (YouTube Music like, YouTube like, or Bandcamp wishlist) and saves it to Finds; Option-click it to save without liking and open the quick editor.
+
 ## Navigation
 
 | Shortcut | Action           |

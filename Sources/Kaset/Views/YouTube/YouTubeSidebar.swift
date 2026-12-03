@@ -20,6 +20,11 @@ struct YouTubeSidebar: View {
                 self.row(for: .shorts)
             }
 
+            DiggingSidebarSection(
+                isSelected: { self.selection == YouTubeNavigationItem(digging: $0) },
+                select: { self.select(YouTubeNavigationItem(digging: $0)) }
+            )
+
             if self.hasPersonalAccount {
                 Section(String(localized: "Collection")) {
                     self.row(for: .likedVideos)
@@ -61,6 +66,15 @@ struct YouTubeSidebar: View {
         }
         self.selection = item
         HapticService.navigation()
+    }
+}
+
+extension YouTubeNavigationItem {
+    init(digging destination: DiggingDestination) {
+        switch destination {
+        case .finds: self = .diggingFinds
+        case .crates: self = .diggingCrates
+        }
     }
 }
 
