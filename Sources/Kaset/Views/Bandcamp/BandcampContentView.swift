@@ -48,6 +48,10 @@ struct BandcampContentView: View {
                     BandcampFollowFeedView()
                 case .watchlist:
                     VinylWatchListView()
+                case .communityPurchases:
+                    BandcampCommunityView(kind: .purchases)
+                case .communityWishlist:
+                    BandcampCommunityView(kind: .wishlist)
                 }
             }
             .id(self.section)

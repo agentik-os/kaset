@@ -17,7 +17,7 @@ struct BandcampFollowFeedView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ContentUnavailableView {
-                    Label(String(localized: "New from who you follow"), systemImage: "bell.badge")
+                    Label(String(localized: "Follow feed"), systemImage: "bell.badge")
                 } description: {
                     Text(String(localized: "Sign in to Bandcamp to see the latest releases from the artists and labels you follow."))
                 } actions: {
@@ -28,7 +28,7 @@ struct BandcampFollowFeedView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "New from who you follow"))
+        .navigationTitle(String(localized: "Follow feed"))
         .sheet(isPresented: self.$showsSignIn) {
             BandcampSignInSheet()
         }
