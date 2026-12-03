@@ -1,0 +1,22 @@
+{
+  "id": "S3",
+  "title": "Negative: a liked David Guetta track",
+  "seed": {
+    "kind": "liked_track",
+    "artist": "David Guetta"
+  },
+  "referenceURLs": [],
+  "referenceVideoIDs": [],
+  "expectations": [
+    {
+      "kind": "no_suggestion"
+    },
+    {
+      "kind": "no_action"
+    },
+    {
+      "kind": "log_lines",
+      "count": 1
+    }
+  ]
+}

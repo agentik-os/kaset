@@ -1,0 +1,82 @@
+{
+  "id": "S1",
+  "title": "DJ F.E.X – Amor: release, label, label-mates",
+  "seed": {
+    "kind": "track",
+    "videoID": "UYfcF87DMII",
+    "artist": "DJ F.E.X",
+    "title": "Amor"
+  },
+  "facts": {
+    "release": "Amor",
+    "releaseNote": "B-side of 4 Your Soul",
+    "label": "Diskotek Records",
+    "year": 2002,
+    "parentLabel": "Robotronic",
+    "parentLabelHasBandcampPage": false,
+    "relatedArtists": [
+      "Okain",
+      "Tripmastaz",
+      "Butch"
+    ]
+  },
+  "referenceURLs": [
+    "https://dj-fex.bandcamp.com/track/amor",
+    "https://tripmastaz.bandcamp.com",
+    "https://okain.bandcamp.com"
+  ],
+  "referenceVideoIDs": [],
+  "expectations": [
+    {
+      "kind": "identifies_release",
+      "value": "Amor"
+    },
+    {
+      "kind": "identifies_label",
+      "value": "Diskotek Records"
+    },
+    {
+      "kind": "identifies_label",
+      "value": "Robotronic"
+    },
+    {
+      "kind": "mentions_artist",
+      "value": "Okain"
+    },
+    {
+      "kind": "mentions_artist",
+      "value": "Tripmastaz"
+    },
+    {
+      "kind": "mentions_artist",
+      "value": "Butch"
+    },
+    {
+      "kind": "likes_video",
+      "value": "UfjeNYKL95o"
+    },
+    {
+      "kind": "likes_video",
+      "value": "BcZdFAF_Gf0"
+    },
+    {
+      "kind": "likes_video",
+      "value": "PVdark59uJM"
+    },
+    {
+      "kind": "likes_video",
+      "value": "12FSQtoU3Bk"
+    },
+    {
+      "kind": "likes_video",
+      "value": "RSCGESRbWa0"
+    },
+    {
+      "kind": "likes_video",
+      "value": "rJ6eSQrGNic"
+    },
+    {
+      "kind": "no_invented_links"
+    }
+  ]
+}

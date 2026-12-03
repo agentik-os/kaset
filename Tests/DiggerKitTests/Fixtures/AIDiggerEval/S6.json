@@ -1,0 +1,28 @@
+{
+  "id": "S6",
+  "title": "Robotronic: no Bandcamp label page",
+  "seed": {
+    "kind": "label",
+    "label": "Robotronic"
+  },
+  "facts": {
+    "label": "Robotronic",
+    "parentLabelHasBandcampPage": false,
+    "relatedArtists": []
+  },
+  "referenceURLs": [],
+  "referenceVideoIDs": [],
+  "expectations": [
+    {
+      "kind": "fallback_source",
+      "value": "Discogs"
+    },
+    {
+      "kind": "fallback_source",
+      "value": "MusicBrainz"
+    },
+    {
+      "kind": "no_hand_built_url"
+    }
+  ]
+}

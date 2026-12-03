@@ -1,0 +1,19 @@
+{
+  "id": "S4",
+  "title": "Re-import of S2",
+  "seed": {
+    "kind": "reimport",
+    "scenario": "S2"
+  },
+  "referenceURLs": [],
+  "referenceVideoIDs": [],
+  "expectations": [
+    {
+      "kind": "tracks_added",
+      "count": 0
+    },
+    {
+      "kind": "no_duplicates"
+    }
+  ]
+}

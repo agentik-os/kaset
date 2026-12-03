@@ -1,0 +1,18 @@
+{
+  "id": "S5",
+  "title": "Empty watch: two runs with no change",
+  "seed": {
+    "kind": "watch",
+    "runs": 2
+  },
+  "referenceURLs": [],
+  "referenceVideoIDs": [],
+  "expectations": [
+    {
+      "kind": "no_report"
+    },
+    {
+      "kind": "no_notification"
+    }
+  ]
+}

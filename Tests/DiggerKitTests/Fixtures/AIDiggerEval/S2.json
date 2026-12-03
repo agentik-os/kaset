@@ -1,0 +1,30 @@
+{
+  "id": "S2",
+  "title": "CAP @ Automatic 10 Year Anniversary, Fvtvr Paris: tracklist import",
+  "seed": {
+    "kind": "set",
+    "videoID": "VVgvFFSz1g8",
+    "title": "CAP @ Automatic 10 Year Anniversary, Fvtvr Paris",
+    "durationSeconds": 4950
+  },
+  "referenceURLs": [],
+  "referenceVideoIDs": [],
+  "expectations": [
+    {
+      "kind": "creates_private_playlist",
+      "value": "Tracklist – CAP @ Automatic 10 Years, Fvtvr Paris"
+    },
+    {
+      "kind": "identifies_tracks",
+      "count": 19,
+      "total": 20
+    },
+    {
+      "kind": "reports_not_found",
+      "value": "I-F – K6"
+    },
+    {
+      "kind": "no_duplicates"
+    }
+  ]
+}
