@@ -6,6 +6,7 @@ struct BandcampAlbumView: View {
     @State private var errorMessage: String?
     @State private var actionError: String?
     @State private var isWorking = false
+    @State private var downloadRequest: BandcampDownloadRequest?
     private let player = BandcampPlayerService.shared
     private let account = BandcampAccount.shared
 
@@ -21,6 +22,9 @@ struct BandcampAlbumView: View {
         }
         .navigationTitle(self.album?.title ?? "")
         .diggerPageContext(url: self.url, title: self.album?.title)
+        .sheet(item: self.$downloadRequest) { request in
+            BandcampDownloadSheet(request: request)
+        }
         .task(id: self.url) {
             do {
                 self.album = try await BandcampClient.shared.album(at: self.url)
@@ -90,6 +94,21 @@ struct BandcampAlbumView: View {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.large)
+                            if self.account.owns(album), let key = album.tralbumKey {
+                                Button {
+                                    self.downloadRequest = BandcampDownloadRequest(
+                                        key: key,
+                                        artist: album.artist,
+                                        title: album.title,
+                                        artURL: album.artURL
+                                    )
+                                } label: {
+                                    Label(String(localized: "Download"), systemImage: "arrow.down.circle")
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.large)
+                                .help(String(localized: "Download your purchase in FLAC, WAV or MP3 320"))
+                            }
                             Button {
                                 VinylFinderPresenter.shared.present(VinylQuery(
                                     artist: album.artist,

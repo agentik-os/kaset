@@ -10,6 +10,8 @@ final class HomeItemCell: NSView {
     static let cornerRadius: CGFloat = 8
     static let likeButtonSize: CGFloat = 22
     static let likeButtonInset: CGFloat = 6
+    static let quickPlaySize: CGFloat = 40
+    static let quickPlayInset: CGFloat = 8
 
     static func width(for item: HomeSectionItem) -> CGFloat {
         item.isVideoSong ? self.videoWidth : self.squareWidth
@@ -67,6 +69,22 @@ final class HomeItemCell: NSView {
     var likeButtonFrame: NSRect? {
         guard self.showsLikeButton, let item else { return nil }
         return self.likeControlFrame(width: Self.width(for: item))
+    }
+
+    var quickPlayFrame: NSRect? {
+        guard self.isHovered, self.playlistPlayAction != nil, let item else { return nil }
+        if case .song = item { return nil }
+        let width = Self.width(for: item)
+        return NSRect(
+            x: self.isRightToLeft ? Self.quickPlayInset : width - Self.quickPlayInset - Self.quickPlaySize,
+            y: Self.artworkHeight - Self.quickPlayInset - Self.quickPlaySize,
+            width: Self.quickPlaySize,
+            height: Self.quickPlaySize
+        )
+    }
+
+    func performQuickPlay() {
+        self.playlistPlayAction?()
     }
 
     private var isRightToLeft: Bool {
@@ -433,17 +451,31 @@ final class HomeItemCell: NSView {
     }
 
     private func updatePlayOverlay() {
-        guard let item, case .song = item, self.isHovered else {
+        guard let item, self.isHovered else {
             self.playOverlay?.removeFromSuperview()
             self.playOverlay = nil
             return
         }
-        let root = AnyView(
-            SongCoverPlayOverlay(size: CGSize(width: 48, height: 48))
-                .environment(\.self, self.environment)
-        )
-        let width = Self.width(for: item)
-        let frame = NSRect(x: width / 2 - 24, y: Self.artworkHeight / 2 - 24, width: 48, height: 48)
+        let root: AnyView
+        let frame: NSRect
+        if case .song = item {
+            root = AnyView(
+                SongCoverPlayOverlay(size: CGSize(width: 48, height: 48))
+                    .environment(\.self, self.environment)
+            )
+            let width = Self.width(for: item)
+            frame = NSRect(x: width / 2 - 24, y: Self.artworkHeight / 2 - 24, width: 48, height: 48)
+        } else if let quickPlayFrame {
+            root = AnyView(
+                SongCoverPlayOverlay(size: CGSize(width: Self.quickPlaySize, height: Self.quickPlaySize))
+                    .environment(\.self, self.environment)
+            )
+            frame = quickPlayFrame
+        } else {
+            self.playOverlay?.removeFromSuperview()
+            self.playOverlay = nil
+            return
+        }
         if let playOverlay {
             playOverlay.rootView = root
             playOverlay.frame = frame

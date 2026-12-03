@@ -154,6 +154,10 @@ struct YouTubePlaylistRowView: View {
 
 struct YouTubePlaylistCard: View {
     let playlist: YouTubePlaylist
+    var onPlay: (() async -> Void)?
+
+    @State private var isHovering = false
+    @State private var isStarting = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -175,6 +179,35 @@ struct YouTubePlaylistCard: View {
             }
             .aspectRatio(16 / 9, contentMode: .fit)
             .clipShape(.rect(cornerRadius: 8))
+            .overlay {
+                if self.onPlay != nil, self.isHovering || self.isStarting {
+                    Button {
+                        Task {
+                            guard !self.isStarting, let onPlay = self.onPlay else { return }
+                            self.isStarting = true
+                            HapticService.playback()
+                            await onPlay()
+                            self.isStarting = false
+                        }
+                    } label: {
+                        ZStack {
+                            if self.isStarting {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .frame(width: 44, height: 44)
+                                    .compatGlass(in: .circle)
+                            } else {
+                                LiquidGlassPlayIcon(size: CGSize(width: 44, height: 44), interactive: true)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .help(String(localized: "Play"))
+                    .accessibilityLabel(String(localized: "Play \(self.playlist.title)"))
+                    .transition(.opacity)
+                }
+            }
+            .animation(AppAnimation.quick, value: self.isHovering)
             .overlay(alignment: .bottomTrailing) {
                 if let videoCountText = self.playlist.videoCountText {
                     Text(videoCountText)
@@ -204,6 +237,9 @@ struct YouTubePlaylistCard: View {
             .padding(.horizontal, 2)
         }
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .onHover { hovering in
+            self.isHovering = hovering
+        }
+        .accessibilityElement(children: .contain)
     }
 }

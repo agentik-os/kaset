@@ -176,6 +176,10 @@ final class HomeItemShelfView: NSObject {
                 self.containerView.setHovering(false)
             }
         }
+        self.documentView.playHandler = { [weak self] index in
+            HapticService.playback()
+            self?.cells[index].performQuickPlay()
+        }
         self.documentView.clickHandler = { [weak self] index, isLikeControl in
             if isLikeControl {
                 self?.cells[index].toggleLike()
@@ -447,6 +451,7 @@ private final class HomeItemShelfDocumentView: NSView {
     var hoverHandler: ((NSPoint?) -> Void)?
     var windowHandler: ((Bool) -> Void)?
     var clickHandler: ((Int, Bool) -> Void)?
+    var playHandler: ((Int) -> Void)?
     var cells: [HomeItemCell] = []
     private var trackingArea: NSTrackingArea?
     private var scrollsPageForGesture: Bool?
@@ -455,6 +460,7 @@ private final class HomeItemShelfDocumentView: NSView {
     private enum PressTarget: Equatable {
         case card(Int)
         case likeControl(Int)
+        case playControl(Int)
     }
 
     private var pressTarget: PressTarget?
@@ -565,6 +571,9 @@ private final class HomeItemShelfDocumentView: NSView {
         if let likeFrame = cell.likeButtonFrame, likeFrame.contains(self.convert(point, to: cell)) {
             return .likeControl(index)
         }
+        if let playFrame = cell.quickPlayFrame, playFrame.contains(self.convert(point, to: cell)) {
+            return .playControl(index)
+        }
         return .card(index)
     }
 
@@ -579,6 +588,7 @@ private final class HomeItemShelfDocumentView: NSView {
         switch pressed {
         case let .card(index): self.clickHandler?(index, false)
         case let .likeControl(index): self.clickHandler?(index, true)
+        case let .playControl(index): self.playHandler?(index)
         }
     }
 }

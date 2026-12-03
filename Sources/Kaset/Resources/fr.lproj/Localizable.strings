@@ -968,3 +968,17 @@
 "No match on Discogs." = "Aucun résultat sur Discogs.";
 "Data provided by Discogs" = "Données fournies par Discogs";
 "Watch label %@" = "Surveiller le label %@";
+"Play %@" = "Lire %@";
+"From your Bandcamp purchases" = "Depuis tes achats Bandcamp";
+"Bandcamp did not list any download for this release here. Open the download page instead." = "Bandcamp n'a listé aucun téléchargement pour cette sortie ici. Ouvre plutôt la page de téléchargement.";
+"Lossless" = "Sans perte";
+"Download" = "Télécharger";
+"Open the download page" = "Ouvrir la page de téléchargement";
+"Bandcamp is preparing the files…" = "Bandcamp prépare les fichiers…";
+"Downloading…" = "Téléchargement…";
+"Unpacking…" = "Décompression…";
+"Saved in Music → Kaset → Bandcamp" = "Enregistré dans Musique → Kaset → Bandcamp";
+"Show in Finder" = "Afficher dans le Finder";
+"This release is not in your Bandcamp purchases." = "Cette sortie n'est pas dans tes achats Bandcamp.";
+"Download your purchase in FLAC, WAV or MP3 320" = "Télécharge ton achat en FLAC, WAV ou MP3 320";
+"Download…" = "Télécharger…";

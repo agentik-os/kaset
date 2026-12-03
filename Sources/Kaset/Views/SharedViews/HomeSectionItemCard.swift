@@ -299,7 +299,7 @@ private struct ThumbnailHoverLift: ViewModifier {
     }
 }
 
-private struct LiquidGlassPlayIcon: View {
+struct LiquidGlassPlayIcon: View {
     let size: CGSize
     let interactive: Bool
 

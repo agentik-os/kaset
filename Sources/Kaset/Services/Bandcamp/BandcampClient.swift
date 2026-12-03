@@ -264,6 +264,24 @@ final class BandcampClient: Sendable {
         return String(decoding: data, as: UTF8.self)
     }
 
+    func getData(_ url: URL) async throws -> Data {
+        var request = URLRequest(url: url)
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        self.attachCookies(to: &request)
+        let (data, response) = try await self.session.data(for: request)
+        try Self.check(response)
+        return data
+    }
+
+    func downloadFile(_ url: URL) async throws -> (URL, URLResponse) {
+        var request = URLRequest(url: url, timeoutInterval: 600)
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        self.attachCookies(to: &request)
+        let (fileURL, response) = try await self.session.download(for: request)
+        try Self.check(response)
+        return (fileURL, response)
+    }
+
     private func attachCookies(to request: inout URLRequest) {
         guard request.url?.host?.hasSuffix("bandcamp.com") == true,
               let cookies = self.cookieHeader.withLock({ $0 })

@@ -4,6 +4,7 @@ struct BandcampLibraryView: View {
     let kind: BandcampLibraryKind
     private let account = BandcampAccount.shared
     @State private var items: [BandcampItem] = []
+    @State private var downloadRequest: BandcampDownloadRequest?
     @State private var nextToken: String?
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -44,6 +45,9 @@ struct BandcampLibraryView: View {
         .navigationTitle(self.title)
         .sheet(isPresented: self.$showsSignIn) {
             BandcampSignInSheet()
+        }
+        .sheet(item: self.$downloadRequest) { request in
+            BandcampDownloadSheet(request: request)
         }
     }
 
@@ -103,6 +107,20 @@ struct BandcampLibraryView: View {
                             BandcampItemCard(item: item)
                         }
                         .buttonStyle(.plain)
+                        .contextMenu {
+                            if self.kind == .collection, let key = item.tralbumKey {
+                                Button {
+                                    self.downloadRequest = BandcampDownloadRequest(
+                                        key: key,
+                                        artist: item.artist ?? "",
+                                        title: item.title,
+                                        artURL: item.artURL
+                                    )
+                                } label: {
+                                    Label(String(localized: "Download…"), systemImage: "arrow.down.circle")
+                                }
+                            }
+                        }
                     }
                 }
                 if self.isLoading, self.items.isEmpty {

@@ -106,6 +106,15 @@ struct ExploreView: View {
     }
 
     private func playlistPlayAction(for item: HomeSectionItem) -> (() -> Void)? {
+        if case let .album(album) = item {
+            return {
+                SongActionsHelper.playAlbum(
+                    album,
+                    client: self.viewModel.client,
+                    playerService: self.playerService
+                )
+            }
+        }
         guard case let .playlist(playlist) = item,
               SongActionsHelper.canQuickPlayPlaylist(playlist)
         else {

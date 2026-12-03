@@ -2,6 +2,7 @@ import SwiftUI
 
 struct YouTubePlaylistsView: View {
     let viewModel: YouTubePlaylistsViewModel
+    @Environment(YouTubePlayerService.self) private var youtubePlayer
 
     var body: some View {
         Group {
@@ -45,7 +46,9 @@ struct YouTubePlaylistsView: View {
             LazyVGrid(columns: Self.columns, spacing: 20) {
                 ForEach(self.viewModel.playlists) { playlist in
                     NavigationLink(value: YouTubeRoute.playlist(playlistId: playlist.playlistId)) {
-                        YouTubePlaylistCard(playlist: playlist)
+                        YouTubePlaylistCard(playlist: playlist) {
+                            await self.play(playlist)
+                        }
                     }
                     .buttonStyle(.interactiveCard)
                 }
@@ -53,5 +56,17 @@ struct YouTubePlaylistsView: View {
             .padding(.vertical, 20)
             .detailScrollContentInset()
         }
+    }
+
+    private func play(_ playlist: YouTubePlaylist) async {
+        guard let detail = try? await self.viewModel.client.getPlaylist(playlistId: playlist.playlistId) else { return }
+        let videos = detail.videos.filter { !$0.isShort }
+        guard !videos.isEmpty else { return }
+        self.youtubePlayer.startChannelQueue(YouTubeChannelQueue(
+            channelId: "playlist:\(playlist.playlistId)",
+            channelName: playlist.title,
+            order: YouTubeChannelPlaybackOrder(),
+            videos: videos
+        ))
     }
 }
