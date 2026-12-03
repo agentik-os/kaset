@@ -8,7 +8,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case wishlist
     case following
     case forYou
-    case followFeed
+    case influence
 
     var id: String {
         self.rawValue
@@ -23,7 +23,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .wishlist: String(localized: "Wishlist")
         case .following: String(localized: "Following")
         case .forYou: String(localized: "For you")
-        case .followFeed: String(localized: "New from who you follow")
+        case .influence: String(localized: "Influence")
         }
     }
 
@@ -36,7 +36,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .wishlist: "heart"
         case .following: "person.2"
         case .forYou: "wand.and.stars"
-        case .followFeed: "bell.badge"
+        case .influence: "dot.radiowaves.up.forward"
         }
     }
 }
@@ -60,13 +60,15 @@ struct BandcampSidebar: View {
             Section {
                 self.row(for: .search)
             }
+            Section(String(localized: "Digging")) {
+                self.row(for: .influence)
+            }
             Section(String(localized: "Dig")) {
                 self.row(for: .discover)
                 self.row(for: .vinyl)
             }
             Section(String(localized: "Your Bandcamp")) {
                 self.row(for: .forYou)
-                self.row(for: .followFeed)
                 self.row(for: .collection)
                 self.row(for: .wishlist)
                 self.row(for: .following)
@@ -80,6 +82,7 @@ struct BandcampSidebar: View {
         .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 300)
         .task {
             BandcampAccount.shared.restore()
+            BandcampListeningLog.shared.startAutoHeard()
         }
     }
 
