@@ -30,6 +30,7 @@ Every request and response shape below was checked with real read-only requests 
 - **Merging:** the same release reached through a followed label and a followed artist appears once (deduped by tralbum key). The list is sorted newest first.
 - **Labels:**
   - Releases dated in the future, or flagged `is_preorder`, are labelled "Pre-order".
+  - Release days are formatted in GMT, the time zone Bandcamp gives them in, so a release dated 11 Dec never shows as 10 Dec west of GMT.
   - When the followed page is not the release's artist (a label follow), the card names that page.
 - **No cookies:** `postJSON` gained `sendCookies`, and both mobile endpoints pass `false`. The web session cookie never goes to Bandcamp's app API.
 
@@ -52,7 +53,7 @@ Every request and response shape below was checked with real read-only requests 
 ### Open questions settled
 
 - **Cap:** the feed checks the 40 most recently followed pages, with no time window. Scanning every followed page would make a refresh with hundreds of follows cost tens of megabytes. The page says when only the latest 40 are shown.
-- **Mobile API:** acceptable for the fork. If it fails, a page is skipped quietly and the rest of the feed still works. No slower `/music` plus album-page fallback was added.
+- **Mobile API:** acceptable for the fork. If it fails, a page is skipped quietly and the rest of the feed still works. A page counts as failed when its discography fails or none of its release details can be read. If every followed page fails, the feed shows the error instead of an empty list. Cancelled requests are not logged as errors. No slower `/music` plus album-page fallback was added.
 - **Label-like accounts:** hiding the row is the right call. Discography artist names would have no verified link, and Kaset never invents a link.
 - **Truncated band pages:** `BandcampParser.band` still reads only the 16 server-rendered `/music` items and ignores `data-client-items`, so Play all on a big label sees 16 releases. This is pre-existing and left for a separate change.
 

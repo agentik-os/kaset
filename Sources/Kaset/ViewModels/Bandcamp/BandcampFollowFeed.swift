@@ -74,6 +74,7 @@ final class BandcampFollowFeed {
         if fan.id != self.loadedFanID {
             self.releases = []
         }
+        self.phase = .loading(done: 0, total: 0)
         let page: BandcampLibraryPage
         do {
             page = try await self.client.library(.following, fanID: fan.id, count: Self.maxPages)
@@ -93,31 +94,46 @@ final class BandcampFollowFeed {
         let perPage = Self.releasesPerPage
         var lists: [[BandcampFollowRelease]] = []
         var done = 0
-        await withTaskGroup(of: [BandcampFollowRelease].self) { group in
+        var failures = 0
+        var lastFailure: String?
+        await withTaskGroup(of: Result<[BandcampFollowRelease], Error>.self) { group in
             var pending = followed.makeIterator()
-            for _ in 0 ..< Self.concurrentPages {
-                guard let item = pending.next() else { break }
+            func enqueueNext() {
+                guard let item = pending.next() else { return }
                 group.addTask {
-                    await client.latestReleases(of: item, limit: perPage)
+                    do {
+                        return try await .success(client.latestReleases(of: item, limit: perPage))
+                    } catch {
+                        return .failure(error)
+                    }
                 }
             }
-            for await list in group {
+            for _ in 0 ..< Self.concurrentPages {
+                enqueueNext()
+            }
+            for await result in group {
                 guard !Task.isCancelled else {
                     group.cancelAll()
                     return
                 }
-                lists.append(list)
-                self.releases = BandcampFollowParser.merge(lists)
+                switch result {
+                case let .success(list):
+                    lists.append(list)
+                    self.releases = BandcampFollowParser.merge(lists)
+                case let .failure(error):
+                    failures += 1
+                    lastFailure = error.localizedDescription
+                }
                 done += 1
                 self.phase = .loading(done: done, total: total)
-                if let item = pending.next() {
-                    group.addTask {
-                        await client.latestReleases(of: item, limit: perPage)
-                    }
-                }
+                enqueueNext()
             }
         }
         guard !Task.isCancelled else { return }
+        if total > 0, failures == total {
+            self.phase = .failed(lastFailure ?? "")
+            return
+        }
         self.phase = .loaded
         self.loadedFanID = fan.id
     }

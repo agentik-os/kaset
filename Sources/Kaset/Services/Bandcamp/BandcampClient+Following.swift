@@ -30,30 +30,40 @@ extension BandcampClient {
         return summary
     }
 
-    func latestReleases(of followed: BandcampItem, limit: Int = 3) async -> [BandcampFollowRelease] {
+    func latestReleases(of followed: BandcampItem, limit: Int = 3) async throws -> [BandcampFollowRelease] {
         guard let bandID = Int64(followed.tralbumKey?.dropFirst() ?? "") else { return [] }
         do {
             let entries = try await BandcampFollowParser.newest(self.discography(bandID: bandID), limit: limit)
-            let summaries = await withTaskGroup(of: (Int, BandcampTralbumSummary?).self) { group in
+            let results = await withTaskGroup(of: (Int, Result<BandcampTralbumSummary, Error>).self) { group in
                 for (index, entry) in entries.enumerated() {
                     group.addTask {
-                        await (index, try? self.tralbumSummary(entry))
+                        do {
+                            return try await (index, .success(self.tralbumSummary(entry)))
+                        } catch {
+                            return (index, .failure(error))
+                        }
                     }
                 }
-                var collected = [BandcampTralbumSummary?](repeating: nil, count: entries.count)
-                for await (index, summary) in group {
-                    collected[index] = summary
+                var collected = [Result<BandcampTralbumSummary, Error>?](repeating: nil, count: entries.count)
+                for await (index, result) in group {
+                    collected[index] = result
                 }
-                return collected
+                return collected.compactMap(\.self)
             }
-            return zip(entries, summaries).compactMap { entry, summary in
-                summary.map { BandcampFollowParser.release(entry: entry, summary: $0, sourceName: followed.title) }
+            let releases = zip(entries, results).compactMap { entry, result -> BandcampFollowRelease? in
+                guard case let .success(summary) = result else { return nil }
+                return BandcampFollowParser.release(entry: entry, summary: summary, sourceName: followed.title)
             }
-        } catch is CancellationError {
-            return []
+            if releases.isEmpty, case let .failure(error)? = results.first {
+                throw error
+            }
+            return releases
         } catch {
+            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                throw CancellationError()
+            }
             DiagnosticsLogger.api.error("Bandcamp: could not read the releases of a followed page: \(error.localizedDescription)")
-            return []
+            throw error
         }
     }
 

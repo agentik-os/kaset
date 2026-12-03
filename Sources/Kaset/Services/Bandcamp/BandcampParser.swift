@@ -69,7 +69,7 @@ enum BandcampParser {
             return (amount / 100).formatted(.currency(code: currency))
         }()
         let date = (json["releaseDate"] as? String).flatMap(Self.discoverDate)
-        let subtitle = [date?.formatted(date: .abbreviated, time: .omitted), priceText]
+        let subtitle = [date.map(Self.dayText), priceText]
             .compactMap(\.self)
             .joined(separator: " · ")
         let id = (json["itemId"] as? NSNumber)?.stringValue ?? urlString
@@ -388,6 +388,10 @@ enum BandcampParser {
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss 'UTC'"
         return formatter.date(from: string)
+    }
+
+    static func dayText(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: TimeZone(identifier: "GMT") ?? .gmt))
     }
 
     static func pageDate(_ string: String) -> Date? {

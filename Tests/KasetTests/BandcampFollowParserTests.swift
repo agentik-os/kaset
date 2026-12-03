@@ -138,6 +138,16 @@ struct BandcampFollowParserTests {
         #expect(preorder.item.subtitle?.hasPrefix("Pre-order") == true)
     }
 
+    @Test("Release days are shown as the GMT day Bandcamp gives, whatever the local time zone")
+    func dayText() throws {
+        let midnight = try Self.date("11 Dec 2026 00:00:00 GMT")
+        let lateSameDay = try Self.date("11 Dec 2026 23:59:00 GMT")
+        let dayBefore = try Self.date("10 Dec 2026 23:59:00 GMT")
+        #expect(BandcampParser.dayText(midnight) == BandcampParser.dayText(lateSameDay))
+        #expect(BandcampParser.dayText(midnight) != BandcampParser.dayText(dayBefore))
+        #expect(BandcampParser.dayText(midnight).contains("11"))
+    }
+
     @Test("merge dedupes by tralbum key and sorts newest first")
     func merge() throws {
         let old = try Self.date("01 Jan 2025 00:00:00 GMT")

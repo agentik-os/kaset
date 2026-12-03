@@ -85,7 +85,7 @@ struct BandcampFollowFeedView: View {
     private func status(fan: BandcampFan) -> some View {
         HStack(spacing: 10) {
             switch self.feed.phase {
-            case let .loading(done, total):
+            case let .loading(done, total) where total > 0:
                 ProgressView(value: Double(done), total: Double(max(total, 1)))
                     .frame(width: 120)
                 Text(String(localized: "Checking \(done) of \(total) followed pages…"))
@@ -94,7 +94,7 @@ struct BandcampFollowFeedView: View {
             case let .failed(message):
                 Label(message, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
-            case .idle, .loaded:
+            case .idle, .loading, .loaded:
                 EmptyView()
             }
             Spacer()

@@ -51,7 +51,7 @@ enum BandcampFollowParser {
         let isPreorder = summary.isPreorder || (date.map { $0 > now } ?? false)
         let parts: [String?] = [
             isPreorder ? String(localized: "Pre-order") : nil,
-            date?.formatted(date: .abbreviated, time: .omitted),
+            date.map(BandcampParser.dayText),
             sourceName != entry.artist ? sourceName : nil,
         ]
         let subtitle = parts.compactMap(\.self).joined(separator: " · ")
