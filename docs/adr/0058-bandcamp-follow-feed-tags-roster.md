@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Agentik fork)
+Accepted (Agentik fork). The "New from who you follow" page is superseded by Influence (ADR-0059); tags and label rosters stand.
 
 ## Context
 

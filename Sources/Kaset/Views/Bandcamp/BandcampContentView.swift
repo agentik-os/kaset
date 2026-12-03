@@ -44,8 +44,8 @@ struct BandcampContentView: View {
                     BandcampLibraryView(kind: .following)
                 case .forYou:
                     BandcampForYouView()
-                case .followFeed:
-                    BandcampFollowFeedView()
+                case .influence:
+                    BandcampInfluenceView()
                 case .watchlist:
                     VinylWatchListView()
                 }

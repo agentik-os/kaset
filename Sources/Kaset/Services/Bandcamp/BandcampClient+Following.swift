@@ -2,15 +2,7 @@ import Foundation
 
 extension BandcampClient {
     func discography(bandID: Int64) async throws -> [BandcampDiscographyEntry] {
-        let json = try await self.postJSON(
-            "https://bandcamp.com/api/mobile/25/band_details",
-            body: ["band_id": bandID],
-            sendCookies: false
-        )
-        if json["error"] as? Bool == true {
-            throw BandcampError.rejected(json["error_message"] as? String ?? "")
-        }
-        return BandcampFollowParser.discography(json)
+        try await BandcampCatalog(client: self, cache: .shared).band(bandID, maxAge: 0).entries
     }
 
     func tralbumSummary(_ entry: BandcampDiscographyEntry) async throws -> BandcampTralbumSummary {
