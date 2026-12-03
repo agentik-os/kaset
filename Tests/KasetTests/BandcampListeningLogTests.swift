@@ -23,21 +23,67 @@ struct BandcampListeningLogTests {
         #expect(!log.isHeard(key: "a1", url: Self.albumURL))
     }
 
+    private static func play(
+        _ log: BandcampListeningLog,
+        track: String = "t1",
+        from start: Double,
+        to end: Double,
+        duration: Double = 300,
+        isPlaying: Bool = true
+    ) {
+        var position = start
+        while position <= end {
+            log.noteProgress(trackID: track, albumURL: Self.albumURL, progress: position, duration: duration, isPlaying: isPlaying)
+            position += 0.5
+        }
+    }
+
     @Test("Thirty seconds of play marks the registered release")
     func autoHeard() {
         let log = BandcampListeningLog(fileURL: nil)
         log.register([BandcampReleaseRef(key: "a1", url: Self.albumURL)])
-        log.noteProgress(trackID: "t1", albumURL: Self.albumURL, progress: 29, duration: 300)
+        Self.play(log, from: 0, to: 29.5)
         #expect(!log.isHeard(key: "a1", url: nil))
-        log.noteProgress(trackID: "t1", albumURL: Self.albumURL, progress: 30, duration: 300)
+        Self.play(log, from: 30, to: 30.5)
         #expect(log.isHeard(key: "a1", url: nil))
+    }
+
+    @Test("Seeking past thirty seconds does not count as listening")
+    func seekIsNotListening() {
+        let log = BandcampListeningLog(fileURL: nil)
+        log.noteProgress(trackID: "t1", albumURL: Self.albumURL, progress: 0, duration: 300)
+        log.noteProgress(trackID: "t1", albumURL: Self.albumURL, progress: 120, duration: 300)
+        Self.play(log, from: 120.5, to: 140)
+        #expect(!log.isHeard(key: nil, url: Self.albumURL))
+        Self.play(log, from: 140.5, to: 151)
+        #expect(log.isHeard(key: nil, url: Self.albumURL))
+    }
+
+    @Test("Paused progress and a new track reset nothing they should not")
+    func pausedAndTrackChange() {
+        let log = BandcampListeningLog(fileURL: nil)
+        Self.play(log, from: 0, to: 40, isPlaying: false)
+        #expect(!log.isHeard(key: nil, url: Self.albumURL))
+        Self.play(log, from: 0, to: 20)
+        Self.play(log, track: "t2", from: 0, to: 20)
+        #expect(!log.isHeard(key: nil, url: Self.albumURL))
     }
 
     @Test("A short track counts once it plays to its end")
     func shortTrack() {
         let log = BandcampListeningLog(fileURL: nil)
-        log.noteProgress(trackID: "t1", albumURL: Self.albumURL, progress: 19.5, duration: 20)
+        Self.play(log, from: 0, to: 19.5, duration: 20)
         #expect(log.isHeard(key: nil, url: Self.albumURL))
+    }
+
+    @Test("A log written before a field was added still loads")
+    func tolerantDecoding() throws {
+        let file = Self.temporaryFile()
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"{"entries":{"a1":0}}"#.utf8).write(to: file)
+        let log = BandcampListeningLog(fileURL: file)
+        #expect(log.isHeard(key: "a1", url: nil))
     }
 
     @Test("Marking returns only the releases that changed")

@@ -49,3 +49,20 @@ final class BandcampInfluenceStore {
         self.writer.flush()
     }
 }
+
+extension BandcampInfluenceSnapshot {
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        self.dismissed = try container.decodeIfPresent([Int64].self, forKey: .dismissed) ?? []
+        self.followedLimitReached = (try? container.decodeIfPresent(Bool.self, forKey: .followedLimitReached)) ?? false
+        let followed = try? container.decodeIfPresent([BandcampFollowedPage].self, forKey: .followed)
+        let candidates = try? container.decodeIfPresent([BandcampInfluenceCandidate].self, forKey: .candidates)
+        self.followed = followed ?? []
+        self.candidates = candidates ?? []
+        let loadedAt = try? container.decodeIfPresent(Date.self, forKey: .loadedAt)
+        let candidatesLoadedAt = try? container.decodeIfPresent(Date.self, forKey: .candidatesLoadedAt)
+        self.loadedAt = followed == nil ? nil : loadedAt
+        self.candidatesLoadedAt = candidates == nil ? nil : candidatesLoadedAt
+    }
+}

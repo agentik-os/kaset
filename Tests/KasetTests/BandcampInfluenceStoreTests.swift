@@ -98,4 +98,19 @@ struct BandcampInfluenceStoreTests {
         #expect(FileManager.default.fileExists(atPath: directory.appendingPathComponent("3.corrupt.json").path))
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
+
+    @Test("A snapshot with missing or unknown fields keeps the dismissed pages")
+    func tolerantDecoding() throws {
+        let directory = Self.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let file = directory.appendingPathComponent("4.json")
+        try Data(#"{"dismissed":[7,9],"followed":[{"broken":true}],"loadedAt":0,"futureField":1}"#.utf8).write(to: file)
+        let store = BandcampInfluenceStore(fanID: 4, directory: directory)
+        #expect(store.snapshot.dismissed == [7, 9])
+        #expect(store.snapshot.followed.isEmpty)
+        #expect(store.snapshot.loadedAt == nil)
+        #expect(FileManager.default.fileExists(atPath: file.path))
+    }
 }
+

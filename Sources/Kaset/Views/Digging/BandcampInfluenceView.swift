@@ -44,6 +44,7 @@ private struct BandcampInfluenceContent: View {
     @State private var expandedGroups: Set<BandcampInfluenceGroup> = []
     @State private var heardUndo: HeardUndo?
     @State private var dismissUndo: DismissUndo?
+    @State private var followUndo: FollowUndo?
 
     private struct HeardUndo: Equatable {
         let id = UUID()
@@ -51,6 +52,11 @@ private struct BandcampInfluenceContent: View {
     }
 
     private struct DismissUndo: Equatable {
+        let id = UUID()
+        let candidate: BandcampInfluenceCandidate
+    }
+
+    private struct FollowUndo: Equatable {
         let id = UUID()
         let candidate: BandcampInfluenceCandidate
     }
@@ -98,7 +104,7 @@ private struct BandcampInfluenceContent: View {
                         source: self.$source,
                         unheardOnly: self.$unheardOnly,
                         tagSlug: self.$tagSlug,
-                        tags: BandcampInfluenceRanking.topTags(tagPool)
+                        tags: BandcampInfluenceRanking.tagChips(tagPool, active: self.tagSlug, fallback: self.model.releases)
                     )
                     self.timeline(visible: visible, now: now, calendar: calendar)
                         .id("timeline")
@@ -129,6 +135,15 @@ private struct BandcampInfluenceContent: View {
                 return
             }
             self.dismissUndo = nil
+        }
+        .task(id: self.followUndo?.id) {
+            guard self.followUndo != nil else { return }
+            do {
+                try await Task.sleep(for: Self.undoDuration)
+            } catch {
+                return
+            }
+            self.followUndo = nil
         }
     }
 
@@ -343,6 +358,25 @@ private struct BandcampInfluenceContent: View {
                 .compatGlass(in: .capsule)
                 .transition(.opacity)
             }
+            if let undo = self.followUndo {
+                HStack(spacing: 10) {
+                    Text(String(localized: "Now following \(undo.candidate.name)"))
+                        .font(.callout)
+                    Button(String(localized: "Undo")) {
+                        Task {
+                            if await self.model.undoFollow(undo.candidate) {
+                                self.followUndo = nil
+                            }
+                        }
+                    }
+                    .buttonStyle(.link)
+                    .disabled(!self.model.canUndoFollow(undo.candidate))
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .compatGlass(in: .capsule)
+                .transition(.opacity)
+            }
             if shown.isEmpty, self.model.candidatesLoading || (self.model.isLoading && self.model.candidates.isEmpty) {
                 LazyVGrid(columns: Self.candidateColumns, alignment: .leading, spacing: 18) {
                     ForEach(0 ..< 6, id: \.self) { _ in
@@ -355,17 +389,27 @@ private struct BandcampInfluenceContent: View {
             } else {
                 LazyVGrid(columns: Self.candidateColumns, alignment: .leading, spacing: 18) {
                     ForEach(shown) { candidate in
-                        BandcampInfluenceCandidateCard(candidate: candidate, model: self.model) {
-                            withAnimation(AppAnimation.quick) {
-                                self.model.dismiss(candidate)
-                                self.dismissUndo = DismissUndo(candidate: candidate)
+                        BandcampInfluenceCandidateCard(
+                            candidate: candidate,
+                            model: self.model,
+                            onFollowed: {
+                                withAnimation(AppAnimation.quick) {
+                                    self.followUndo = FollowUndo(candidate: candidate)
+                                }
+                            },
+                            onDismiss: {
+                                withAnimation(AppAnimation.quick) {
+                                    self.model.dismiss(candidate)
+                                    self.dismissUndo = DismissUndo(candidate: candidate)
+                                }
                             }
-                        }
+                        )
                     }
                 }
             }
         }
         .animation(AppAnimation.quick, value: self.dismissUndo)
+        .animation(AppAnimation.quick, value: self.followUndo)
     }
 
     private static func relative(_ date: Date) -> String {

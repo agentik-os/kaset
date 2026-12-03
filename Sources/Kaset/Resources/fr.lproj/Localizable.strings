@@ -770,7 +770,7 @@
 "Cassette" = "Cassette";
 "Best-selling" = "Meilleures ventes";
 "New arrivals" = "Nouveautés";
-"Dig" = "Digging";
+"Dig" = "Explorer";
 "Load more" = "Charger plus";
 "Tag (e.g. minimal, dub techno)" = "Tag (ex. minimal, dub techno)";
 "Format" = "Format";
@@ -985,7 +985,7 @@
 "%lld fans who own “%@” also bought it" = "%1$lld fans qui possèdent « %2$@ » l'ont aussi acheté";
 "On the roster of %@, which you follow" = "Dans le catalogue de %@, que vous suivez";
 "On %lld labels you follow" = "Dans %lld labels que vous suivez";
-"Releases %lld artists you follow" = "Sort %lld artistes que vous suivez";
+"Releases %lld artists you follow: %@" = "Sort %lld artistes que vous suivez : %@";
 "Source: Bandcamp recommendations" = "Source : recommandations Bandcamp";
 "Source: Bandcamp label roster" = "Source : catalogue du label sur Bandcamp";
 "Source: Bandcamp release credits" = "Source : crédits des sorties Bandcamp";
@@ -994,3 +994,4 @@
 "Not interested" = "Pas intéressé";
 "%@ hidden" = "%@ masqué";
 "No influence to suggest yet. Buy, wishlist or follow a few records first." = "Aucune influence à proposer pour l'instant. Achetez, ajoutez à la wishlist ou suivez quelques disques d'abord.";
+"Now following %@" = "Vous suivez maintenant %@";

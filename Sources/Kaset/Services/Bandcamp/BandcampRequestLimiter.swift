@@ -22,6 +22,7 @@ actor BandcampRequestLimiter {
     private var active = 0
     private var waiters: [(id: UUID, continuation: CheckedContinuation<Void, any Error>)] = []
     private var resumeAt: ContinuousClock.Instant?
+    private var pauseStartedAt: ContinuousClock.Instant?
     private var backoff: Duration
     private var isReduced = false
     private var successStreak = 0
@@ -38,10 +39,17 @@ actor BandcampRequestLimiter {
     }
 
     var isThrottled: Bool {
-        if let resumeAt, resumeAt > self.clock.now {
-            return true
-        }
-        return self.isReduced
+        self.isPaused || self.isReduced
+    }
+
+    var isPaused: Bool {
+        guard let resumeAt else { return false }
+        return resumeAt > self.clock.now
+    }
+
+    var pauseRemaining: Duration {
+        guard let resumeAt else { return .zero }
+        return max(.zero, resumeAt - self.clock.now)
     }
 
     var currentLimit: Int {
@@ -56,8 +64,10 @@ actor BandcampRequestLimiter {
         while true {
             try await self.acquire()
             let result: Response
+            let startedAt: ContinuousClock.Instant
             do {
                 try await self.waitIfPaused()
+                startedAt = self.clock.now
                 result = try await operation()
             } catch {
                 self.release()
@@ -68,7 +78,7 @@ actor BandcampRequestLimiter {
                 self.noteSuccess()
                 return result
             }
-            self.noteThrottled()
+            self.noteThrottled(startedAt: startedAt)
             guard attempt < self.configuration.retries else { return result }
             attempt += 1
         }
@@ -130,11 +140,16 @@ actor BandcampRequestLimiter {
         }
     }
 
-    private func noteThrottled() {
+    private func noteThrottled(startedAt: ContinuousClock.Instant) {
         self.throttleCount += 1
         self.successStreak = 0
         self.isReduced = true
-        let resume = self.clock.now + self.backoff
+        if let pauseStartedAt, startedAt < pauseStartedAt {
+            return
+        }
+        let now = self.clock.now
+        let resume = now + self.backoff
+        self.pauseStartedAt = now
         if self.resumeAt.map({ $0 < resume }) ?? true {
             self.resumeAt = resume
         }

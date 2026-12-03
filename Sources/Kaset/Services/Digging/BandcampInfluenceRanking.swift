@@ -142,6 +142,18 @@ enum BandcampInfluenceRanking {
             .map(\.tag)
     }
 
+    static func tagChips(
+        _ releases: [BandcampInfluenceRelease],
+        active: String?,
+        fallback: [BandcampInfluenceRelease] = [],
+        limit: Int = 12
+    ) -> [BandcampTag] {
+        let top = Self.topTags(releases, limit: limit)
+        guard let active, !top.contains(where: { $0.slug == active }) else { return top }
+        let known = (releases + fallback).lazy.flatMap(\.details.tags).first { $0.slug == active }
+        return [known ?? BandcampTag(name: active, slug: active)] + top
+    }
+
     static func mergeReleases(_ releases: [BandcampInfluenceRelease]) -> [BandcampInfluenceRelease] {
         var byKey: [String: BandcampInfluenceRelease] = [:]
         for release in releases {

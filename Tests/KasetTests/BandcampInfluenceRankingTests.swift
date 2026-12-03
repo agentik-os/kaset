@@ -154,6 +154,16 @@ struct BandcampInfluenceRankingTests {
         #expect(BandcampInfluenceRanking.topTags(releases, limit: 1).map(\.slug) == ["dnb"])
     }
 
+    @Test("The active tag keeps its chip after the filters drop it from the top tags")
+    func activeTagChip() {
+        let pool = [Self.release("a1", daysAgo: 1, tags: ["dnb"])]
+        let all = pool + [Self.release("a2", daysAgo: 200, tags: ["dub-techno"])]
+        #expect(BandcampInfluenceRanking.tagChips(pool, active: nil).map(\.slug) == ["dnb"])
+        #expect(BandcampInfluenceRanking.tagChips(pool, active: "dnb").map(\.slug) == ["dnb"])
+        #expect(BandcampInfluenceRanking.tagChips(pool, active: "dub-techno", fallback: all).map(\.slug) == ["dub-techno", "dnb"])
+        #expect(BandcampInfluenceRanking.tagChips([], active: "gone").map(\.name) == ["gone"])
+    }
+
     @Test("Duplicates keep the release from the earliest followed page")
     func merging() {
         let fromLabel = Self.release("a1", daysAgo: 1, source: Self.labelPage, order: 3)

@@ -2,7 +2,9 @@ import Foundation
 
 actor BandcampCatalogCache {
     struct Snapshot: Codable, Sendable {
-        var version = 1
+        static let currentVersion = 1
+
+        var version = Snapshot.currentVersion
         var bands: [BandcampBandDetails] = []
         var releases: [BandcampReleaseDetails] = []
     }
@@ -12,7 +14,7 @@ actor BandcampCatalogCache {
     static let releaseTTL: TimeInterval = 7 * 24 * 3600
     static let bandTTL: TimeInterval = 7 * 24 * 3600
     static let maxBands = 2000
-    static let maxReleases = 6000
+    static let maxReleases = 10000
 
     static var defaultFileURL: URL {
         JSONFileStore<Snapshot>.kasetSupportDirectory
@@ -31,10 +33,10 @@ actor BandcampCatalogCache {
 
     init(
         fileURL: URL? = BandcampCatalogCache.defaultFileURL,
-        saveDelay: Duration = .seconds(1),
+        saveDelay: Duration = .seconds(10),
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
-        self.store = fileURL.map { JSONFileStore(url: $0) }
+        self.store = fileURL.map { JSONFileStore(url: $0, keepsUnreadableCopy: false) }
         self.saveDelay = saveDelay
         self.now = now
     }
@@ -98,7 +100,11 @@ actor BandcampCatalogCache {
     private func loadIfNeeded() {
         guard !self.isLoaded else { return }
         self.isLoaded = true
-        guard let snapshot = self.store?.load() else { return }
+        guard let store, let snapshot = store.load() else { return }
+        guard snapshot.version == Snapshot.currentVersion else {
+            store.remove()
+            return
+        }
         for band in snapshot.bands where self.bands[band.bandID] == nil {
             self.bands[band.bandID] = band
         }
@@ -174,5 +180,14 @@ struct BandcampCatalog: Sendable {
         )
         await self.cache.store(result.details)
         return result
+    }
+}
+
+extension BandcampCatalogCache.Snapshot {
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 0
+        self.bands = (try? container.decodeIfPresent([BandcampBandDetails].self, forKey: .bands)) ?? []
+        self.releases = (try? container.decodeIfPresent([BandcampReleaseDetails].self, forKey: .releases)) ?? []
     }
 }

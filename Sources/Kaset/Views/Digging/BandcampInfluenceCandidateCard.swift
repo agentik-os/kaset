@@ -3,6 +3,7 @@ import SwiftUI
 struct BandcampInfluenceCandidateCard: View {
     let candidate: BandcampInfluenceCandidate
     let model: BandcampInfluenceModel
+    let onFollowed: () -> Void
     let onDismiss: () -> Void
 
     @State private var showsSources = false
@@ -88,7 +89,9 @@ struct BandcampInfluenceCandidateCard: View {
             let isWorking = self.model.followingInProgress.contains(self.candidate.bandID)
             Button {
                 Task {
-                    await self.model.follow(self.candidate)
+                    if await self.model.follow(self.candidate) {
+                        self.onFollowed()
+                    }
                 }
             } label: {
                 if isWorking {
@@ -211,7 +214,7 @@ struct BandcampInfluenceCandidateCard: View {
         if !artists.isEmpty {
             lines.append(EvidenceLine(
                 symbol: "person.2",
-                text: String(localized: "Releases \(artists.count) artists you follow") + ": " + artists.joined(separator: ", "),
+                text: String(localized: "Releases \(artists.count) artists you follow: \(artists.joined(separator: ", "))"),
                 help: artists.joined(separator: "\n")
             ))
         }

@@ -87,4 +87,22 @@ struct BandcampCatalogCacheTests {
         #expect(await cache.saveCount == 1)
         #expect(FileManager.default.fileExists(atPath: file.path))
     }
+
+    @Test("An unreadable or outdated cache file is deleted, not kept aside")
+    func discardUnreadable() async throws {
+        let file = Self.temporaryFile()
+        let directory = file.deletingLastPathComponent()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: file)
+        let broken = BandcampCatalogCache(fileURL: file)
+        #expect(await broken.release("a1") == nil)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+
+        try Data(#"{"version":0,"bands":[],"releases":[]}"#.utf8).write(to: file)
+        let outdated = BandcampCatalogCache(fileURL: file)
+        #expect(await outdated.bands([1]).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
 }

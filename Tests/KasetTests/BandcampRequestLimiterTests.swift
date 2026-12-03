@@ -55,6 +55,53 @@ struct BandcampRequestLimiterTests {
         #expect(await limiter.currentLimit == 2)
     }
 
+    private final class Sleeps: Sendable {
+        let durations = Mutex<[Duration]>([])
+
+        func record(_ duration: Duration) {
+            self.durations.withLock { $0.append(duration) }
+        }
+
+        var longest: Duration {
+            self.durations.withLock { $0.max() ?? .zero }
+        }
+    }
+
+    @Test("Four throttled answers from one burst pause for the first backoff only")
+    func burstPausesOnce() async throws {
+        let attempts = Counter()
+        let sleeps = Sleeps()
+        let limiter = BandcampRequestLimiter(sleep: { sleeps.record($0) })
+        try await withThrowingTaskGroup(of: Int.self) { group in
+            for _ in 0 ..< 4 {
+                group.addTask {
+                    try await limiter.perform(status: { $0 }) {
+                        guard attempts.next() <= 4 else { return 200 }
+                        try await Task.sleep(for: .milliseconds(50))
+                        return 429
+                    }
+                }
+            }
+            for try await status in group {
+                #expect(status == 200)
+            }
+        }
+        #expect(await limiter.throttleCount == 4)
+        #expect(sleeps.longest <= .seconds(10))
+        #expect(await limiter.pauseRemaining <= .seconds(10))
+        #expect(await limiter.isPaused)
+    }
+
+    @Test("A retry throttled again after the pause doubles the next pause")
+    func retryEscalates() async throws {
+        let limiter = BandcampRequestLimiter(sleep: { _ in })
+        let status = try await limiter.perform(status: { $0 }) { 429 }
+        #expect(status == 429)
+        let remaining = await limiter.pauseRemaining
+        #expect(remaining > .seconds(10))
+        #expect(remaining <= .seconds(20))
+    }
+
     @Test("A request that stays throttled returns its last answer after one retry")
     func throttleGivesUp() async throws {
         let attempts = Counter()

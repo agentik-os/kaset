@@ -24344,7 +24344,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Digging"
+            "value": "Explorer"
           }
         },
         "id": {
@@ -57249,6 +57249,112 @@
         }
       }
     },
+    "Now following %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous suivez maintenant %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Now following %@"
+          }
+        }
+      }
+    },
     "Now playing %@ by %@.": {
       "localizations": {
         "ar": {
@@ -72046,108 +72152,108 @@
         }
       }
     },
-    "Releases %lld artists you follow": {
+    "Releases %lld artists you follow: %@": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sort %lld artistes que vous suivez"
+            "value": "Sort %lld artistes que vous suivez : %@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Releases %lld artists you follow"
+            "value": "Releases %lld artists you follow: %@"
           }
         }
       }

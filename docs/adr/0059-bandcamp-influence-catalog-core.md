@@ -18,7 +18,8 @@ Every request below was checked with real read-only requests on 2026-12-03. No r
 
 - `BandcampSection.followFeed` becomes `.influence`, titled "Influence", icon `dot.radiowaves.up.forward`. The Scenes spec uses `point.3.connected.trianglepath.dotted`, so Influence uses a clearly different symbol.
 - The row is the first item of the cross-source **Digging** section (user decision). This branch creates the Bandcamp sidebar's `Section("Digging")` with only the Influence row; the digging-memory branch adds its rows to the same section title.
-- `BandcampFollowFeed` and `BandcampFollowFeedView` are deleted. `BandcampFollowParser`, `discography(bandID:)`, `tralbumSummary`, `BandcampTag` and the `.tag` route stay.
+- `BandcampFollowFeed` and `BandcampFollowFeedView` are deleted. `BandcampFollowParser`, `BandcampTag` and the `.tag` route stay. `discography(bandID:)` is now a thin wrapper over `BandcampCatalog.band(_:maxAge: 0)`, so every caller fills the shared cache. `tralbumSummary`, `latestReleases(of:)` and `BandcampFollowRelease` have no caller left; they are removed after the For you v2 branch, which edits the same lines, is merged.
+- On this base French translated the old "Dig" section as "Digging", which put two "Digging" sections in a row. French "Dig" is now "Explorer"; the other locales keep "Dig" and "Digging" apart.
 - `BandcampSection` is not persisted, so renaming the case is safe.
 
 ### Sources
@@ -52,10 +53,12 @@ The supporters text follows the system language (fr "appuyé par 1 234 fans…",
 - `BandcampCatalogModels.swift`: `BandcampPhysicalFormat`, `BandcampRosterArtist`, `BandcampBandDetails`, `BandcampReleaseDetails`, and `Codable` for `BandcampDiscographyEntry` and `BandcampTag`.
 - `BandcampCatalogParser`: band details, release details, streamable tracks, format rules, supporters count.
 - `BandcampClient+Catalog`: `bandDetails(bandID:)` and `releaseDetails(bandID:tralbumType:tralbumID:merchFormats:)`, both without cookies.
-- `BandcampCatalogCache` (actor) and `BandcampCatalog` (cache-then-network): one disk cache at `Application Support/Kaset/Bandcamp/catalog-cache.json`, with debounced atomic writes, at most 2000 pages and 6000 releases (oldest dropped).
-- `BandcampRequestLimiter` (actor): every Bandcamp read (`postJSON`, `getHTML`) goes through it. At most 4 requests at once. On HTTP 429 or 503 it pauses 10 s (doubling up to 60 s), retries the request once, and drops to 2 at once until 20 requests in a row succeed. Account writes (`postAction`) are not limited.
-- `BandcampListeningLog` (`@MainActor @Observable`): the one shared heard log. Entries are keyed by tralbum key and by a `host/path` alias, so pages that only know a URL can use it too. It is capped at 20 000 entries (oldest dropped), stored in `Application Support/Kaset/Bandcamp/listening-log.json`, and kept on sign-out. A release counts as heard after 30 s of play of one of its tracks (or the whole track if it is shorter). The hook observes `BandcampPlayerService` with `withObservationTracking`; the player file is unchanged. The Bandcamp sidebar starts the hook. Owned releases count as heard for "Unheard only".
-- `JSONFileStore` and `DebouncedJSONWriter`: injectable path, atomic writes, and a corrupt file is renamed to `<name>.corrupt.json` instead of being deleted.
+- `BandcampCatalogCache` (actor) and `BandcampCatalog` (cache-then-network): one disk cache at `Application Support/Kaset/Bandcamp/catalog-cache.json`, with atomic writes debounced to one every 10 s and flushed at the end of each Influence scan, at most 2000 pages and 10 000 releases (oldest dropped; above the 1000 follows × 6 releases a scan can pick). The cache is disposable: a file that cannot be read, or that has another `version`, is deleted instead of being kept aside.
+- `BandcampRequestLimiter` (actor): every Bandcamp read (`postJSON`, `getHTML`) goes through it. At most 4 requests at once. On HTTP 429 or 503 it pauses 10 s (doubling up to 60 s), retries the request once, and drops to 2 at once until 20 requests in a row succeed. The pause escalates once per throttle window: throttled answers to requests that started before the current pause began belong to the same burst and do not double it; only a request started after the pause (such as the retry) that is throttled again doubles the next pause. While a scan runs, Influence polls `isPaused` once a second, so its "Bandcamp is slowing us down" notice shows during the pause itself. Account writes (`postAction`) are not limited.
+- `BandcampListeningLog` (`@MainActor @Observable`): the one shared heard log. Entries are keyed by tralbum key and by a `host/path` alias, so pages that only know a URL can use it too. It is capped at 20 000 entries (oldest dropped), stored in `Application Support/Kaset/Bandcamp/listening-log.json`, and kept on sign-out. A release counts as heard after 30 s of play of one of its tracks (or the whole track minus 1 s if it is shorter). Only real playback counts: the log adds up forward progress steps of at most 1.5 s while the player is playing, and resets on a track change, so seeking or scrubbing past 0:30 does not mark a release. The hook observes `BandcampPlayerService` with `withObservationTracking`; the player file is unchanged. The Bandcamp sidebar starts the hook. Owned releases count as heard for "Unheard only".
+- `JSONFileStore` and `DebouncedJSONWriter`: injectable path, atomic writes, and a corrupt user-data file is renamed to `<name>.corrupt.json` instead of being deleted.
+- The persisted snapshots (listening log, Influence snapshot, catalog cache) decode with `decodeIfPresent` and defaults, so a later additive field does not throw the file away. In the Influence snapshot, followed pages and candidates that cannot be decoded are dropped (and their timestamps cleared, so they are fetched again) while the dismissed list is kept.
+- On quit, `AppDelegate.applicationWillTerminate` flushes the listening log and the Influence snapshot. The catalog cache is an actor and is not awaited at quit; at most its last 10 s are lost and fetched again.
 
 Never persisted: stream URLs. They carry an expiring `ts`/`t` token. `BandcampReleaseDetails` has no tracks, and a candidate's preview track is excluded from its `Codable` form.
 
@@ -78,14 +81,14 @@ Every candidate carries at least one evidence item, shown on its card with its s
 
 ### Actions
 
-- **Follow** is user-initiated only, through `BandcampAccount.toggleFollow`. Because that call is a toggle, Influence first checks that the page is not followed (account keys, the followed list and pages followed in this session) and disables the button while it works. This page never unfollows; unfollow stays on the band page. After a follow, that page's releases join the timeline.
+- **Follow** is user-initiated only, through `BandcampAccount.toggleFollow`. Because that call is a toggle, Influence first checks that the page is not followed (account keys, the followed list and pages followed in this session) and disables the button while it works. After a follow, that page's releases join the timeline, and a 6 s inline Undo appears (user decision: writes happen immediately with an Undo). Undo calls `toggleFollow` again only when the page was followed on this page in this session and the account still lists it as followed; it then removes the page and its releases. Influence never unfollows a page that was followed before.
 - **Not interested** is local only, with a 6 s Undo. It never touches the Bandcamp account.
 - **Mark all as heard** shows a 6 s Undo. The digging-memory branch owns the shared toast host; Influence uses inline Undo rows until it lands.
 - **Preview** plays the recommendation's preview, or the first 3 streamable tracks of the page's newest release.
 
 ### Filters
 
-Stored in `@AppStorage`: `bandcamp.influence.format`, `bandcamp.influence.period` (default 90 days), `bandcamp.influence.source`, `bandcamp.influence.unheardOnly`. A pre-order passes every period. Up to 12 tag chips come from the releases in the current filters; a chip's context menu opens the tag in Discover.
+Stored in `@AppStorage`: `bandcamp.influence.format`, `bandcamp.influence.period` (default 90 days), `bandcamp.influence.source`, `bandcamp.influence.unheardOnly`. A pre-order passes every period. Up to 12 tag chips come from the releases in the current filters; the active tag always keeps its chip (put first) even when other filters drop it from the top 12, so it can be cleared. A chip's context menu opens the tag in Discover.
 
 ### Terms
 

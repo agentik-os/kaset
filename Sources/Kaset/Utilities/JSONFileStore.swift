@@ -2,6 +2,7 @@ import Foundation
 
 struct JSONFileStore<Value: Codable & Sendable>: Sendable {
     let url: URL
+    var keepsUnreadableCopy = true
 
     static var kasetSupportDirectory: URL {
         URL.applicationSupportDirectory.appendingPathComponent("Kaset", isDirectory: true)
@@ -13,10 +14,19 @@ struct JSONFileStore<Value: Codable & Sendable>: Sendable {
             let data = try Data(contentsOf: self.url)
             return try JSONDecoder().decode(Value.self, from: data)
         } catch {
+            guard self.keepsUnreadableCopy else {
+                DiagnosticsLogger.api.info("Could not read \(self.url.lastPathComponent), discarding it")
+                self.remove()
+                return nil
+            }
             DiagnosticsLogger.api.error("Could not read \(self.url.lastPathComponent), moving it aside")
             self.quarantine()
             return nil
         }
+    }
+
+    func remove() {
+        try? FileManager.default.removeItem(at: self.url)
     }
 
     func save(_ value: Value) throws {

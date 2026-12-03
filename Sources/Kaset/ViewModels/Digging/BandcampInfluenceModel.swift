@@ -15,6 +15,7 @@ final class BandcampInfluenceModel {
     static let releaseSeeds = 6
     static let maxSeedPages = 20
     static let candidateLimit = 24
+    static let throttlePollInterval: Duration = .seconds(1)
 
     enum Phase: Equatable {
         case idle
@@ -121,22 +122,32 @@ final class BandcampInfluenceModel {
             || self.followed.contains { $0.bandID == candidate.bandID }
     }
 
-    func follow(_ candidate: BandcampInfluenceCandidate) async {
+    func canUndoFollow(_ candidate: BandcampInfluenceCandidate) -> Bool {
+        self.account.isSignedIn
+            && candidate.url != nil
+            && self.newlyFollowed.contains(candidate.bandID)
+            && self.account.isFollowing(bandID: candidate.bandID)
+            && !self.followingInProgress.contains(candidate.bandID)
+    }
+
+    @discardableResult
+    func follow(_ candidate: BandcampInfluenceCandidate) async -> Bool {
         let id = candidate.bandID
         guard self.account.isSignedIn,
               let url = candidate.url,
               !self.isFollowing(candidate),
               !self.followingInProgress.contains(id)
-        else { return }
+        else { return false }
         self.followingInProgress.insert(id)
         self.candidateErrors[id] = nil
-        defer { self.followingInProgress.remove(id) }
         do {
             try await self.account.toggleFollow(bandID: id, bandURL: url)
         } catch {
+            self.followingInProgress.remove(id)
             self.candidateErrors[id] = error.localizedDescription
-            return
+            return false
         }
+        self.followingInProgress.remove(id)
         self.newlyFollowed.insert(id)
         let page = BandcampFollowedPage(
             bandID: id,
@@ -148,8 +159,37 @@ final class BandcampInfluenceModel {
         )
         self.followed.append(page)
         self.store?.update { $0.followed = self.followed }
-        let result = await Self.scanPage(page, order: self.followed.count - 1, catalog: self.catalog, now: Date())
-        self.apply(result)
+        Task {
+            let result = await Self.scanPage(page, order: self.followed.count - 1, catalog: self.catalog, now: Date())
+            guard self.followed.contains(where: { $0.bandID == id }) else { return }
+            self.apply(result)
+        }
+        return true
+    }
+
+    @discardableResult
+    func undoFollow(_ candidate: BandcampInfluenceCandidate) async -> Bool {
+        let id = candidate.bandID
+        guard self.canUndoFollow(candidate), let url = candidate.url else { return false }
+        self.followingInProgress.insert(id)
+        self.candidateErrors[id] = nil
+        defer { self.followingInProgress.remove(id) }
+        do {
+            try await self.account.toggleFollow(bandID: id, bandURL: url)
+        } catch {
+            self.candidateErrors[id] = error.localizedDescription
+            return false
+        }
+        self.newlyFollowed.remove(id)
+        self.followed.removeAll { $0.bandID == id }
+        self.releasesByPage[id] = nil
+        self.store?.update { $0.followed = self.followed }
+        self.publishReleases()
+        return true
+    }
+
+    func flush() {
+        self.store?.flush()
     }
 
     func dismiss(_ candidate: BandcampInfluenceCandidate) {
@@ -208,6 +248,7 @@ final class BandcampInfluenceModel {
             existing.cancel()
         }
         self.generation += 1
+        self.throttled = false
         self.loadingFanID = fan.id
         let generation = self.generation
         let task = Task { await self.perform(fan: fan, generation: generation, force: force) }
@@ -280,6 +321,8 @@ final class BandcampInfluenceModel {
 
     private func scan(fan: BandcampFan, generation: Int) async {
         self.phase = .loading(done: 0, total: 0)
+        let monitor = self.monitorThrottle(generation: generation)
+        defer { monitor.cancel() }
         let items: [BandcampItem]
         do {
             items = try await self.client.allItems(.following, fanID: fan.id, limit: Self.followedLimit)
@@ -334,12 +377,13 @@ final class BandcampInfluenceModel {
                 self.apply(result)
                 done += 1
                 self.phase = .loading(done: done, total: total)
-                self.throttled = await self.limiter.isThrottled
                 enqueueNext()
             }
         }
         guard !Task.isCancelled, self.generation == generation else { return }
+        monitor.cancel()
         self.throttled = false
+        await self.catalog.cache.flush()
         if total > 0, failures == total {
             self.phase = .failed(String(localized: "Could not read Bandcamp \(String(localized: "artist page"))."))
             return
@@ -392,6 +436,18 @@ final class BandcampInfluenceModel {
             ))
         }
         return PageResult(page: source, releases: releases, failed: failed && releases.isEmpty)
+    }
+
+    private func monitorThrottle(generation: Int) -> Task<Void, Never> {
+        let limiter = self.limiter
+        return Task {
+            while !Task.isCancelled {
+                let paused = await limiter.isPaused
+                guard !Task.isCancelled, self.generation == generation else { return }
+                self.throttled = paused
+                try? await Task.sleep(for: Self.throttlePollInterval)
+            }
+        }
     }
 
     private func apply(_ result: PageResult) {
