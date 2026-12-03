@@ -22,6 +22,7 @@ struct VinylFinderView: View {
                     Text(String(localized: "Kaset never buys anything. Every button opens the seller's page in your browser."))
                         .font(.caption)
                         .foregroundStyle(.tertiary)
+                    DiscogsAttribution()
                 }
                 .padding(22)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,6 +146,14 @@ struct VinylFinderView: View {
                 if let marketplaceURL = pressing.marketplaceURL {
                     Button(String(localized: "See copies for sale")) {
                         self.open(marketplaceURL)
+                    }
+                }
+                if let label = pressing.labels.first {
+                    Divider()
+                    Button(String(localized: "Watch label \(label)")) {
+                        Task {
+                            _ = await VinylWatchService.shared.addByName(label, kind: .label)
+                        }
                     }
                 }
             } label: {

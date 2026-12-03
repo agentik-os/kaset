@@ -84,16 +84,32 @@ final class DiscogsClient: Sendable {
         return object?["username"] as? String
     }
 
-    private func get(_ path: String, parameters: [String: String], token: String) async throws -> Data {
+    func get(_ path: String, parameters: [String: String] = [:], token: String) async throws -> Data {
+        try await self.send(method: "GET", path: path, parameters: parameters, body: nil, token: token)
+    }
+
+    func send(
+        method: String,
+        path: String,
+        parameters: [String: String] = [:],
+        body: Data? = nil,
+        token: String
+    ) async throws -> Data {
         guard var components = URLComponents(string: Self.baseURL + path) else { throw URLError(.badURL) }
         if !parameters.isEmpty {
             components.queryItems = parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         }
         guard let url = components.url else { throw URLError(.badURL) }
         var request = URLRequest(url: url, timeoutInterval: 20)
+        request.httpMethod = method
+        request.httpBody = body
         request.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/vnd.discogs.v2.discogs+json", forHTTPHeaderField: "Accept")
+        if body != nil {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        await DiscogsRateLimiter.shared.acquire()
         let (data, response) = try await self.session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         switch http.statusCode {
@@ -101,6 +117,33 @@ final class DiscogsClient: Sendable {
         case 401, 403: throw DiscogsError.invalidToken
         case 429: throw DiscogsError.rateLimited
         default: throw DiscogsError.http(http.statusCode)
+        }
+    }
+}
+
+actor DiscogsRateLimiter {
+    static let shared = DiscogsRateLimiter()
+
+    private let limit: Int
+    private let window: Duration
+    private var stamps: [ContinuousClock.Instant] = []
+
+    init(limit: Int = 55, window: Duration = .seconds(60)) {
+        self.limit = limit
+        self.window = window
+    }
+
+    func acquire() async {
+        while true {
+            let now = ContinuousClock.now
+            self.stamps.removeAll { now - $0 >= self.window }
+            if self.stamps.count < self.limit {
+                self.stamps.append(now)
+                return
+            }
+            guard let oldest = self.stamps.first else { return }
+            try? await Task.sleep(until: oldest + self.window, clock: .continuous)
+            if Task.isCancelled { return }
         }
     }
 }

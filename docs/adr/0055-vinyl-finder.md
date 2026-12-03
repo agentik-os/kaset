@@ -36,3 +36,14 @@ The fork is a digging app. From any track on YouTube Music, YouTube or Bandcamp,
 - Shop markup can change without notice. The parsers anchor on ids, `href` patterns and `itemprop`s rather than Hard Wax's generated class names, and unit tests cover representative markup.
 - Discogs allows 60 authenticated requests per minute. One search uses at most 3 search calls plus 8 stats calls.
 - A watch list for represses and new releases from followed labels builds on these clients.
+
+## Watch list (2026-12-03)
+
+- Labels and artists are watched by Discogs ID. `VinylWatchService` stores them in `Application Support/Kaset/vinyl-watchlist.json`.
+- A check reads `/labels/{id}/releases` or `/artists/{id}/releases`:
+  - sorted by year, newest first, 60 releases;
+  - artist entries keep only the `Main` role;
+  - only vinyl formats are kept.
+- A release is a **repress** when another release with the same normalized title has an earlier year. It is **new** when its ID wasn't seen at the previous check. The first check marks everything as seen.
+- Checks run when the watch list opens, if the last one is more than 12 hours old, or when the user asks. Every Discogs call goes through the shared `DiscogsRateLimiter`, 55 requests per rolling minute, and `DiscogsClient.send(method:path:parameters:body:token:)`.
+- The "Where to buy" sheet can add a pressing's label to the watch list.
