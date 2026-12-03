@@ -16,15 +16,18 @@ struct BandcampLibraryView: View {
         self.kind == .following && self.showsFans ? .followingFans : self.kind
     }
 
-    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
+    private static let columns = BandcampLayout.gridColumns
 
     var body: some View {
         Group {
             if let fan = self.account.fan {
                 self.content(fan: fan)
             } else if self.account.state == .unknown {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ScrollView {
+                    BandcampGridSkeleton()
+                        .padding(BandcampLayout.pagePadding)
+                }
+                .scrollDisabled(true)
             } else {
                 ContentUnavailableView {
                     Label(String(localized: "Sign in to Bandcamp"), systemImage: "person.crop.circle")
@@ -102,7 +105,9 @@ struct BandcampLibraryView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                if self.isLoading {
+                if self.isLoading, self.items.isEmpty {
+                    BandcampGridSkeleton(isRound: self.kind.isFollowList)
+                } else if self.isLoading {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 } else if self.nextToken != nil {
@@ -143,59 +148,6 @@ struct BandcampLibraryView: View {
         } catch is CancellationError {
         } catch {
             self.errorMessage = error.localizedDescription
-        }
-    }
-}
-
-struct BandcampAccountRow: View {
-    private let account = BandcampAccount.shared
-    @State private var showsSignIn = false
-
-    var body: some View {
-        Group {
-            if let fan = self.account.fan {
-                Menu {
-                    if let profile = fan.profileURL {
-                        Link(String(localized: "Open on Bandcamp"), destination: profile)
-                    }
-                    Button(String(localized: "Refresh")) {
-                        Task { await self.account.refresh() }
-                    }
-                    Divider()
-                    Button(String(localized: "Sign Out of Bandcamp"), role: .destructive) {
-                        Task { await self.account.signOut() }
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        BandcampArtwork(url: BandcampImage.image(fan.imageID, size: 42), cornerRadius: 999)
-                            .frame(width: 22, height: 22)
-                        Text(fan.username ?? "Bandcamp")
-                            .font(.system(size: 12, weight: .semibold))
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 9))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-            } else {
-                Button {
-                    self.showsSignIn = true
-                } label: {
-                    Label(String(localized: "Sign in to Bandcamp"), systemImage: "person.crop.circle.badge.plus")
-                        .font(.system(size: 12, weight: .semibold))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(BandcampStyle.accent)
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .sheet(isPresented: self.$showsSignIn) {
-            BandcampSignInSheet()
         }
     }
 }

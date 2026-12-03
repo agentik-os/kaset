@@ -16,8 +16,7 @@ struct BandcampAlbumView: View {
             } else if let errorMessage {
                 ContentUnavailableView(errorMessage, systemImage: "exclamationmark.triangle")
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                BandcampAlbumSkeleton()
             }
         }
         .navigationTitle(self.album?.title ?? "")

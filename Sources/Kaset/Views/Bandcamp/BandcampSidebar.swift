@@ -54,7 +54,6 @@ struct BandcampSidebar: View {
     var body: some View {
         List {
             Section {
-                BandcampAccountRow()
                 self.row(for: .search)
             }
             Section(String(localized: "Dig")) {
@@ -71,7 +70,7 @@ struct BandcampSidebar: View {
         .listStyle(.sidebar)
         .compatTranslucentSidebar()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            SidebarFooterView()
+            SidebarFooterView(account: .bandcamp)
         }
         .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 300)
         .task {

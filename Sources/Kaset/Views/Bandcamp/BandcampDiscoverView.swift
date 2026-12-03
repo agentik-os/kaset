@@ -13,7 +13,7 @@ struct BandcampDiscoverView: View {
     private static let quickTags = [
         "minimal", "house", "deep house", "techno", "dub techno", "electronic", "breaks", "ambient", "disco", "electro",
     ]
-    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
+    private static let columns = BandcampLayout.gridColumns
 
     init(initialFormat: BandcampFormat) {
         self._format = State(initialValue: initialFormat)
@@ -33,9 +33,14 @@ struct BandcampDiscoverView: View {
                             BandcampItemCard(item: item)
                         }
                         .buttonStyle(.plain)
+                        .task {
+                            await self.loadMoreIfNeeded(after: item)
+                        }
                     }
                 }
-                if self.isLoading {
+                if self.isLoading, self.items.isEmpty {
+                    BandcampGridSkeleton()
+                } else if self.isLoading {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 } else if self.cursor != nil, !self.items.isEmpty {
@@ -100,6 +105,11 @@ struct BandcampDiscoverView: View {
                 }
             }
         }
+    }
+
+    private func loadMoreIfNeeded(after item: BandcampItem) async {
+        guard item.id == self.items.last?.id, self.cursor != nil, !self.isLoading else { return }
+        await self.load(reset: false)
     }
 
     private func load(reset: Bool) async {

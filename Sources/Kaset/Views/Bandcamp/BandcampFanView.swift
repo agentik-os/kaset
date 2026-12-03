@@ -11,7 +11,7 @@ struct BandcampFanView: View {
     @State private var filter = ""
     @State private var queueBuilder = BandcampReleaseQueueBuilder()
 
-    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18)]
+    private static let columns = BandcampLayout.gridColumns
 
     var body: some View {
         Group {
@@ -20,8 +20,7 @@ struct BandcampFanView: View {
             } else if let errorMessage {
                 ContentUnavailableView(errorMessage, systemImage: "exclamationmark.triangle")
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                BandcampProfileSkeleton()
             }
         }
         .navigationTitle(self.profile?.name ?? "")
@@ -96,7 +95,9 @@ struct BandcampFanView: View {
                     Label(itemsError, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.secondary)
                 }
-                if self.isLoadingItems {
+                if self.isLoadingItems, self.items.isEmpty {
+                    BandcampGridSkeleton(count: 8)
+                } else if self.isLoadingItems {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 } else if self.items.isEmpty, self.itemsError == nil {

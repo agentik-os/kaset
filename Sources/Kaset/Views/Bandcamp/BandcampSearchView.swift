@@ -34,7 +34,16 @@ struct BandcampSearchView: View {
         }
         .overlay {
             if self.isLoading {
-                ProgressView()
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(0 ..< 8, id: \.self) { index in
+                        BandcampRowSkeleton(isRound: index % 4 == 3)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Color(nsColor: .windowBackgroundColor))
             } else if self.results.isEmpty, self.errorMessage == nil {
                 ContentUnavailableView(
                     String(localized: "Search Bandcamp"),

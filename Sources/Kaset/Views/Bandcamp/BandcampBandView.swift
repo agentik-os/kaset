@@ -9,7 +9,7 @@ struct BandcampBandView: View {
     @State private var queueBuilder = BandcampReleaseQueueBuilder()
     private let account = BandcampAccount.shared
 
-    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
+    private static let columns = BandcampLayout.gridColumns
 
     var body: some View {
         Group {
@@ -72,8 +72,7 @@ struct BandcampBandView: View {
             } else if let errorMessage {
                 ContentUnavailableView(errorMessage, systemImage: "exclamationmark.triangle")
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                BandcampProfileSkeleton()
             }
         }
         .navigationTitle(self.band?.name ?? "")

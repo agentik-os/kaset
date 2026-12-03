@@ -165,22 +165,32 @@ struct BandcampArtwork: View {
     var cornerRadius: CGFloat = 4
     var targetSize = CGSize(width: 600, height: 600)
 
+    @State private var failedURL: URL?
+
     var body: some View {
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                CachedAsyncImage(url: self.url, targetSize: self.targetSize) { image in
+                CachedAsyncImage(
+                    url: self.url,
+                    targetSize: self.targetSize,
+                    onFailure: { self.failedURL = self.url }
+                ) { image in
                     image
                         .resizable()
                         .scaledToFill()
                 } placeholder: {
-                    Rectangle()
-                        .fill(.quaternary)
-                        .overlay {
-                            Image(systemName: "record.circle")
-                                .font(.title)
-                                .foregroundStyle(.tertiary)
-                        }
+                    if self.url == nil || self.failedURL == self.url {
+                        Rectangle()
+                            .fill(.quaternary)
+                            .overlay {
+                                Image(systemName: "record.circle")
+                                    .font(.title)
+                                    .foregroundStyle(.tertiary)
+                            }
+                    } else {
+                        SkeletonView.rectangle(cornerRadius: 0)
+                    }
                 }
             }
             .clipShape(.rect(cornerRadius: self.cornerRadius, style: .continuous))
