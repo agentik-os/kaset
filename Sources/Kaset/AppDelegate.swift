@@ -222,7 +222,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func dockMenuToggleLike() {
-        self.playerService?.likeCurrentTrack()
+        guard let playerService = self.playerService else { return }
+        DiggingLikeController.shared.toggleMusicLike(playerService: playerService)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool {

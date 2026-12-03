@@ -458,7 +458,7 @@ struct DigCrateMembershipList: View {
                         if isOn {
                             self.store.add(findIDs: [self.findID], toCrate: crate.id)
                         } else if let entry = crate.entries.first(where: { $0.findID == self.findID }) {
-                            self.store.removeEntry(entry.id, from: crate.id)
+                            DiggingCaptureController.shared.removeFromCrate(entryID: entry.id, crateID: crate.id)
                         }
                     }
                 ))

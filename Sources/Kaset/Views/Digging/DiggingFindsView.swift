@@ -235,6 +235,11 @@ struct DiggingFindsView: View {
                     }
                 }
             }
+            if !self.store.isReadOnly {
+                Button(String(localized: "Keep current memory")) {
+                    self.store.keepCurrentMemory()
+                }
+            }
         }
         .padding(10)
         .background(.red.opacity(0.12), in: .rect(cornerRadius: 8))

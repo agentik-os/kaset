@@ -1,5 +1,19 @@
 import Foundation
 import Observation
+import Synchronization
+
+final class DigMemoryWriter: Sendable {
+    private let lastWritten = Mutex<Int>(Int.min)
+
+    func write(_ file: DiggingMemoryFile, generation: Int, to url: URL) -> Bool {
+        self.lastWritten.withLock { last in
+            guard generation > last else { return true }
+            guard DiggingMemoryStore.write(file, to: url) else { return false }
+            last = generation
+            return true
+        }
+    }
+}
 
 @MainActor
 @Observable
@@ -47,6 +61,8 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private let debounce: Duration
     @ObservationIgnored private var identityIndex: [String: UUID] = [:]
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private let writer = DigMemoryWriter()
 
     init(fileURL: URL, persists: Bool, debounce: Duration = .milliseconds(400)) {
         self.fileURL = fileURL
@@ -59,6 +75,10 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
 
     var backupURL: URL {
         self.fileURL.deletingLastPathComponent().appendingPathComponent("digging-memory.backup.json")
+    }
+
+    var quarantineMarkerURL: URL {
+        self.fileURL.deletingLastPathComponent().appendingPathComponent("digging-memory.quarantined")
     }
 
     var inboxCount: Int {
@@ -84,7 +104,26 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
     }
 
     func find(matching candidate: DigCaptureCandidate) -> DigFind? {
-        self.findID(forKeys: DigIdentity.keys(for: candidate)).flatMap(self.find(id:))
+        _ = self.revision
+        let sighting = candidate.sighting(via: .manual, at: Date(timeIntervalSince1970: 0))
+        return self.existingFindID(for: candidate.subject, sighting: sighting).flatMap(self.find(id:))
+    }
+
+    func likedFindIDs(likedOnVideoId videoId: String) -> [UUID] {
+        guard !videoId.isEmpty else { return [] }
+        return self.finds.filter { find in
+            find.liked && find.sightings.contains { $0.via == .like && $0.container?.videoId == videoId }
+        }
+        .map(\.id)
+    }
+
+    func likedFinds(inBandcampRelease url: URL) -> [DigFind] {
+        guard let path = DigIdentity.canonicalPath(url) else { return [] }
+        return self.finds.filter { find in
+            guard find.liked else { return false }
+            let ids = find.subject.ids
+            return [ids.bandcampAlbumURL, ids.bandcampTrackURL].contains { $0.flatMap(DigIdentity.canonicalPath) == path }
+        }
     }
 
     func crates(containing findID: UUID) -> [DigCrate] {
@@ -95,13 +134,15 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
     func capture(_ candidate: DigCaptureCandidate, via: DigCaptureVia, at date: Date = .now, origin: DigOrigin = .user) -> DigCaptureResult? {
         guard !self.isReadOnly else { return nil }
         let sighting = candidate.sighting(via: via, at: date)
-        let keys = DigIdentity.keys(for: candidate.subject, sightings: [sighting])
 
-        if let existingID = self.findID(forKeys: keys), let index = self.finds.firstIndex(where: { $0.id == existingID }) {
+        if let existingID = self.existingFindID(for: candidate.subject, sighting: sighting),
+           let index = self.finds.firstIndex(where: { $0.id == existingID })
+        {
             let recent = self.finds[index].sightings.last { previous in
                 previous.pageURL == sighting.pageURL && previous.source == sighting.source
             }
             if let recent, date.timeIntervalSince(recent.at) < Self.sameSourceCooldown,
+               via != .like || recent.via == .like,
                candidate.subject.kind != .mixMoment || recent.positionSeconds.map({ abs($0 - (sighting.positionSeconds ?? 0)) < DigIdentity.mixBucketSeconds }) ?? true
             {
                 return .unchanged(existingID)
@@ -317,9 +358,11 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
         }
         let findsByID = Dictionary(self.finds.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let cratesByID = Dictionary(self.crates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var index = self.identityIndex
         var newFinds = 0
         var updatedFinds = 0
         var unchangedFinds = 0
+        var mergedFinds = 0
         for find in file.finds {
             if let existing = findsByID[find.id] {
                 if find.updatedAt > existing.updatedAt, find != existing {
@@ -327,8 +370,11 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
                 } else {
                     unchangedFinds += 1
                 }
+            } else if Self.identityMatch(for: find, in: index) != nil {
+                mergedFinds += 1
             } else {
                 newFinds += 1
+                Self.addKeys(of: find, to: &index)
             }
         }
         var newCrates = 0
@@ -350,6 +396,7 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
             newFinds: newFinds,
             updatedFinds: updatedFinds,
             unchangedFinds: unchangedFinds,
+            mergedFinds: mergedFinds,
             newCrates: newCrates,
             updatedCrates: updatedCrates,
             unchangedCrates: unchangedCrates
@@ -359,17 +406,33 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
     func applyImport(_ preview: DigImportPreview) throws {
         guard !self.isReadOnly else { throw StoreError.readOnly }
         var finds = self.finds
+        var index = self.identityIndex
+        var remap: [UUID: UUID] = [:]
         for find in preview.file.finds {
-            if let index = finds.firstIndex(where: { $0.id == find.id }) {
-                if find.updatedAt > finds[index].updatedAt {
-                    finds[index] = find
+            if let position = finds.firstIndex(where: { $0.id == find.id }) {
+                if find.updatedAt > finds[position].updatedAt {
+                    finds[position] = find
                 }
+            } else if let existingID = Self.identityMatch(for: find, in: index),
+                      let position = finds.firstIndex(where: { $0.id == existingID })
+            {
+                finds[position] = Self.mergedImport(finds[position], with: find)
+                remap[find.id] = existingID
             } else {
                 finds.append(find)
+                Self.addKeys(of: find, to: &index)
             }
         }
         var crates = self.crates
-        for crate in preview.file.crates {
+        for var crate in preview.file.crates {
+            if !remap.isEmpty {
+                var seen: Set<UUID> = []
+                crate.entries = crate.entries.compactMap { entry in
+                    var entry = entry
+                    entry.findID = remap[entry.findID] ?? entry.findID
+                    return seen.insert(entry.findID).inserted ? entry : nil
+                }
+            }
             if let index = crates.firstIndex(where: { $0.id == crate.id }) {
                 if crate.updatedAt > crates[index].updatedAt {
                     crates[index] = crate
@@ -395,6 +458,15 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
         self.isReadOnly = false
         self.didChange()
         self.flush()
+        if !self.isDirty {
+            try? FileManager.default.removeItem(at: self.quarantineMarkerURL)
+        }
+    }
+
+    func keepCurrentMemory() {
+        guard self.loadError != nil else { return }
+        self.loadError = nil
+        try? FileManager.default.removeItem(at: self.quarantineMarkerURL)
     }
 
     var hasBackup: Bool {
@@ -406,7 +478,8 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
         self.saveTask = nil
         guard self.persists, self.isDirty, !self.isReadOnly else { return }
         let file = DiggingMemoryFile(finds: self.finds, crates: self.crates)
-        if Self.write(file, to: self.fileURL) {
+        self.generation += 1
+        if self.writer.write(file, generation: self.generation, to: self.fileURL) {
             self.isDirty = false
         }
     }
@@ -424,6 +497,21 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
         }
     }
 
+    private func existingFindID(for subject: DigSubject, sighting: DigSighting) -> UUID? {
+        if let id = self.findID(forKeys: DigIdentity.keys(for: subject, sightings: [sighting])) {
+            return id
+        }
+        guard subject.kind == .mixMoment, subject.isUnidentified,
+              let videoId = sighting.container?.videoId, let position = sighting.positionSeconds
+        else { return nil }
+        return self.finds.first { find in
+            find.subject.kind == .mixMoment && find.subject.isUnidentified && find.sightings.contains { previous in
+                previous.container?.videoId == videoId
+                    && previous.positionSeconds.map { abs($0 - position) < DigIdentity.mixBucketSeconds } == true
+            }
+        }?.id
+    }
+
     private func findID(forKeys keys: Set<String>) -> UUID? {
         guard !keys.isEmpty else { return nil }
         for key in keys.sorted() {
@@ -432,6 +520,46 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
             }
         }
         return nil
+    }
+
+    private static func identityMatch(for find: DigFind, in index: [String: UUID]) -> UUID? {
+        for key in DigIdentity.keys(for: find.subject, sightings: find.sightings).sorted() {
+            if let id = index[key] {
+                return id
+            }
+        }
+        return nil
+    }
+
+    private static func addKeys(of find: DigFind, to index: inout [String: UUID]) {
+        for key in DigIdentity.keys(for: find.subject, sightings: find.sightings) where index[key] == nil {
+            index[key] = find.id
+        }
+    }
+
+    private static func mergedImport(_ existing: DigFind, with incoming: DigFind) -> DigFind {
+        var find = incoming.updatedAt > existing.updatedAt ? incoming : existing
+        let other = incoming.updatedAt > existing.updatedAt ? existing : incoming
+        find.id = existing.id
+        find.createdAt = min(existing.createdAt, incoming.createdAt)
+        find.updatedAt = max(existing.updatedAt, incoming.updatedAt)
+        find.subject = Self.merged(find.subject, with: other.subject)
+        let knownSightings = Set(find.sightings.map(\.id))
+        find.sightings = (find.sightings + other.sightings.filter { !knownSightings.contains($0.id) }).sorted { $0.at < $1.at }
+        if find.why.isEmpty {
+            find.why = other.why
+        }
+        find.tags += other.tags.filter { !find.tags.contains($0) }
+        find.uses.formUnion(other.uses)
+        find.liked = find.liked || other.liked
+        let knownNotes = Set(find.diggerNotes.map(\.id))
+        find.diggerNotes += other.diggerNotes.filter { !knownNotes.contains($0.id) }
+        find.lastPlayedAt = [find.lastPlayedAt, other.lastPlayedAt].compactMap(\.self).max()
+        find.rating = find.rating ?? other.rating
+        find.revisitAfter = find.revisitAfter ?? other.revisitAfter
+        find.bpm = find.bpm ?? other.bpm
+        find.musicalKey = find.musicalKey ?? other.musicalKey
+        return find
     }
 
     private func rebuildIndex() {
@@ -469,8 +597,11 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
             let file = DiggingMemoryFile(finds: self.finds, crates: self.crates)
             let url = self.fileURL
             let revision = self.revision
+            self.generation += 1
+            let generation = self.generation
+            let writer = self.writer
             let written = await Task.detached(priority: .utility) {
-                Self.write(file, to: url)
+                writer.write(file, generation: generation, to: url)
             }.value
             if written, self.revision == revision {
                 self.isDirty = false
@@ -488,7 +619,9 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
             self.crates = file.crates
             self.isReadOnly = file.schemaVersion > DiggingMemoryFile.currentSchemaVersion
             self.rebuildIndex()
-            if !self.isReadOnly {
+            if manager.fileExists(atPath: self.quarantineMarkerURL.path) {
+                self.loadError = String(localized: "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory.")
+            } else if !self.isReadOnly {
                 try? manager.removeItem(at: self.backupURL)
                 try? manager.copyItem(at: self.fileURL, to: self.backupURL)
             }
@@ -496,10 +629,16 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
             let stamp = Date().formatted(.iso8601).replacingOccurrences(of: ":", with: "-")
             let corruptURL = self.fileURL.deletingLastPathComponent()
                 .appendingPathComponent("digging-memory.corrupt-\(stamp).json")
-            try? manager.moveItem(at: self.fileURL, to: corruptURL)
             self.finds = []
             self.crates = []
-            self.loadError = String(localized: "Kaset couldn't read your digging memory. The file was set aside as \(corruptURL.lastPathComponent).")
+            do {
+                try manager.moveItem(at: self.fileURL, to: corruptURL)
+                try? Data().write(to: self.quarantineMarkerURL)
+                self.loadError = String(localized: "Kaset couldn't read your digging memory. The file was set aside as \(corruptURL.lastPathComponent).")
+            } catch {
+                self.isReadOnly = true
+                self.loadError = String(localized: "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it.")
+            }
             DiagnosticsLogger.app.error("Digging memory: decode failed, file quarantined")
         }
     }

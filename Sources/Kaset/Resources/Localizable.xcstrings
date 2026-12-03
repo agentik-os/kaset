@@ -460,6 +460,112 @@
         }
       }
     },
+    "%lld finds match ones you already have and will be merged into them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld trouvailles correspondent à des trouvailles existantes et y seront fusionnées."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld finds match ones you already have and will be merged into them."
+          }
+        }
+      }
+    },
     "%lld finds · %lld crates": {
       "localizations": {
         "ar": {
@@ -14374,6 +14480,112 @@
         }
       }
     },
+    "Bandcamp asked Kaset to slow down. Try again in a minute.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandcamp a demandé à Kaset de ralentir. Réessayez dans une minute."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp asked Kaset to slow down. Try again in a minute."
+          }
+        }
+      }
+    },
     "Bandcamp did not answer. Try again in a moment.": {
       "localizations": {
         "fr": {
@@ -25261,6 +25473,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法評價「%@」。"
+          }
+        }
+      }
+    },
+    "Couldn't reach Bandcamp. The like was removed from Finds only.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandcamp est injoignable. Le j'aime est retiré de Trouvailles seulement."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't reach Bandcamp. The like was removed from Finds only."
           }
         }
       }
@@ -47742,6 +48060,112 @@
         }
       }
     },
+    "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaset n'a pas pu lire votre mémoire de digging ni mettre le fichier de côté : rien ne sera écrit par-dessus."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it."
+          }
+        }
+      }
+    },
     "Kaset couldn't read your digging memory. The file was set aside as %@.": {
       "localizations": {
         "ar": {
@@ -48692,6 +49116,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "離開頁面時，將正在播放的影片保留在浮動視窗中。關閉後影片會直接停止。"
+          }
+        }
+      }
+    },
+    "Keep current memory": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder la mémoire actuelle"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep current memory"
           }
         }
       }
@@ -51562,6 +52092,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Like removed"
+          }
+        }
+      }
+    },
+    "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'aime retiré. La sortie reste dans votre liste d'envies Bandcamp pour vos autres titres aimés."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks."
           }
         }
       }
@@ -119026,6 +119662,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "我的音樂庫"
+          }
+        }
+      }
+    },
+    "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre mémoire de digging a été mise de côté après une erreur de lecture. Restaurez la sauvegarde ou gardez la mémoire actuelle."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory."
           }
         }
       }

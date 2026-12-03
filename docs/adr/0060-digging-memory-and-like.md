@@ -21,8 +21,8 @@ The user's decisions of 2026-12-03 (wave 2) fix the shape:
 ### Storage
 
 - One JSON file, `Application Support/Kaset/digging-memory.json` inside the sandbox container, written by the running app only. There is no SwiftData anywhere in the project, and every user store is already Codable JSON with debounced atomic writes.
-- Writes are debounced 400 ms, encoded off the main actor with sorted keys and ISO 8601 dates, and written atomically. `flush()` runs from `applicationWillTerminate` and inside the `applicationShouldTerminate` task.
-- On the first successful load of a launch the file is copied to `digging-memory.backup.json`. A file that does not decode is renamed `digging-memory.corrupt-<date>.json`, never overwritten, and the Finds page shows a banner with "Reveal in Finder" and "Restore backup".
+- Writes are debounced 400 ms, encoded off the main actor with sorted keys and ISO 8601 dates, and written atomically. `flush()` runs from `applicationWillTerminate` and inside the `applicationShouldTerminate` task. Every write goes through one `DigMemoryWriter` that holds a lock and a generation number, so a background write that started before `flush()` can never land after it.
+- On the first successful load of a launch the file is copied to `digging-memory.backup.json`. A file that does not decode is renamed `digging-memory.corrupt-<date>.json`, never overwritten, and the Finds page shows a banner with "Reveal in Finder", "Restore backup" and "Keep current memory". The rename also writes a `digging-memory.quarantined` marker: while it exists the backup is never refreshed and the banner comes back on every launch, until the user restores the backup or keeps the current memory. If the rename fails, the store becomes read-only so nothing is written over the original bytes.
 - `schemaVersion` starts at 1. A file from a newer schema loads read-only and is never written back. Every field decodes with a default, and unknown enum values fall back (`DigFallbackEnum`), so older and newer builds can read each other's files.
 - Persistence is off under unit and UI tests; tests pass a temporary file URL.
 
@@ -36,21 +36,24 @@ The user's decisions of 2026-12-03 (wave 2) fix the shape:
 ### Identity and capture
 
 - `DigIdentity` derives keys: `ytm:`, `yt:`, `bc:<host+path>` (with the track title for a track inside a release), `dg:`, a normalized `text:artist|title|version` key (case, diacritics and punctuation folded), kind-scoped keys for releases, artists and labels, and `mix:<videoId>@<30 s bucket>` for an unidentified moment in a mix.
-- A capture that matches an existing find adds a sighting instead of a duplicate. The same page within ten minutes (and, for a mix moment, within 30 s of the same position) changes nothing.
+- A capture that matches an existing find adds a sighting instead of a duplicate. The same page within ten minutes (and, for a mix moment, within 30 s of the same position) changes nothing, except that a like always records a `like` sighting. Unidentified mix moments also match an existing moment of the same video within 30 s, so two captures on either side of a bucket edge stay one find.
 - `DigCaptureCandidateFactory` builds candidates from a YouTube Music song (using the mix tracklist entry at the playhead when there is one), a YouTube video (the chapter at the playhead, otherwise an unidentified mix moment for videos of ten minutes or more, otherwise artist and title parsed from the title), a Bandcamp track, card, or release, and a YouTube Music album. `DigVersionParser` pre-fills the version from "(… Mix)", "[Dub]" or " - Extended Mix" and leaves "(feat. …)" and "(Live at …)" alone.
-- Capture points: the Like ♥ in all three player bars; its right-click menu and Option-click ("Save to Finds without liking", "Save and edit…"); the "Digging" menu (`⌘D` Save to Finds, `⌥⌘D` Save and Edit…); context menus on YouTube Music songs and albums, YouTube home videos, Bandcamp cards (`BandcampItemCard`, opt-out with `showsDiggingMenu: false` for pages that wrap the card with their own menu) and Bandcamp album track rows. The menu offers Save, Save and edit, Add to crate (recent crates or a new one) and Remove (confirmed).
+- Capture points: the Like ♥ in all three player bars, and every other like entry point (full-screen and mini player, Dock menu, widget, AppleScript `like track`, the AI command bar), which all go through `DiggingLikeController`; its right-click menu and Option-click ("Save to Finds without liking", "Save and edit…"); the "Digging" menu (`⌘D` Save to Finds, `⌥⌘D` Save and Edit…); context menus on YouTube Music songs and albums, YouTube video cards (Home, Explore, Subscriptions, Channel, History, playlist detail, applied by the host views so `VideoCard` stays untouched), Bandcamp cards (`BandcampItemCard`, opt-out with `showsDiggingMenu: false` for pages that wrap the card with their own menu) and Bandcamp album track rows. The menu offers Save, Save and edit, Add to crate (recent crates or a new one) and Remove (confirmed).
 
 ### The single Like control
 
 - YouTube Music and YouTube keep their existing `like` player-bar control (`PlayerBarControl.like`, `YouTubePlayerBarControl.like`), so customization (ADR-0052) and layout widths are unchanged; the icon becomes a heart. Signed in, it rates the track or video exactly as before and saves a liked find. Signed out, it only saves the find. Undo restores the previous rating (including a previous dislike) and the find's previous state; a new find is removed.
 - `YouTubePlayerService.setRating(_:forVideoId:)` rates a specific video, so an Undo after the video changed never rates the wrong one. YouTube Music uses `rateCurrentTrack` while the song is current and `SongLikeStatusManager.enqueueRating` otherwise.
-- The Bandcamp bar gains a heart (its fixed option count goes from 3 to 4). With a signed-in fan it loads the release once (cached in memory), then:
+- The Bandcamp bar gains a heart (its fixed option count goes from 3 to 4). Bandcamp wishlists hold releases, so the heart is per track in the memory and per release on Bandcamp. The heart is filled when this track's find is liked, or when the release is wishlisted and no track of it is liked in the memory (wishlisted elsewhere, or from the album page). With a signed-in fan it loads the release through `DigBandcampAlbumCache` (15 min TTL, shared in-flight loads, 60 s back-off after HTTP 429, also used by Finds playback), then:
   - not wishlisted → adds it to the wishlist (the existing `collect_item_cb` path) and saves a liked find;
   - already wishlisted but the heart was empty → saves the find only and never removes the existing entry;
-  - heart filled → removes the wishlist entry Kaset shows as liked;
+  - heart filled and another track of the release is still liked → unlikes this track only and keeps the wishlist entry;
+  - heart filled otherwise → removes the wishlist entry and unlikes the track and release finds of that release;
   - owned → saves the find only.
-  Signed out, it saves the find and says that signing in fills the wishlist. No Bandcamp request is made on track change.
-- A failed remote write keeps the local find and shows an error toast.
+  Signed out, it saves the find and says that signing in fills the wishlist. No Bandcamp request is made on track change. The album page's wishlist heart saves or unlikes a release find, so both hearts agree. Wishlisting single tracks (`item_type` t) was not used: it would need a new account-changing request shape that cannot be verified with read-only requests.
+- In a mix, the like belongs to the video: the heart stays filled for the whole video once a moment of it is liked, and unliking at any position clears the finds this video's likes created (found through their `like` sightings with the same container video).
+- Undo waits for the remote write to finish before reverting it, so an Undo pressed while a wishlist or rating request is still running can never be overtaken by that request.
+- A failed remote write keeps the local find and shows an error toast. When the Bandcamp release cannot be loaded, the like or unlike is applied to the memory only, and the Undo toast says so.
 
 ### One toast host
 
@@ -65,6 +68,7 @@ The user's decisions of 2026-12-03 (wave 2) fix the shape:
 
 - **Finds**: counts, a due-to-revisit strip, filter chips (To relisten, Due, Kept, Wanted, Owned, Liked, Passed, All), source, use and crate menus, sort, search over title, artist, version, label, tags and notes, a multi-select list with double-click to play from where it was heard (YouTube Music, YouTube with seek, Bandcamp release and track with seek), bulk actions (kept, relisten, pass, want, owned, add to crate, export, delete with confirmation) and an inspector with every field.
 - **Quick edit sheet** opened by "Save and edit…" or "Add why…".
+- Removing a find from a crate, from the crate detail, the inspector or the quick edit sheet, shows the same "Removed from crate" Undo toast.
 - **Crates**: a grid of glass cards with a cover mosaic and budget meter, archived crates in a disclosure group, and a detail view with editable name, purpose, gig date and budget, reorderable entries with role and planned price, DIGGER suggestions to accept or dismiss, export (JSON, CSV, copy as text), archive and confirmed delete.
 - **Settings → Digging → Digging memory**: file location and Reveal in Finder, Export all and Import, default revisit delay, and the three DIGGER toggles (read memory: on; share private notes: off; add suggestions: on).
 
@@ -72,7 +76,7 @@ The user's decisions of 2026-12-03 (wave 2) fix the shape:
 
 - JSON export is the storage format plus `exportedAt`, for everything, one crate (with only its finds) or a selection.
 - CSV export follows RFC 4180 (UTF-8, CRLF, quoting, doubled quotes) with a formula-injection guard (`= + - @` or tab gets a leading apostrophe), ISO 8601 UTC dates and uses joined with "; ".
-- Import is JSON only, previews counts, asks for confirmation, merges by id with the newest `updatedAt` winning, and never deletes.
+- Import is JSON only, previews counts, asks for confirmation, merges by id with the newest `updatedAt` winning, and never deletes. A find whose id is unknown but whose identity keys match an existing find (the same track saved on both Macs) is merged into it: sightings, tags, uses and DIGGER notes are joined, `liked` is kept if either side liked it, the newer side's other fields win, and crate entries are re-pointed to the existing find. The preview counts these as merged.
 
 ### DIGGER access (model API only)
 

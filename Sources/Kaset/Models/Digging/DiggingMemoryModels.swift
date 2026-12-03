@@ -839,12 +839,13 @@ struct DigImportPreview: Hashable, Sendable {
     let newFinds: Int
     let updatedFinds: Int
     let unchangedFinds: Int
+    var mergedFinds = 0
     let newCrates: Int
     let updatedCrates: Int
     let unchangedCrates: Int
 
     var hasChanges: Bool {
-        self.newFinds + self.updatedFinds + self.newCrates + self.updatedCrates > 0
+        self.newFinds + self.updatedFinds + self.mergedFinds + self.newCrates + self.updatedCrates > 0
     }
 }
 

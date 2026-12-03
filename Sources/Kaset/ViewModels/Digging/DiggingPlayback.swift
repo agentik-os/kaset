@@ -71,7 +71,7 @@ enum DiggingPlayback {
             }
         case let .bandcamp(albumURL, trackTitle, position):
             Task {
-                guard let album = try? await BandcampClient.shared.album(at: albumURL) else { return }
+                guard let album = try? await DigBandcampAlbumCache.shared.album(at: albumURL) else { return }
                 let player = BandcampPlayerService.shared
                 let normalized = trackTitle.map(DigIdentity.normalize)
                 let index = album.tracks.firstIndex { track in

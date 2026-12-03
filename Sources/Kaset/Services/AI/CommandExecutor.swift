@@ -202,11 +202,12 @@ struct CommandExecutor {
     }
 
     private func executeImmediateControl(_ request: Request) -> Outcome {
+        if case .like = request {
+            self.toggleLike()
+            return .result("Liked!")
+        }
         HapticService.toggle()
         switch request {
-        case .like:
-            self.playerService.likeCurrentTrack()
-            return .result("Liked!")
         case .dislike:
             self.playerService.dislikeCurrentTrack()
             return .result("Disliked")
@@ -222,6 +223,15 @@ struct CommandExecutor {
             return .result("Shuffle is now \(status)")
         default:
             return .ignored
+        }
+    }
+
+    private func toggleLike() {
+        if let playerService = self.playerService as? PlayerService {
+            DiggingLikeController.shared.toggleMusicLike(playerService: playerService)
+        } else {
+            HapticService.toggle()
+            self.playerService.likeCurrentTrack()
         }
     }
 
@@ -370,8 +380,7 @@ struct CommandExecutor {
             return .result("Shuffle is now \(status)")
 
         case .like:
-            HapticService.toggle()
-            self.playerService.likeCurrentTrack()
+            self.toggleLike()
             return .result("Liked!")
 
         case .dislike:

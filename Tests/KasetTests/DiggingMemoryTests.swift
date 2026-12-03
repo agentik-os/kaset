@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import Kaset
 
@@ -565,7 +566,11 @@ private final class FakeBandcampWishlist: BandcampWishlistServicing {
     var wishlisted: Set<String> = []
     var owned: Set<String> = []
     var toggles = 0
+    var startedToggles = 0
     var albumLoads = 0
+    var failsAlbumLoads = false
+    var holdsToggles = false
+    private var heldToggles: [CheckedContinuation<Void, Never>] = []
     let album: BandcampAlbum
 
     init(album: BandcampAlbum) {
@@ -574,7 +579,17 @@ private final class FakeBandcampWishlist: BandcampWishlistServicing {
 
     func album(at _: URL) async throws -> BandcampAlbum {
         self.albumLoads += 1
+        if self.failsAlbumLoads {
+            throw BandcampError.badResponse(500)
+        }
         return self.album
+    }
+
+    func releaseHeldToggles() {
+        self.holdsToggles = false
+        let held = self.heldToggles
+        self.heldToggles = []
+        held.forEach { $0.resume() }
     }
 
     func isWishlisted(_ album: BandcampAlbum) -> Bool {
@@ -587,6 +602,10 @@ private final class FakeBandcampWishlist: BandcampWishlistServicing {
 
     func toggleWishlist(_ album: BandcampAlbum) async throws {
         guard let key = album.tralbumKey else { return }
+        self.startedToggles += 1
+        if self.holdsToggles {
+            await withCheckedContinuation { self.heldToggles.append($0) }
+        }
         self.toggles += 1
         if self.wishlisted.contains(key) {
             self.wishlisted.remove(key)
@@ -615,6 +634,17 @@ struct DiggingLikeControllerTests {
         id: "t1", title: "Rhythm Sound", artist: "GOAT", trackNumber: 1, duration: 439,
         streamURL: nil, albumTitle: "Rhythm Sound", albumURL: albumURL, artURL: nil
     )
+
+    private static let secondTrack = BandcampTrack(
+        id: "t2", title: "Run Run Run", artist: "GOAT", trackNumber: 2, duration: 301,
+        streamURL: nil, albumTitle: "Rhythm Sound", albumURL: albumURL, artURL: nil
+    )
+
+    private func waitUntil(_ condition: () -> Bool) async {
+        for _ in 0 ..< 200 where !condition() {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
 
     private func make(_ fake: FakeBandcampWishlist? = nil) -> (DiggingLikeController, DiggingMemoryStore, UndoToastCenter, FakeBandcampWishlist) {
         let store = DiggingMemoryStore(fileURL: tempFileURL(), persists: false)
@@ -720,6 +750,270 @@ struct DiggingLikeControllerTests {
         #expect(signedOut.toggles == 0)
         #expect(signedOut.albumLoads == 0)
         #expect(otherStore.finds.first?.liked == true)
+    }
+
+    @Test("Undo during a running wishlist request waits and then removes the release")
+    func bandcampUndoWhileApplying() async throws {
+        let (controller, store, toasts, fake) = self.make()
+        fake.holdsToggles = true
+        let task = controller.toggleBandcamp(Self.track, position: nil)
+        await self.waitUntil { fake.startedToggles == 1 && toasts.current != nil }
+        let toast = try #require(toasts.current)
+        toasts.performUndo(toast.id)
+        fake.releaseHeldToggles()
+        await task?.value
+        await controller.revertTask?.value
+        #expect(fake.toggles == 2)
+        #expect(!fake.wishlisted.contains("a42"))
+        #expect(store.finds.isEmpty)
+    }
+
+    @Test("Undo of a remote like runs after the apply finishes")
+    func remoteUndoOrdering() async throws {
+        let (controller, _, toasts, _) = self.make()
+        var events: [String] = []
+        let remote = DigLikeRemote(
+            apply: {
+                try? await Task.sleep(for: .milliseconds(50))
+                events.append("apply")
+            },
+            revert: { events.append("revert") },
+            failureMessage: "x"
+        )
+        let task = controller.toggle(trackCandidate(), isLiked: false, remote: remote)
+        let toast = try #require(toasts.current)
+        toasts.performUndo(toast.id)
+        await task?.value
+        await controller.revertTask?.value
+        #expect(events == ["apply", "revert"])
+    }
+
+    @Test("The Bandcamp heart follows each track of a wishlisted release")
+    func bandcampPerTrack() async {
+        let (controller, store, _, fake) = self.make()
+        await controller.toggleBandcamp(Self.track, position: nil)?.value
+        #expect(fake.wishlisted.contains("a42"))
+        #expect(!controller.isBandcampLiked(Self.secondTrack))
+
+        await controller.toggleBandcamp(Self.secondTrack, position: nil)?.value
+        #expect(fake.toggles == 1)
+        #expect(controller.isBandcampLiked(Self.secondTrack))
+
+        await controller.toggleBandcamp(Self.secondTrack, position: nil)?.value
+        #expect(fake.wishlisted.contains("a42"))
+        #expect(!controller.isBandcampLiked(Self.secondTrack))
+        #expect(controller.isBandcampLiked(Self.track))
+        #expect(store.finds.count(where: \.liked) == 1)
+
+        await controller.toggleBandcamp(Self.track, position: nil)?.value
+        #expect(!fake.wishlisted.contains("a42"))
+        #expect(store.finds.allSatisfy { !$0.liked })
+    }
+
+    @Test("A release wishlisted elsewhere fills every track and one press removes it")
+    func bandcampWishlistedElsewhere() async {
+        let fake = FakeBandcampWishlist(album: Self.album())
+        fake.wishlisted = ["a42"]
+        let (controller, _, _, _) = self.make(fake)
+        _ = try? await controller.albums.album(at: Self.albumURL)
+        #expect(controller.isBandcampLiked(Self.track))
+        #expect(controller.isBandcampLiked(Self.secondTrack))
+        await controller.toggleBandcamp(Self.secondTrack, position: nil)?.value
+        #expect(fake.wishlisted.isEmpty)
+        #expect(!controller.isBandcampLiked(Self.track))
+    }
+
+    @Test("A failed album load unlikes locally with an Undo and the right message")
+    func bandcampAlbumFailure() async throws {
+        let fake = FakeBandcampWishlist(album: Self.album())
+        fake.failsAlbumLoads = true
+        let (controller, store, toasts, _) = self.make(fake)
+        await controller.toggle(DigCaptureCandidateFactory.bandcampTrack(Self.track), isLiked: false, remote: nil)?.value
+        await controller.toggleBandcamp(Self.track, position: nil)?.value
+        #expect(store.finds.first?.liked == false)
+        let toast = try #require(toasts.current)
+        #expect(toast.message == String(localized: "Couldn't reach Bandcamp. The like was removed from Finds only."))
+        #expect(!toast.isError)
+        toasts.performUndo(toast.id)
+        #expect(store.finds.first?.liked == true)
+    }
+
+    @Test("Unliking later in a mix clears the like made earlier in it")
+    func mixUnlikeElsewhere() async {
+        let (controller, store, _, _) = self.make()
+        let video = YouTubeVideo(videoId: "mix9", title: "Boiler Room Lisbon", channelName: "Boiler Room")
+        let early = DigCaptureCandidateFactory.youtubeVideo(video, position: 100, duration: 3600)
+        let later = DigCaptureCandidateFactory.youtubeVideo(video, position: 400, duration: 3600)
+        await controller.toggle(early, isLiked: false, remote: nil)?.value
+        #expect(controller.isLikedInMemory(later))
+        controller.toggle(later, isLiked: controller.isLikedInMemory(later), remote: nil)
+        #expect(store.finds.count == 1)
+        #expect(store.finds.allSatisfy { !$0.liked })
+    }
+
+    @Test("A like right after a plain capture still records a like sighting")
+    func likeAfterCapture() async throws {
+        let (controller, store, _, _) = self.make()
+        let video = YouTubeVideo(videoId: "mix10", title: "Dekmantel", channelName: "Dekmantel")
+        let moment = DigCaptureCandidateFactory.youtubeVideo(video, position: 900, duration: 3600)
+        store.capture(moment, via: .playerBar)
+        await controller.toggle(moment, isLiked: false, remote: nil)?.value
+        let find = try #require(store.finds.first)
+        #expect(find.sightings.contains { $0.via == .like })
+        #expect(store.likedFindIDs(likedOnVideoId: "mix10") == [find.id])
+    }
+}
+
+@Suite("Digging memory fixes", .serialized)
+@MainActor
+struct DiggingMemoryFixTests {
+    @Test("Mix moments a few seconds apart across a bucket edge are one find")
+    func mixBucketEdge() throws {
+        let store = DiggingMemoryStore(fileURL: tempFileURL(), persists: false)
+        let video = YouTubeVideo(videoId: "mix2", title: "Mix", channelName: "Club")
+        let a = try #require(store.capture(DigCaptureCandidateFactory.youtubeVideo(video, position: 14, duration: 3600), via: .playerBar, at: base))
+        let b = try #require(store.capture(DigCaptureCandidateFactory.youtubeVideo(video, position: 16, duration: 3600), via: .playerBar, at: base.addingTimeInterval(5)))
+        #expect(b.findID == a.findID)
+        #expect(store.finds.count == 1)
+    }
+
+    @Test("A lookup miss is observed so a later capture refreshes the view")
+    func findMatchingIsObserved() {
+        let store = DiggingMemoryStore(fileURL: tempFileURL(), persists: false)
+        let changed = Mutex(false)
+        withObservationTracking {
+            _ = store.find(matching: trackCandidate())
+        } onChange: {
+            changed.withLock { $0 = true }
+        }
+        store.capture(trackCandidate(), via: .manual)
+        #expect(changed.withLock { $0 })
+    }
+
+    @Test("A stale write never lands after a newer one")
+    func staleWriteSkipped() throws {
+        let url = tempFileURL()
+        let writer = DigMemoryWriter()
+        let newer = DiggingMemoryFile(finds: [DigFind(createdAt: base, subject: DigSubject(kind: .track, title: "New", artist: "A"))])
+        let older = DiggingMemoryFile(finds: [])
+        #expect(writer.write(newer, generation: 2, to: url))
+        #expect(writer.write(older, generation: 1, to: url))
+        let saved = try DiggingMemoryStore.decoder().decode(DiggingMemoryFile.self, from: Data(contentsOf: url))
+        #expect(saved.finds.count == 1)
+    }
+
+    @Test("After a corrupt file the backup survives the next launch")
+    func backupSurvivesQuarantine() throws {
+        let url = tempFileURL()
+        let first = DiggingMemoryStore(fileURL: url, persists: true)
+        first.capture(trackCandidate(videoId: "a1", title: "One"), via: .manual, at: base)
+        first.capture(trackCandidate(videoId: "a2", title: "Two"), via: .manual, at: base)
+        first.flush()
+        let second = DiggingMemoryStore(fileURL: url, persists: true)
+        #expect(second.finds.count == 2)
+        try Data("{ broken".utf8).write(to: url)
+
+        let quarantined = DiggingMemoryStore(fileURL: url, persists: true)
+        #expect(quarantined.loadError != nil)
+        quarantined.capture(trackCandidate(videoId: "b1", title: "Fresh"), via: .manual, at: base)
+        quarantined.flush()
+
+        let relaunched = DiggingMemoryStore(fileURL: url, persists: true)
+        #expect(relaunched.loadError != nil)
+        #expect(relaunched.finds.count == 1)
+        let backup = try DiggingMemoryStore.decoder().decode(DiggingMemoryFile.self, from: Data(contentsOf: relaunched.backupURL))
+        #expect(backup.finds.count == 2)
+        try relaunched.restoreBackup()
+        #expect(relaunched.finds.count == 2)
+        #expect(!FileManager.default.fileExists(atPath: relaunched.quarantineMarkerURL.path))
+    }
+
+    @Test("A corrupt file that can't be moved leaves the store read-only")
+    func quarantineMoveFailure() throws {
+        let url = tempFileURL()
+        let directory = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let bytes = Data("{ broken".utf8)
+        try bytes.write(to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: directory.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: directory.path) }
+        let store = DiggingMemoryStore(fileURL: url, persists: true)
+        #expect(store.isReadOnly)
+        #expect(store.capture(trackCandidate(), via: .manual) == nil)
+        store.flush()
+        #expect(try Data(contentsOf: url) == bytes)
+    }
+
+    @Test("Import merges a find saved on another Mac by identity")
+    func importMergesByIdentity() throws {
+        let store = DiggingMemoryStore(fileURL: tempFileURL(), persists: false)
+        let localID = try #require(store.capture(trackCandidate(), via: .like, at: base)).findID
+        let remoteSighting = DigSighting(at: base.addingTimeInterval(60), source: .youtubeMusic, via: .playerBar)
+        var remote = DigFind(
+            createdAt: base.addingTimeInterval(60),
+            subject: DigSubject(kind: .track, title: "Mango Drive", artist: "Rhythm & Sound", ids: DigIdentifiers(ytmVideoId: "abc123")),
+            sightings: [remoteSighting],
+            why: "studio pick",
+            tags: ["dub"]
+        )
+        remote.updatedAt = base.addingTimeInterval(120)
+        var crate = DigCrate(name: "Sunday", createdAt: base)
+        crate.entries = [DigCrateEntry(findID: remote.id)]
+        let preview = try store.importPreview(try DiggingMemoryStore.encoder().encode(DiggingMemoryFile(finds: [remote], crates: [crate])))
+        #expect(preview.mergedFinds == 1)
+        #expect(preview.newFinds == 0)
+        try store.applyImport(preview)
+        #expect(store.finds.count == 1)
+        let merged = try #require(store.find(id: localID))
+        #expect(merged.sightings.count == 2)
+        #expect(merged.why == "studio pick")
+        #expect(merged.tags == ["dub"])
+        #expect(store.crate(id: crate.id)?.entries.first?.findID == localID)
+    }
+
+    @Test("The album cache shares loads and backs off after a 429")
+    func albumCache() async {
+        var loads = 0
+        var limited = false
+        let album = BandcampAlbum(
+            title: "A", artist: "B", url: URL(fileURLWithPath: "/a"), artURL: nil, releaseDate: nil, about: nil,
+            tags: [], tracks: [], packages: [], bandURL: nil, digitalPriceText: nil
+        )
+        let cache = DigBandcampAlbumCache { _ in
+            loads += 1
+            if limited {
+                throw BandcampError.badResponse(429)
+            }
+            return album
+        }
+        let first = URL(fileURLWithPath: "/one")
+        _ = try? await cache.album(at: first)
+        _ = try? await cache.album(at: first)
+        #expect(loads == 1)
+        limited = true
+        let second = URL(fileURLWithPath: "/two")
+        _ = try? await cache.album(at: second)
+        #expect(loads == 2)
+        await #expect(throws: DigBandcampAlbumCache.CacheError.self) {
+            try await cache.album(at: second)
+        }
+        #expect(loads == 2)
+    }
+
+    @Test("Removing a find from a crate can be undone")
+    func removeFromCrateUndo() throws {
+        let store = DiggingMemoryStore(fileURL: tempFileURL(), persists: false)
+        let toasts = UndoToastCenter()
+        let capture = DiggingCaptureController(store: store, toasts: toasts)
+        let findID = try #require(store.capture(trackCandidate(), via: .manual)).findID
+        let crateID = try #require(store.createCrate(name: "Gig"))
+        store.add(findIDs: [findID], toCrate: crateID, role: .opening)
+        let entryID = try #require(store.crate(id: crateID)?.entries.first?.id)
+        capture.removeFromCrate(entryID: entryID, crateID: crateID)
+        #expect(store.crate(id: crateID)?.entries.isEmpty == true)
+        let toast = try #require(toasts.current)
+        toasts.performUndo(toast.id)
+        #expect(store.crate(id: crateID)?.entries.first?.role == .opening)
     }
 }
 

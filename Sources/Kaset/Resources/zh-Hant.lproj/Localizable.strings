@@ -1131,3 +1131,10 @@
 "%lld finds · %lld to relisten · %lld crates" = "%lld finds · %lld to relisten · %lld crates";
 "%lld stars" = "%lld stars";
 "checked %@" = "checked %@";
+"Bandcamp asked Kaset to slow down. Try again in a minute." = "Bandcamp asked Kaset to slow down. Try again in a minute.";
+"Couldn't reach Bandcamp. The like was removed from Finds only." = "Couldn't reach Bandcamp. The like was removed from Finds only.";
+"Like removed. The release stays in your Bandcamp wishlist for your other liked tracks." = "Like removed. The release stays in your Bandcamp wishlist for your other liked tracks.";
+"Keep current memory" = "Keep current memory";
+"Your digging memory was set aside after a read error. Restore the backup, or keep the current memory." = "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory.";
+"Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it." = "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it.";
+"%lld finds match ones you already have and will be merged into them." = "%lld finds match ones you already have and will be merged into them.";

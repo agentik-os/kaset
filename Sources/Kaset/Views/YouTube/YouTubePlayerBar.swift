@@ -178,10 +178,7 @@ struct YouTubePlayerBar: View {
     }
 
     private var isCurrentVideoLiked: Bool {
-        if self.hasPersonalAccount {
-            return self.youtubePlayer.currentRating == .like
-        }
-        return DiggingLikeController.shared.isLikedInMemory(self.currentDiggingCandidate)
+        DiggingLikeController.shared.isYouTubeLiked(youtubePlayer: self.youtubePlayer, hasPersonalAccount: self.hasPersonalAccount)
     }
 
     private var currentDiggingCandidate: DigCaptureCandidate? {
@@ -189,15 +186,12 @@ struct YouTubePlayerBar: View {
     }
 
     private func likeCurrentVideo() {
-        guard let video = self.youtubePlayer.currentVideo, let candidate = self.currentDiggingCandidate else { return }
+        guard let candidate = self.currentDiggingCandidate else { return }
         if NSEvent.modifierFlags.contains(.option) {
             DiggingCaptureController.shared.save(candidate, via: .playerBar, openEditor: true)
             return
         }
-        let remote: DigLikeRemote? = self.hasPersonalAccount
-            ? .youtube(videoId: video.videoId, youtubePlayer: self.youtubePlayer)
-            : nil
-        DiggingLikeController.shared.toggle(candidate, isLiked: self.isCurrentVideoLiked, remote: remote)
+        DiggingLikeController.shared.toggleYouTubeLike(youtubePlayer: self.youtubePlayer, hasPersonalAccount: self.hasPersonalAccount)
     }
 
     private var likeButton: some View {

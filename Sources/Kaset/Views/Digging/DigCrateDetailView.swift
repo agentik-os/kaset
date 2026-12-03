@@ -246,11 +246,6 @@ struct DigCrateDetailView: View {
     }
 
     private func removeEntry(_ entry: DigCrateEntry) {
-        guard let removed = self.store.removeEntry(entry.id, from: self.crateID) else { return }
-        let crateID = self.crateID
-        let store = self.store
-        UndoToastCenter.shared.show(String(localized: "Removed from crate"), systemImage: "minus.circle", undo: {
-            store.reinsertEntry(removed.entry, at: removed.index, in: crateID)
-        })
+        DiggingCaptureController.shared.removeFromCrate(entryID: entry.id, crateID: self.crateID)
     }
 }

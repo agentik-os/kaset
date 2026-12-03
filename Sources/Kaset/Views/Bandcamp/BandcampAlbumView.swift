@@ -145,6 +145,7 @@ struct BandcampAlbumView: View {
             defer { self.isWorking = false }
             do {
                 try await self.account.toggleWishlist(album)
+                DiggingLikeController.shared.rememberBandcampWishlist(album, wishlisted: self.account.isWishlisted(album))
             } catch {
                 self.actionError = error.localizedDescription
             }

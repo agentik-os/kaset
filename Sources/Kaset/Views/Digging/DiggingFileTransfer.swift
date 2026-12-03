@@ -53,9 +53,13 @@ enum DiggingFileTransfer {
         }
         let alert = NSAlert()
         alert.messageText = String(localized: "Import into your digging memory?")
-        alert.informativeText = String(
+        var summary = String(
             localized: "\(preview.newFinds) new finds, \(preview.updatedFinds) updated, \(preview.newCrates) new crates, \(preview.updatedCrates) updated crates. Nothing will be deleted."
         )
+        if preview.mergedFinds > 0 {
+            summary += " " + String(localized: "\(preview.mergedFinds) finds match ones you already have and will be merged into them.")
+        }
+        alert.informativeText = summary
         alert.addButton(withTitle: String(localized: "Import"))
         alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }

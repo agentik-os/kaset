@@ -1133,3 +1133,10 @@
 "%lld finds · %lld to relisten · %lld crates" = "%lld trouvailles · %lld à réécouter · %lld bacs";
 "%lld stars" = "%lld étoiles";
 "checked %@" = "vérifié le %@";
+"Bandcamp asked Kaset to slow down. Try again in a minute." = "Bandcamp a demandé à Kaset de ralentir. Réessayez dans une minute.";
+"Couldn't reach Bandcamp. The like was removed from Finds only." = "Bandcamp est injoignable. Le j'aime est retiré de Trouvailles seulement.";
+"Like removed. The release stays in your Bandcamp wishlist for your other liked tracks." = "J'aime retiré. La sortie reste dans votre liste d'envies Bandcamp pour vos autres titres aimés.";
+"Keep current memory" = "Garder la mémoire actuelle";
+"Your digging memory was set aside after a read error. Restore the backup, or keep the current memory." = "Votre mémoire de digging a été mise de côté après une erreur de lecture. Restaurez la sauvegarde ou gardez la mémoire actuelle.";
+"Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it." = "Kaset n'a pas pu lire votre mémoire de digging ni mettre le fichier de côté : rien ne sera écrit par-dessus.";
+"%lld finds match ones you already have and will be merged into them." = "%lld trouvailles correspondent à des trouvailles existantes et y seront fusionnées.";

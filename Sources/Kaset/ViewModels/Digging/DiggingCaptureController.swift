@@ -90,6 +90,14 @@ final class DiggingCaptureController {
         })
     }
 
+    func removeFromCrate(entryID: UUID, crateID: UUID) {
+        guard let removed = self.store.removeEntry(entryID, from: crateID) else { return }
+        let store = self.store
+        self.toasts.show(String(localized: "Removed from crate"), systemImage: "minus.circle", undo: {
+            store.reinsertEntry(removed.entry, at: removed.index, in: crateID)
+        })
+    }
+
     func editAction(for findID: UUID) -> UndoToastCenter.Action {
         UndoToastCenter.Action(title: String(localized: "Add why…")) { [weak self] in
             self?.openEditor(findID)

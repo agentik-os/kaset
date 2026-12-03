@@ -346,10 +346,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     private var isCurrentTrackLiked: Bool {
-        if self.hasPersonalAccount {
-            return self.playerService.currentTrackLikeStatus == .like
-        }
-        return DiggingLikeController.shared.isLikedInMemory(self.currentDiggingCandidate)
+        DiggingLikeController.shared.isMusicLiked(playerService: self.playerService, tracklistProvider: self.tracklistProvider)
     }
 
     private var currentDiggingCandidate: DigCaptureCandidate? {
@@ -918,15 +915,12 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     private func likeCurrentTrack() {
-        guard let song = self.playerService.currentTrack, let candidate = self.currentDiggingCandidate else { return }
+        guard let candidate = self.currentDiggingCandidate else { return }
         if NSEvent.modifierFlags.contains(.option) {
             DiggingCaptureController.shared.save(candidate, via: .playerBar, openEditor: true)
             return
         }
-        let remote: DigLikeRemote? = self.hasPersonalAccount
-            ? .youtubeMusic(song: song, playerService: self.playerService)
-            : nil
-        DiggingLikeController.shared.toggle(candidate, isLiked: self.isCurrentTrackLiked, remote: remote)
+        DiggingLikeController.shared.toggleMusicLike(playerService: self.playerService, tracklistProvider: self.tracklistProvider)
     }
 
     private func prepareCurrentNavigationTargets() async {

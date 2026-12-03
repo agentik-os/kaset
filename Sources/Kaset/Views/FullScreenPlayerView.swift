@@ -149,8 +149,7 @@ struct FullScreenPlayerView: View {
                         label: String(localized: "Like"),
                         accessibilityValue: Self.likeAccessibilityValue(for: self.playerService.currentTrackLikeStatus)
                     ) {
-                        HapticService.toggle()
-                        self.playerService.likeCurrentTrack()
+                        DiggingLikeController.shared.toggleMusicLike(playerService: self.playerService)
                     }
                 }
 
