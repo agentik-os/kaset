@@ -13,16 +13,24 @@ extension BandcampClient {
         return BandcampFollowParser.discography(json)
     }
 
-    func tralbumSummary(_ entry: BandcampDiscographyEntry) async throws -> BandcampTralbumSummary {
+    func tralbumDetailsJSON(bandID: Int64, tralbumType: String, tralbumID: Int64) async throws -> [String: Any] {
         let body: [String: Any] = [
-            "band_id": entry.bandID,
-            "tralbum_type": entry.tralbumType,
-            "tralbum_id": entry.itemID,
+            "band_id": bandID,
+            "tralbum_type": tralbumType,
+            "tralbum_id": tralbumID,
         ]
-        let json = try await self.postJSON(
+        return try await self.postJSON(
             "https://bandcamp.com/api/mobile/25/tralbum_details",
             body: body,
             sendCookies: false
+        )
+    }
+
+    func tralbumSummary(_ entry: BandcampDiscographyEntry) async throws -> BandcampTralbumSummary {
+        let json = try await self.tralbumDetailsJSON(
+            bandID: entry.bandID,
+            tralbumType: entry.tralbumType,
+            tralbumID: entry.itemID
         )
         guard let summary = BandcampFollowParser.tralbumSummary(json) else {
             throw BandcampError.parse(String(localized: "album page"))

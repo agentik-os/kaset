@@ -46,6 +46,7 @@ final class BandcampPlayerService {
     @ObservationIgnored private var endObserver: Task<Void, Never>?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var itemStatusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var heardMarked = false
     private let logger = DiagnosticsLogger.player
 
     init() {
@@ -141,6 +142,7 @@ final class BandcampPlayerService {
     private func load(index: Int) {
         guard self.queue.indices.contains(index), let url = self.queue[index].streamURL else { return }
         self.currentIndex = index
+        self.heardMarked = false
         self.progress = 0
         self.duration = self.queue[index].duration
         self.playbackError = nil
@@ -185,6 +187,10 @@ final class BandcampPlayerService {
         }
         if let itemDuration = self.player.currentItem?.duration.seconds, itemDuration.isFinite, itemDuration > 0 {
             self.duration = itemDuration
+        }
+        if !self.heardMarked, self.progress >= BandcampListeningLog.heardAfter, let albumURL = self.currentTrack?.albumURL {
+            self.heardMarked = true
+            BandcampListeningLog().markHeard(albumURL)
         }
     }
 }

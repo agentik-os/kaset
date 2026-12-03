@@ -503,7 +503,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             guard self.youtubeNavigationSelection == .home else { return }
             await self.youtubeStore.home.refresh()
         case .bandcamp:
-            return
+            guard BandcampForYouModel.shared.isVisible else { return }
+            await BandcampForYouModel.shared.shuffle()
         }
     }
 
