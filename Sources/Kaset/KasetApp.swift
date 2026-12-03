@@ -879,6 +879,11 @@ struct SettingsView: View {
                 }
             }
 
+            DiggingSettingsView()
+                .tabItem {
+                    Label(String(localized: "Digging"), systemImage: "record.circle")
+                }
+
             ExtensionsSettingsView()
                 .tabItem {
                     Label(String(localized: "Extensions"), systemImage: "puzzlepiece.extension")

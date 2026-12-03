@@ -30,6 +30,18 @@ final class KeychainCredentialStore {
         self.delete(key: "lastFMUsername")
     }
 
+    func saveDiscogsToken(_ token: String) throws {
+        try self.save(key: "discogsToken", value: token)
+    }
+
+    func getDiscogsToken() -> String? {
+        self.get(key: "discogsToken")
+    }
+
+    func removeDiscogsToken() {
+        self.delete(key: "discogsToken")
+    }
+
     private func save(key: String, value: String) throws {
         guard let data = value.data(using: .utf8) else {
             throw KeychainError.encodingFailed

@@ -5,6 +5,20 @@ struct BandcampContentView: View {
     @State private var path = NavigationPath()
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            self.navigation
+                .safeAreaPadding(.bottom, BandcampPlayerBar.reservedHeight)
+            BandcampPlayerBar { albumURL in
+                self.path.append(BandcampRoute.album(albumURL))
+            }
+        }
+        .tint(BandcampStyle.accent)
+        .onChange(of: self.section) { _, _ in
+            self.path = NavigationPath()
+        }
+    }
+
+    private var navigation: some View {
         NavigationStack(path: self.$path) {
             Group {
                 switch self.section {
@@ -34,15 +48,6 @@ struct BandcampContentView: View {
                 }
             }
         }
-        .tint(BandcampStyle.accent)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            BandcampPlayerBar { albumURL in
-                self.path.append(BandcampRoute.album(albumURL))
-            }
-        }
-        .onChange(of: self.section) { _, _ in
-            self.path = NavigationPath()
-        }
     }
 }
 
@@ -67,17 +72,11 @@ struct BandcampItemCard: View {
                             .padding(6)
                     }
                 }
-                .overlay {
-                    if self.item.kind.isRelease, self.isHovering || self.isStarting {
-                        self.hoverActions
-                            .transition(.opacity)
-                    }
-                }
                 .overlay(alignment: .bottomTrailing) {
-                    if self.item.kind.isRelease, self.isCurrentRelease, !self.isHovering, !self.isStarting {
-                        self.playButton(size: 30)
+                    if self.item.kind.isRelease, self.isHovering || self.isStarting || self.isCurrentRelease {
+                        self.playButton(size: 40)
                             .padding(8)
-                            .transition(.opacity)
+                            .transition(.opacity.combined(with: .scale(scale: 0.9)))
                     }
                 }
                 .animation(AppAnimation.quick, value: self.isHovering)
@@ -112,31 +111,6 @@ struct BandcampItemCard: View {
     private var isCurrentRelease: Bool {
         guard let albumURL = self.player.currentTrack?.albumURL else { return false }
         return BandcampItem.isSameRelease(albumURL, self.item.url)
-    }
-
-    private var hoverActions: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.black.opacity(0.32))
-                .allowsHitTesting(false)
-            HStack(spacing: 14) {
-                self.playButton(size: 46)
-                NavigationLink(value: self.item.route) {
-                    Image(systemName: "list.bullet")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(.black.opacity(0.45), in: .circle)
-                        .overlay {
-                            Circle()
-                                .strokeBorder(.white.opacity(0.35), lineWidth: 1)
-                        }
-                }
-                .buttonStyle(.plain)
-                .help(String(localized: "Open tracklist"))
-                .accessibilityLabel(String(localized: "Open tracklist"))
-            }
-        }
     }
 
     private func playButton(size: CGFloat) -> some View {

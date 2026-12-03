@@ -167,7 +167,7 @@ struct SettingsManagerTests {
 
     @Test("Playback options width matches the visible button count")
     func playbackOptionsWidth() {
-        #expect(PlayerBarLayout.playbackOptionsWidth(visibleCount: PlayerBarControl.playbackOptions.count) == 142)
+        #expect(PlayerBarLayout.playbackOptionsWidth(visibleCount: PlayerBarControl.playbackOptions.count) == 176)
         #expect(PlayerBarLayout.playbackOptionsWidth(visibleCount: 1) == 40)
         #expect(PlayerBarLayout.playbackOptionsWidth(visibleCount: 0) == 2)
     }

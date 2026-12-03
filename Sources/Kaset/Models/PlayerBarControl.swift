@@ -24,8 +24,9 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
     case queue
     case video
     case miniPlayer
+    case findVinyl
 
-    static let playbackOptions: [PlayerBarControl] = [.lyrics, .queue, .video, .miniPlayer]
+    static let playbackOptions: [PlayerBarControl] = [.findVinyl, .lyrics, .queue, .video, .miniPlayer]
 
     var displayName: String {
         switch self {
@@ -40,6 +41,7 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
         case .queue: String(localized: "Queue")
         case .video: String(localized: "Video")
         case .miniPlayer: String(localized: "Mini Player")
+        case .findVinyl: String(localized: "Where to buy")
         }
     }
 }
@@ -59,9 +61,10 @@ enum YouTubePlayerBarControl: String, PlayerBarCustomizableControl {
     case playbackSpeed
     case videoSettings
     case pictureInPicture
+    case findVinyl
 
     static let options: [YouTubePlayerBarControl] = [
-        .fullView, .watchLater, .airPlay, .captions, .playbackSpeed, .videoSettings, .pictureInPicture,
+        .findVinyl, .fullView, .watchLater, .airPlay, .captions, .playbackSpeed, .videoSettings, .pictureInPicture,
     ]
 
     var displayName: String {
@@ -80,6 +83,7 @@ enum YouTubePlayerBarControl: String, PlayerBarCustomizableControl {
         case .playbackSpeed: String(localized: "Playback speed")
         case .videoSettings: String(localized: "Video settings")
         case .pictureInPicture: String(localized: "Picture in Picture")
+        case .findVinyl: String(localized: "Where to buy")
         }
     }
 }

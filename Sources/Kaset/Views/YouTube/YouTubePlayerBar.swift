@@ -6,7 +6,7 @@ struct YouTubePlayerBar: View {
     private static let compactVideoDetailsWidth: CGFloat = 141
     private static let optionButtonSlotWidth: CGFloat = 28 + 6
 
-    private static let baseHiddenVideoDetailsBreakpoint: CGFloat = 614
+    private static let baseHiddenVideoDetailsBreakpoint: CGFloat = 648
 
     private static let hiddenDetailsLeadingInset: CGFloat = 16
 
@@ -405,6 +405,10 @@ struct YouTubePlayerBar: View {
 
     private var youtubeOptionButtons: some View {
         HStack(spacing: 6) {
+            if self.isVisible(.findVinyl) {
+                self.findVinylButton
+            }
+
             if self.isVisible(.fullView) {
                 self.fullViewButton
             }
@@ -462,6 +466,27 @@ struct YouTubePlayerBar: View {
                 .foregroundStyle(.primary)
             }
         )
+        .disabled(self.youtubePlayer.currentVideo == nil)
+    }
+
+    private var findVinylButton: some View {
+        PlayerBarIconButton(
+            action: {
+                guard let video = self.youtubePlayer.currentVideo else { return }
+                HapticService.toggle()
+                VinylFinderPresenter.shared.present(
+                    VinylQueryParser.query(fromVideoTitle: video.title, channelName: self.currentChannelName)
+                )
+            },
+            accessibilityLabel: String(localized: "Where to buy"),
+            icon: {
+                Image(systemName: "record.circle")
+                    .font(.system(size: 16, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.primary)
+            }
+        )
+        .help(String(localized: "Where to buy: vinyl and digital"))
         .disabled(self.youtubePlayer.currentVideo == nil)
     }
 

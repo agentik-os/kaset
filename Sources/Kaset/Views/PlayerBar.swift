@@ -664,6 +664,9 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     private var playbackOptionsButtons: some View {
         HStack(spacing: 6) {
+            if self.isVisible(.findVinyl) {
+                self.findVinylButton
+            }
             if self.isVisible(.lyrics) {
                 self.lyricsButton
             }
@@ -788,6 +791,25 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             }
         )
         .compatGlassID("miniPlayer", in: self.playerNamespace)
+    }
+
+    private var findVinylButton: some View {
+        PlayerBarIconButton(
+            action: {
+                guard let track = self.playerService.currentTrack else { return }
+                HapticService.toggle()
+                VinylFinderPresenter.shared.present(VinylQuery(artist: track.artistsDisplay, title: track.title))
+            },
+            accessibilityLabel: String(localized: "Where to buy"),
+            icon: {
+                Image(systemName: "record.circle")
+                    .font(.system(size: 16, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.primary)
+            }
+        )
+        .help(String(localized: "Where to buy: vinyl and digital"))
+        .disabled(self.playerService.currentTrack == nil)
     }
 
     private var pictureButtonIcon: String {

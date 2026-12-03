@@ -90,6 +90,18 @@ struct BandcampAlbumView: View {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.large)
+                            Button {
+                                VinylFinderPresenter.shared.present(VinylQuery(
+                                    artist: album.artist,
+                                    title: album.title,
+                                    sourceURL: album.url
+                                ))
+                            } label: {
+                                Label(String(localized: "Where to buy"), systemImage: "record.circle")
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                            .help(String(localized: "Where to buy: vinyl and digital"))
                         }
                         .padding(.top, 6)
                         if self.account.owns(album) {

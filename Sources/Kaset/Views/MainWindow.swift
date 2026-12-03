@@ -60,6 +60,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @State private var youtubeStore: YouTubeViewModelStore
 
     @State private var showLoginSheet = false
+    @State private var vinylFinder = VinylFinderPresenter.shared
     @State private var isCommandBarPresented = false
     @State private var whatsNewToPresent: PresentedWhatsNew?
     @State private var selectedSidebarPinnedItem: SidebarPinnedItem?
@@ -239,6 +240,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
         .sheet(isPresented: self.$showLoginSheet) {
             LoginSheet()
+        }
+        .sheet(item: self.$vinylFinder.query) { query in
+            VinylFinderView(query: query)
         }
         .sheet(item: self.$whatsNewToPresent) { presentedWhatsNew in
             WhatsNewView(whatsNew: presentedWhatsNew.whatsNew) {

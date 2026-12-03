@@ -5,7 +5,8 @@ struct BandcampPlayerBar: View {
     private static let compactDetailsWidth: CGFloat = 141
     private static let hiddenDetailsBreakpoint: CGFloat = 560
     private static let hiddenDetailsLeadingInset: CGFloat = 16
-    private static let optionCount = 2
+    private static let optionCount = 3
+    static let reservedHeight: CGFloat = 68
 
     let onOpenAlbum: (URL) -> Void
 
@@ -51,6 +52,8 @@ struct BandcampPlayerBar: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
+        .fixedSize(horizontal: false, vertical: true)
         .background(alignment: .bottom) {
             self.playerAreaFade
         }
@@ -205,6 +208,27 @@ struct BandcampPlayerBar: View {
 
     private var optionsSection: some View {
         HStack(spacing: 6) {
+            PlayerBarIconButton(
+                action: {
+                    guard let track = self.track else { return }
+                    HapticService.toggle()
+                    VinylFinderPresenter.shared.present(VinylQuery(
+                        artist: track.artist,
+                        title: track.albumTitle ?? track.title,
+                        sourceURL: track.albumURL
+                    ))
+                },
+                accessibilityLabel: String(localized: "Where to buy"),
+                icon: {
+                    Image(systemName: "record.circle")
+                        .font(.system(size: 16, weight: .regular))
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .help(String(localized: "Where to buy: vinyl and digital"))
+            .disabled(self.track == nil)
+
             PlayerBarIconButton(
                 action: self.openCurrentAlbum,
                 accessibilityLabel: String(localized: "Open release"),

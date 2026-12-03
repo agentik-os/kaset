@@ -47,7 +47,7 @@ struct YouTubePlayerBarTests {
             showsFloatOnTopControl: true
         )
 
-        #expect(standardBreakpoint == 614)
+        #expect(standardBreakpoint == 648)
         #expect(pinnedWindowBreakpoint - standardBreakpoint == 34)
     }
 
@@ -62,7 +62,7 @@ struct YouTubePlayerBarTests {
         }
 
         let signedIn = width()
-        #expect(signedIn == 244)
+        #expect(signedIn == 278)
         #expect(signedIn - width(watchLater: false) == 34)
         #expect(width(floatOnTop: true) - signedIn == 34)
         #expect(width(floatOnTop: true, watchLater: false) == signedIn)
