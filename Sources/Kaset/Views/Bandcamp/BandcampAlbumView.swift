@@ -4,7 +4,10 @@ struct BandcampAlbumView: View {
     let url: URL
     @State private var album: BandcampAlbum?
     @State private var errorMessage: String?
+    @State private var actionError: String?
+    @State private var isWorking = false
     private let player = BandcampPlayerService.shared
+    private let account = BandcampAccount.shared
 
     var body: some View {
         Group {
@@ -63,13 +66,42 @@ struct BandcampAlbumView: View {
                             .buttonStyle(.borderedProminent)
                             .controlSize(.large)
                             .disabled(!album.tracks.contains(where: \.isStreamable))
+                            if self.account.isSignedIn, album.tralbumKey != nil {
+                                let wishlisted = self.account.isWishlisted(album)
+                                Button {
+                                    self.toggleWishlist(album)
+                                } label: {
+                                    Label(
+                                        wishlisted ? String(localized: "In Wishlist") : String(localized: "Wishlist"),
+                                        systemImage: wishlisted ? "heart.fill" : "heart"
+                                    )
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.large)
+                                .tint(wishlisted ? .pink : nil)
+                                .disabled(self.isWorking || self.account.owns(album))
+                                .help(String(localized: "Add to or remove from your Bandcamp wishlist"))
+                            }
                             Link(destination: album.url) {
-                                Label(String(localized: "Buy on Bandcamp"), systemImage: "cart")
+                                Label(
+                                    self.account.owns(album) ? String(localized: "Open on Bandcamp") : String(localized: "Buy on Bandcamp"),
+                                    systemImage: self.account.owns(album) ? "safari" : "cart"
+                                )
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.large)
                         }
                         .padding(.top, 6)
+                        if self.account.owns(album) {
+                            Label(String(localized: "In your collection"), systemImage: "checkmark.seal.fill")
+                                .font(.callout.weight(.semibold))
+                                .foregroundStyle(BandcampStyle.accent)
+                        }
+                        if let actionError {
+                            Text(actionError)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
                     }
                 }
 
@@ -93,6 +125,19 @@ struct BandcampAlbumView: View {
                 }
             }
             .padding(28)
+        }
+    }
+
+    private func toggleWishlist(_ album: BandcampAlbum) {
+        self.isWorking = true
+        self.actionError = nil
+        Task {
+            defer { self.isWorking = false }
+            do {
+                try await self.account.toggleWishlist(album)
+            } catch {
+                self.actionError = error.localizedDescription
+            }
         }
     }
 

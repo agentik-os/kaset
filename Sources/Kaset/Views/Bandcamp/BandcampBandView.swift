@@ -4,6 +4,9 @@ struct BandcampBandView: View {
     let url: URL
     @State private var band: BandcampBand?
     @State private var errorMessage: String?
+    @State private var actionError: String?
+    @State private var isWorking = false
+    private let account = BandcampAccount.shared
 
     private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18)]
 
@@ -24,8 +27,31 @@ struct BandcampBandView: View {
                                 }
                                 Text("\(band.releases.count) " + String(localized: "releases"))
                                     .foregroundStyle(.secondary)
-                                Link(destination: band.url) {
-                                    Label(String(localized: "Open on Bandcamp"), systemImage: "arrow.up.right.square")
+                                HStack(spacing: 10) {
+                                    if self.account.isSignedIn, let bandID = band.bandID {
+                                        let following = self.account.isFollowing(bandID: bandID)
+                                        Button {
+                                            self.toggleFollow(bandID: bandID, url: band.url)
+                                        } label: {
+                                            Label(
+                                                following ? String(localized: "Following") : String(localized: "Follow"),
+                                                systemImage: following ? "checkmark" : "plus"
+                                            )
+                                        }
+                                        .buttonStyle(.borderedProminent)
+                                        .tint(following ? .secondary : BandcampStyle.accent)
+                                        .disabled(self.isWorking)
+                                    }
+                                    Link(destination: band.url) {
+                                        Label(String(localized: "Open on Bandcamp"), systemImage: "arrow.up.right.square")
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
+                                .padding(.top, 4)
+                                if let actionError {
+                                    Text(actionError)
+                                        .font(.caption)
+                                        .foregroundStyle(.red)
                                 }
                             }
                         }
@@ -53,6 +79,19 @@ struct BandcampBandView: View {
                 self.band = try await BandcampClient.shared.band(at: self.url)
             } catch {
                 self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func toggleFollow(bandID: Int64, url: URL) {
+        self.isWorking = true
+        self.actionError = nil
+        Task {
+            defer { self.isWorking = false }
+            do {
+                try await self.account.toggleFollow(bandID: bandID, bandURL: url)
+            } catch {
+                self.actionError = error.localizedDescription
             }
         }
     }

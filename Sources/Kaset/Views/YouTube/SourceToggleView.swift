@@ -40,10 +40,13 @@ struct SourceToggleView: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: source.icon)
-                    .font(.system(size: 10, weight: .semibold))
-                Text(source.displayName)
-                    .font(.system(size: 11, weight: .semibold))
-                    .lineLimit(1)
+                    .font(.system(size: self.settings.sourceToggleIconsOnly ? 13 : 10, weight: .semibold))
+                if !self.settings.sourceToggleIconsOnly {
+                    Text(source.displayName)
+                        .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 5)
@@ -54,18 +57,22 @@ struct SourceToggleView: View {
         .background {
             if isSelected {
                 Capsule()
-                    .fill(Self.brandAccent)
+                    .fill(source == .bandcamp ? BandcampStyle.accent : Self.brandAccent)
                     .matchedGeometryEffect(id: "selectedSegment", in: self.segmentNamespace)
             }
         }
         .accessibilityIdentifier(AccessibilityID.SourceToggle.segment(for: source))
         .accessibilityLabel(source.displayName)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-        .help(
-            source == .music
-                ? String(localized: "Switch to YouTube Music")
-                : String(localized: "Switch to YouTube")
-        )
+        .help(self.helpText(for: source))
+    }
+
+    private func helpText(for source: AppSource) -> String {
+        switch source {
+        case .music: String(localized: "Switch to YouTube Music")
+        case .video: String(localized: "Switch to YouTube")
+        case .bandcamp: String(localized: "Switch to Bandcamp")
+        }
     }
 
     private func select(_ source: AppSource) {

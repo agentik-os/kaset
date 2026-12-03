@@ -3048,6 +3048,16 @@
         }
       }
     },
+    "Add to or remove from your Bandcamp wishlist": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter à votre wishlist Bandcamp ou l’en retirer"
+          }
+        }
+      }
+    },
     "Added to Library": {
       "localizations": {
         "ar": {
@@ -9004,6 +9014,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bandcamp a répondu HTTP %lld."
+          }
+        }
+      }
+    },
+    "Bandcamp refused the request.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandcamp a refusé la requête."
           }
         }
       }
@@ -23781,6 +23801,16 @@
         }
       }
     },
+    "Follow": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre"
+          }
+        }
+      }
+    },
     "Follow artists on YouTube Music to see them here.": {
       "localizations": {
         "ar": {
@@ -23995,6 +24025,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "追蹤頁面變更"
+          }
+        }
+      }
+    },
+    "Following": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnements"
           }
         }
       }
@@ -27736,6 +27776,26 @@
         }
       }
     },
+    "In Wishlist": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la wishlist"
+          }
+        }
+      }
+    },
+    "In your collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans votre collection"
+          }
+        }
+      }
+    },
     "Insert a suggestion every": {
       "localizations": {
         "ar": {
@@ -29580,6 +29640,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaset 仍在啟動中。請稍後再試。"
+          }
+        }
+      }
+    },
+    "Kaset reads your purchases, wishlist and follows, and can add to your wishlist or follow artists. It never buys anything.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaset lit vos achats, votre wishlist et vos abonnements, et peut ajouter à votre wishlist ou suivre des artistes. Il n’achète jamais rien."
           }
         }
       }
@@ -42763,6 +42833,16 @@
         }
       }
     },
+    "Nothing here yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien pour l’instant."
+          }
+        }
+      }
+    },
     "Nothing is playing in Kaset.": {
       "localizations": {
         "ar": {
@@ -51663,6 +51743,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Force Touch 觸控式軌跡板上為操作提供觸感回饋"
+          }
+        }
+      }
+    },
+    "Purchases": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achats"
           }
         }
       }
@@ -61912,6 +62002,16 @@
         }
       }
     },
+    "Show Music, YouTube and Bandcamp as icons only in the sidebar switcher": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher Musique, YouTube et Bandcamp en icônes seules dans le sélecteur de la barre latérale"
+          }
+        }
+      }
+    },
     "Show Now Playing Notifications": {
       "localizations": {
         "ar": {
@@ -62014,6 +62114,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示正在播放通知"
+          }
+        }
+      }
+    },
+    "Show Only Icons in the Source Switcher": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icônes seules dans le sélecteur de source"
           }
         }
       }
@@ -63509,6 +63619,16 @@
         }
       }
     },
+    "Sign Out of Bandcamp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter de Bandcamp"
+          }
+        }
+      }
+    },
     "Sign in again to use Ask Gemini.": {
       "localizations": {
         "ar": {
@@ -63723,6 +63843,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "登入以使用你的音樂庫"
+          }
+        }
+      }
+    },
+    "Sign in to Bandcamp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter à Bandcamp"
+          }
+        }
+      }
+    },
+    "Sign in to Bandcamp first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous d’abord à Bandcamp."
           }
         }
       }
@@ -64041,6 +64181,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "登入後發表留言"
+          }
+        }
+      }
+    },
+    "Sign in to see your purchases, your wishlist and the artists and labels you follow.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous pour voir vos achats, votre wishlist et les artistes et labels que vous suivez."
           }
         }
       }
@@ -68030,6 +68180,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "切換回你的帳號"
+          }
+        }
+      }
+    },
+    "Switch to Bandcamp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer à Bandcamp"
           }
         }
       }
@@ -78068,6 +78228,16 @@
         }
       }
     },
+    "Wishlist": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wishlist"
+          }
+        }
+      }
+    },
     "You": {
       "localizations": {
         "ar": {
@@ -79050,6 +79220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube 影片"
+          }
+        }
+      }
+    },
+    "Your Bandcamp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre Bandcamp"
           }
         }
       }

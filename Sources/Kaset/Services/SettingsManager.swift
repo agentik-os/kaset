@@ -14,6 +14,7 @@ final class SettingsManager {
         static let showNowPlayingNotifications = "settings.showNowPlayingNotifications"
         static let defaultLaunchPage = "settings.defaultLaunchPage"
         static let hapticFeedbackEnabled = "settings.hapticFeedbackEnabled"
+        static let sourceToggleIconsOnly = "settings.sourceToggleIconsOnly"
         static let rememberPlaybackSettings = "settings.rememberPlaybackSettings"
         static let lastFMEnabled = "settings.lastFMEnabled"
         static let enabledServices = "settings.enabledServices"
@@ -269,6 +270,12 @@ final class SettingsManager {
     var hapticFeedbackEnabled: Bool {
         didSet {
             self.defaults.set(self.hapticFeedbackEnabled, forKey: Keys.hapticFeedbackEnabled)
+        }
+    }
+
+    var sourceToggleIconsOnly: Bool {
+        didSet {
+            self.defaults.set(self.sourceToggleIconsOnly, forKey: Keys.sourceToggleIconsOnly)
         }
     }
 
@@ -529,6 +536,7 @@ final class SettingsManager {
         self.appearance = Self.loadAppearance(from: defaults)
         self.showNowPlayingNotifications = defaults.object(forKey: Keys.showNowPlayingNotifications) as? Bool ?? true
         self.hapticFeedbackEnabled = defaults.object(forKey: Keys.hapticFeedbackEnabled) as? Bool ?? true
+        self.sourceToggleIconsOnly = defaults.object(forKey: Keys.sourceToggleIconsOnly) as? Bool ?? true
         self.rememberPlaybackSettings = defaults.object(forKey: Keys.rememberPlaybackSettings) as? Bool ?? false
 
         if let stored = defaults.dictionary(forKey: Keys.enabledServices) as? [String: Bool] {

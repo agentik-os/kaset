@@ -134,7 +134,7 @@ enum BandcampParser {
             return minimum.formatted(.currency(code: currency))
         }()
 
-        return BandcampAlbum(
+        var album = BandcampAlbum(
             title: albumTitle,
             artist: artist,
             url: url,
@@ -147,6 +147,99 @@ enum BandcampParser {
             packages: packages,
             bandURL: BandcampClient.bandRoot(of: url),
             digitalPriceText: digitalPrice
+        )
+        album.itemID = (current["id"] as? NSNumber)?.int64Value ?? (tralbum["id"] as? NSNumber)?.int64Value
+        album.itemType = (current["type"] as? String).flatMap(\.first).map(String.init)
+            ?? ((tralbum["item_type"] as? String) == "track" ? "t" : "a")
+        album.bandID = (current["band_id"] as? NSNumber)?.int64Value
+        album.isPurchased = (tralbum["is_purchased"] as? Bool) == true
+            || ((tralbum["is_purchased"] as? NSNumber)?.intValue ?? 0) > 0
+        return album
+    }
+
+    static func fan(fromHomepageHTML html: String) -> BandcampFan? {
+        if let blob = Self.jsonAttribute("data-blob", in: html, elementID: "HomepageApp"),
+           let identity = (blob["pageContext"] as? [String: Any])?["identity"] as? [String: Any],
+           let fanID = (identity["fanId"] as? NSNumber)?.int64Value
+        {
+            return BandcampFan(
+                id: fanID,
+                username: identity["fanUsername"] as? String,
+                imageID: (identity["fanImageId"] as? NSNumber)?.int64Value
+            )
+        }
+        if let blob = Self.jsonAttribute("data-blob", in: html, elementID: "pagedata"),
+           let fan = (blob["identities"] as? [String: Any])?["fan"] as? [String: Any],
+           let fanID = (fan["id"] as? NSNumber)?.int64Value
+        {
+            return BandcampFan(
+                id: fanID,
+                username: fan["username"] as? String,
+                imageID: (fan["photo"] as? NSNumber)?.int64Value
+            )
+        }
+        return nil
+    }
+
+    static func libraryPage(_ json: [String: Any], kind: BandcampLibraryKind) -> BandcampLibraryPage {
+        let more = (json["more_available"] as? Bool) ?? false
+        let token = more ? json["last_token"] as? String : nil
+        let rows = json[kind == .following ? "followeers" : "items"] as? [[String: Any]] ?? []
+        let items = kind == .following
+            ? rows.compactMap(Self.followedBand)
+            : rows.compactMap { Self.collectionItem($0, kind: kind) }
+        return BandcampLibraryPage(items: items, nextToken: items.isEmpty ? nil : token)
+    }
+
+    static func collectionItem(_ json: [String: Any], kind: BandcampLibraryKind) -> BandcampItem? {
+        guard let title = json["item_title"] as? String,
+              let urlString = json["item_url"] as? String,
+              let url = URL(string: urlString)
+        else { return nil }
+        let type = json["tralbum_type"] as? String ?? "a"
+        let tralbumID = (json["tralbum_id"] as? NSNumber)?.stringValue
+        let dateKey = kind == .collection ? "purchased" : "added"
+        let date = (json[dateKey] as? String).flatMap(Self.pageDate)?.formatted(date: .abbreviated, time: .omitted)
+        let priceText: String? = {
+            guard kind == .wishlist,
+                  let price = (json["price"] as? NSNumber)?.doubleValue, price > 0,
+                  let currency = json["currency"] as? String
+            else { return nil }
+            return price.formatted(.currency(code: currency))
+        }()
+        let subtitle = [date, priceText].compactMap(\.self).joined(separator: " · ")
+        let artID = (json["item_art_id"] as? NSNumber)?.int64Value
+        return BandcampItem(
+            id: "\(kind.rawValue)-\(type)\(tralbumID ?? urlString)",
+            kind: type == "t" ? .track : .album,
+            title: title,
+            artist: json["band_name"] as? String,
+            url: BandcampClient.stripTracking(url),
+            artURL: BandcampImage.art(artID, size: 5),
+            subtitle: subtitle.isEmpty ? nil : subtitle,
+            physicalFormat: (json["package_details"] as? [String: Any])?["type_name"] as? String
+                ?? ((json["package_details"] as? [[String: Any]])?.first?["type_name"] as? String),
+            tralbumKey: tralbumID.map { "\(type)\($0)" }
+        )
+    }
+
+    static func followedBand(_ json: [String: Any]) -> BandcampItem? {
+        guard let name = json["name"] as? String,
+              let hints = json["url_hints"] as? [String: Any]
+        else { return nil }
+        let host: String? = (hints["custom_domain"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            ?? (hints["subdomain"] as? String).map { "\($0).bandcamp.com" }
+        guard let host, let url = URL(string: "https://\(host)") else { return nil }
+        let bandID = (json["band_id"] as? NSNumber)?.stringValue ?? host
+        return BandcampItem(
+            id: "following-\(bandID)",
+            kind: .band,
+            title: name,
+            url: url,
+            artURL: BandcampImage.image((json["image_id"] as? NSNumber)?.int64Value, size: 5)
+                ?? BandcampImage.art((json["art_id"] as? NSNumber)?.int64Value, size: 5),
+            subtitle: json["location"] as? String,
+            tralbumKey: "b\(bandID)"
         )
     }
 
@@ -193,7 +286,9 @@ enum BandcampParser {
             ))
         }
 
-        return BandcampBand(name: name, url: root, imageURL: image, location: location, releases: releases)
+        var band = BandcampBand(name: name, url: root, imageURL: image, location: location, releases: releases)
+        band.bandID = (Self.jsonAttribute("data-band", in: html)?["id"] as? NSNumber)?.int64Value
+        return band
     }
 
     static func resizedImage(_ string: String) -> URL? {
@@ -216,6 +311,13 @@ enum BandcampParser {
             }
         }
         return result.replacingOccurrences(of: "&amp;", with: "&")
+    }
+
+    static func jsonAttribute(_ name: String, in html: String, elementID: String) -> [String: Any]? {
+        guard let raw = Self.firstMatch(#"id="\#(elementID)"[^>]*?\#(name)="([^"]+)""#, in: html),
+              let data = Self.unescape(raw).data(using: .utf8)
+        else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
     static func jsonAttribute(_ name: String, in html: String) -> [String: Any]? {

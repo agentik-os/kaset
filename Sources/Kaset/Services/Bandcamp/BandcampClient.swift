@@ -1,13 +1,18 @@
 import Foundation
+import Synchronization
 
 enum BandcampError: LocalizedError {
     case badResponse(Int)
     case parse(String)
+    case notSignedIn
+    case rejected(String)
 
     var errorDescription: String? {
         switch self {
         case let .badResponse(code): String(localized: "Bandcamp answered with HTTP \(code).")
         case let .parse(what): String(localized: "Could not read Bandcamp \(what).")
+        case .notSignedIn: String(localized: "Sign in to Bandcamp first.")
+        case let .rejected(message): message
         }
     }
 }
@@ -21,12 +26,122 @@ final class BandcampClient: Sendable {
     static let shared = BandcampClient()
 
     private let session: URLSession
-    private static let userAgent =
+    static let userAgent =
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
     private let logger = DiagnosticsLogger.api
+    private let cookieHeader = Mutex<String?>(nil)
 
-    init(session: URLSession = .shared) {
-        self.session = session
+    init(session: URLSession? = nil) {
+        if let session {
+            self.session = session
+        } else {
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.httpShouldSetCookies = false
+            configuration.httpCookieAcceptPolicy = .never
+            self.session = URLSession(configuration: configuration)
+        }
+    }
+
+    func setCookieHeader(_ header: String?) {
+        self.cookieHeader.withLock { $0 = header }
+    }
+
+    var hasSession: Bool {
+        self.cookieHeader.withLock { $0 != nil }
+    }
+
+    func currentFan() async throws -> BandcampFan? {
+        guard self.hasSession, let url = URL(string: "https://bandcamp.com/") else { return nil }
+        let html = try await self.getHTML(url)
+        return BandcampParser.fan(fromHomepageHTML: html)
+    }
+
+    func library(_ kind: BandcampLibraryKind, fanID: Int64, token: String? = nil, count: Int = 60) async throws
+        -> BandcampLibraryPage
+    {
+        let start = token ?? (kind == .following
+            ? "\(Int(Date().timeIntervalSince1970) + 86400):0"
+            : "\(Int(Date().timeIntervalSince1970) + 86400)::a::")
+        let body: [String: Any] = ["fan_id": fanID, "older_than_token": start, "count": count]
+        let json = try await self.postJSON("https://bandcamp.com/api/fancollection/1/\(kind.endpoint)", body: body)
+        return BandcampParser.libraryPage(json, kind: kind)
+    }
+
+    func allKeys(_ kind: BandcampLibraryKind, fanID: Int64, limit: Int = 5000) async throws -> Set<String> {
+        var keys = Set<String>()
+        var token: String?
+        repeat {
+            let page = try await self.library(kind, fanID: fanID, token: token, count: 500)
+            keys.formUnion(page.items.compactMap(\.tralbumKey))
+            token = page.nextToken
+        } while token != nil && keys.count < limit
+        return keys
+    }
+
+    func setWishlisted(_ wishlisted: Bool, album: BandcampAlbum, fanID: Int64) async throws {
+        guard let itemID = album.itemID, let itemType = album.itemType, let bandID = album.bandID else {
+            throw BandcampError.parse(String(localized: "album page"))
+        }
+        let endpoint = wishlisted ? "collect_item_cb" : "uncollect_item_cb"
+        try await self.postAction(endpoint, host: album.url, fields: [
+            "fan_id": "\(fanID)",
+            "item_id": "\(itemID)",
+            "item_type": itemType,
+            "band_id": "\(bandID)",
+        ])
+    }
+
+    func setFollowing(_ following: Bool, bandID: Int64, bandURL: URL, fanID: Int64) async throws {
+        try await self.postAction("fan_follow_band_cb", host: bandURL, fields: [
+            "fan_id": "\(fanID)",
+            "band_id": "\(bandID)",
+            "action": following ? "follow" : "unfollow",
+        ])
+    }
+
+    private func postAction(_ endpoint: String, host: URL, fields: [String: String]) async throws {
+        guard let cookies = self.cookieHeader.withLock({ $0 }) else { throw BandcampError.notSignedIn }
+        let base = host.host?.hasSuffix("bandcamp.com") == true ? Self.bandRoot(of: host) : URL(string: "https://bandcamp.com")
+        guard let url = base?.appendingPathComponent(endpoint) else { throw BandcampError.parse("URL") }
+        var crumb: String?
+        for _ in 0 ..< 3 {
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/x-www-form-urlencoded; charset=UTF-8", forHTTPHeaderField: "Content-Type")
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+            request.setValue(cookies, forHTTPHeaderField: "Cookie")
+            request.setValue(url.absoluteString, forHTTPHeaderField: "Referer")
+            var form = fields
+            if let crumb {
+                form["crumb"] = crumb
+            }
+            request.httpBody = Self.formEncode(form).data(using: .utf8)
+            let (data, response) = try await self.session.data(for: request)
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+            if json["error"] as? String == "invalid_crumb", let fresh = json["crumb"] as? String {
+                crumb = fresh
+                continue
+            }
+            if json["ok"] as? Bool == true {
+                return
+            }
+            if let message = json["error_message"] as? String ?? json["error"] as? String {
+                throw BandcampError.rejected(message)
+            }
+            throw BandcampError.badResponse(status)
+        }
+        throw BandcampError.rejected(String(localized: "Bandcamp refused the request."))
+    }
+
+    static func formEncode(_ fields: [String: String]) -> String {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        return fields.sorted { $0.key < $1.key }.map { key, value in
+            let encoded = value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
+            return "\(key)=\(encoded)"
+        }.joined(separator: "&")
     }
 
     func search(_ query: String) async throws -> [BandcampItem] {
@@ -101,6 +216,7 @@ final class BandcampClient: Sendable {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        self.attachCookies(to: &request)
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, response) = try await self.session.data(for: request)
         try Self.check(response)
@@ -113,9 +229,17 @@ final class BandcampClient: Sendable {
     private func getHTML(_ url: URL) async throws -> String {
         var request = URLRequest(url: url)
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        self.attachCookies(to: &request)
         let (data, response) = try await self.session.data(for: request)
         try Self.check(response)
         return String(decoding: data, as: UTF8.self)
+    }
+
+    private func attachCookies(to request: inout URLRequest) {
+        guard request.url?.host?.hasSuffix("bandcamp.com") == true,
+              let cookies = self.cookieHeader.withLock({ $0 })
+        else { return }
+        request.setValue(cookies, forHTTPHeaderField: "Cookie")
     }
 
     private static func check(_ response: URLResponse) throws {

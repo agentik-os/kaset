@@ -14,6 +14,12 @@ struct BandcampContentView: View {
                     BandcampDiscoverView(initialFormat: .vinyl)
                 case .search:
                     BandcampSearchView()
+                case .collection:
+                    BandcampLibraryView(kind: .collection)
+                case .wishlist:
+                    BandcampLibraryView(kind: .wishlist)
+                case .following:
+                    BandcampLibraryView(kind: .following)
                 }
             }
             .id(self.section)

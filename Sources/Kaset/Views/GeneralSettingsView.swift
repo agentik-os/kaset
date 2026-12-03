@@ -57,6 +57,11 @@ struct GeneralSettingsView: View {
                 }
                 .help(String(localized: "Choose whether to show YouTube Music, YouTube, or both"))
 
+                if self.settings.appExperience.showsSourceToggle {
+                    Toggle(String(localized: "Show Only Icons in the Source Switcher"), isOn: self.$settings.sourceToggleIconsOnly)
+                        .help(String(localized: "Show Music, YouTube and Bandcamp as icons only in the sidebar switcher"))
+                }
+
                 Toggle("Haptic Feedback", isOn: self.$settings.hapticFeedbackEnabled)
                     .help(String(localized: "Provide tactile feedback for actions on Force Touch trackpads"))
 

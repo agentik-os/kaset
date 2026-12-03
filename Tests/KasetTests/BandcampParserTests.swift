@@ -93,4 +93,83 @@ struct BandcampParserTests {
         #expect(band.releases.last?.artURL?.absoluteString == "https://f4.bcbits.com/img/a2511713757_5.jpg")
         #expect(band.releases.first?.url.absoluteString == "https://tr-mmellive.bandcamp.com/album/the-motor")
     }
+
+    @Test("The signed-in fan comes from the homepage identity")
+    func homepageFan() throws {
+        let blob = #"{"appData":{},"pageContext":{"identity":{"fanId":42,"fanUsername":"digger","fanImageId":7,"isLoggedIn":true}}}"#
+            .replacingOccurrences(of: "\"", with: "&quot;")
+        let html = #"<div id="HomepageApp" data-blob=""# + blob + #""></div>"#
+        let fan = try #require(BandcampParser.fan(fromHomepageHTML: html))
+        #expect(fan.id == 42)
+        #expect(fan.profileURL?.absoluteString == "https://bandcamp.com/digger")
+
+        let signedOut = #"<div id="HomepageApp" data-blob="{&quot;pageContext&quot;:{&quot;identity&quot;:{&quot;fanId&quot;:null}}}"></div>"#
+        #expect(BandcampParser.fan(fromHomepageHTML: signedOut) == nil)
+    }
+
+    @Test("Collection and wishlist items keep their tralbum key, date and price")
+    func libraryItems() throws {
+        let json: [String: Any] = [
+            "more_available": true,
+            "last_token": "1743462262:218574077:a::",
+            "items": [[
+                "tralbum_id": 1_228_047_017, "tralbum_type": "a", "item_title": "TOMA TODO [TBX204]",
+                "item_url": "https://thebasementdiscos.bandcamp.com/album/toma-todo-tbx204",
+                "item_art_id": 2_239_959_405, "band_name": "Cabin Luv Affair",
+                "added": "04 Apr 2025 13:40:32 GMT", "price": 4.0, "currency": "EUR",
+            ]],
+        ]
+        let page = BandcampParser.libraryPage(json, kind: .wishlist)
+        let item = try #require(page.items.first)
+        #expect(page.nextToken == "1743462262:218574077:a::")
+        #expect(item.tralbumKey == "a1228047017")
+        #expect(item.kind == .album)
+        #expect(item.artURL?.absoluteString == "https://f4.bcbits.com/img/a2239959405_5.jpg")
+        #expect(item.subtitle?.contains("2025") == true)
+        #expect(item.subtitle?.contains("4") == true)
+
+        let last = BandcampParser.libraryPage(["more_available": false, "last_token": "x", "items": json["items"] ?? []], kind: .collection)
+        #expect(last.nextToken == nil)
+    }
+
+    @Test("Followed artists build their Bandcamp URL and band key")
+    func followedBands() throws {
+        let page = BandcampParser.libraryPage([
+            "more_available": false,
+            "followeers": [[
+                "band_id": 1_273_258_240, "image_id": 9_657_846, "name": "Pablo Bolivar",
+                "url_hints": ["subdomain": "pablobolivar", "custom_domain": NSNull()], "location": "CB, Spain",
+            ]],
+        ], kind: .following)
+        let band = try #require(page.items.first)
+        #expect(band.url.absoluteString == "https://pablobolivar.bandcamp.com")
+        #expect(band.tralbumKey == "b1273258240")
+        #expect(band.kind == .band)
+        #expect(band.artURL?.absoluteString == "https://f4.bcbits.com/img/0009657846_5.jpg")
+    }
+
+    @Test("Album pages expose the ids the wishlist needs")
+    func albumIdentifiers() throws {
+        let tralbum: [String: Any] = [
+            "artist": "A", "id": 99, "item_type": "album", "is_purchased": true,
+            "current": ["title": "T", "id": 99, "type": "album", "band_id": 5],
+            "trackinfo": [],
+        ]
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: tralbum), as: UTF8.self)
+            .replacingOccurrences(of: "\"", with: "&quot;")
+        let url = try #require(URL(string: "https://a.bandcamp.com/album/t"))
+        let album = try #require(BandcampParser.album(fromHTML: #"<div data-tralbum=""# + json + #""></div>"#, url: url))
+        #expect(album.tralbumKey == "a99")
+        #expect(album.bandID == 5)
+        #expect(album.isPurchased)
+
+        let bandHTML = #"<meta property="og:site_name" content="A"><div data-band="{&quot;id&quot;:1273258240,&quot;name&quot;:&quot;A&quot;}"></div>"#
+        let root = try #require(URL(string: "https://a.bandcamp.com"))
+        #expect(BandcampParser.band(fromHTML: bandHTML, root: root)?.bandID == 1_273_258_240)
+    }
+
+    @Test("Action forms are percent-encoded")
+    func formEncoding() {
+        #expect(BandcampClient.formEncode(["b": "x y", "a": "1&2"]) == "a=1%262&b=x%20y")
+    }
 }

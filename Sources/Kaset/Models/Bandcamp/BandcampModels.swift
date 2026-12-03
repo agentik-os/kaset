@@ -57,6 +57,7 @@ struct BandcampItem: Identifiable, Hashable, Sendable {
     let artURL: URL?
     let subtitle: String?
     let physicalFormat: String?
+    let tralbumKey: String?
 
     init(
         id: String,
@@ -66,7 +67,8 @@ struct BandcampItem: Identifiable, Hashable, Sendable {
         url: URL,
         artURL: URL? = nil,
         subtitle: String? = nil,
-        physicalFormat: String? = nil
+        physicalFormat: String? = nil,
+        tralbumKey: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -76,6 +78,7 @@ struct BandcampItem: Identifiable, Hashable, Sendable {
         self.artURL = artURL
         self.subtitle = subtitle
         self.physicalFormat = physicalFormat
+        self.tralbumKey = tralbumKey
     }
 }
 
@@ -131,6 +134,44 @@ struct BandcampAlbum: Hashable, Sendable {
     let packages: [BandcampPackage]
     let bandURL: URL?
     let digitalPriceText: String?
+    var itemID: Int64?
+    var itemType: String?
+    var bandID: Int64?
+    var isPurchased = false
+
+    var tralbumKey: String? {
+        guard let itemID, let itemType else { return nil }
+        return "\(itemType)\(itemID)"
+    }
+}
+
+struct BandcampFan: Hashable, Sendable {
+    let id: Int64
+    let username: String?
+    let imageID: Int64?
+
+    var profileURL: URL? {
+        self.username.flatMap { URL(string: "https://bandcamp.com/\($0)") }
+    }
+}
+
+enum BandcampLibraryKind: String, CaseIterable, Hashable, Sendable {
+    case collection
+    case wishlist
+    case following
+
+    var endpoint: String {
+        switch self {
+        case .collection: "collection_items"
+        case .wishlist: "wishlist_items"
+        case .following: "following_bands"
+        }
+    }
+}
+
+struct BandcampLibraryPage: Sendable {
+    let items: [BandcampItem]
+    let nextToken: String?
 }
 
 struct BandcampBand: Hashable, Sendable {
@@ -139,6 +180,7 @@ struct BandcampBand: Hashable, Sendable {
     let imageURL: URL?
     let location: String?
     let releases: [BandcampItem]
+    var bandID: Int64?
 }
 
 enum BandcampImage {

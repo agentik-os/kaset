@@ -4,6 +4,9 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case discover
     case vinyl
     case search
+    case collection
+    case wishlist
+    case following
 
     var id: String {
         self.rawValue
@@ -14,6 +17,9 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .discover: String(localized: "Discover")
         case .vinyl: String(localized: "Vinyl")
         case .search: String(localized: "Search")
+        case .collection: String(localized: "Purchases")
+        case .wishlist: String(localized: "Wishlist")
+        case .following: String(localized: "Following")
         }
     }
 
@@ -22,6 +28,9 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .discover: "sparkles"
         case .vinyl: "record.circle"
         case .search: "magnifyingglass"
+        case .collection: "bag"
+        case .wishlist: "heart"
+        case .following: "person.2"
         }
     }
 }
@@ -41,11 +50,17 @@ struct BandcampSidebar: View {
     var body: some View {
         List {
             Section {
+                BandcampAccountRow()
                 self.row(for: .search)
             }
             Section(String(localized: "Dig")) {
                 self.row(for: .discover)
                 self.row(for: .vinyl)
+            }
+            Section(String(localized: "Your Bandcamp")) {
+                self.row(for: .collection)
+                self.row(for: .wishlist)
+                self.row(for: .following)
             }
         }
         .listStyle(.sidebar)
@@ -54,6 +69,9 @@ struct BandcampSidebar: View {
             SidebarFooterView()
         }
         .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 300)
+        .task {
+            BandcampAccount.shared.restore()
+        }
     }
 
     private func row(for section: BandcampSection) -> some View {
