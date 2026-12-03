@@ -16,7 +16,7 @@ struct BandcampRequestLimiterTests {
         }
     }
 
-    @Test("Never runs more than four requests at once")
+    @Test("Never runs more than three requests at once")
     func concurrencyCap() async throws {
         let limiter = BandcampRequestLimiter(sleep: { _ in })
         try await withThrowingTaskGroup(of: Int.self) { group in
@@ -35,7 +35,7 @@ struct BandcampRequestLimiterTests {
             #expect(results.sorted() == Array(0 ..< 16))
         }
         let peak = await limiter.peakActive
-        #expect(peak <= 4)
+        #expect(peak <= 3)
         #expect(peak >= 2)
     }
 
@@ -52,7 +52,7 @@ struct BandcampRequestLimiterTests {
         #expect(sleeps.value.withLock { $0 } == 1)
         #expect(await limiter.throttleCount == 1)
         #expect(await limiter.isThrottled)
-        #expect(await limiter.currentLimit == 2)
+        #expect(await limiter.currentLimit == 1)
     }
 
     private final class Sleeps: Sendable {
@@ -71,7 +71,9 @@ struct BandcampRequestLimiterTests {
     func burstPausesOnce() async throws {
         let attempts = Counter()
         let sleeps = Sleeps()
-        let limiter = BandcampRequestLimiter(sleep: { sleeps.record($0) })
+        var configuration = BandcampRequestLimiter.Configuration()
+        configuration.maxConcurrent = 4
+        let limiter = BandcampRequestLimiter(configuration: configuration, sleep: { sleeps.record($0) })
         try await withThrowingTaskGroup(of: Int.self) { group in
             for _ in 0 ..< 4 {
                 group.addTask {
@@ -121,11 +123,11 @@ struct BandcampRequestLimiterTests {
         let attempts = Counter()
         let limiter = BandcampRequestLimiter(configuration: configuration, sleep: { _ in })
         _ = try await limiter.perform(status: { $0 }) { attempts.next() == 1 ? 429 : 200 }
-        #expect(await limiter.currentLimit == 2)
+        #expect(await limiter.currentLimit == 1)
         for _ in 0 ..< 3 {
             _ = try await limiter.perform(status: { $0 }) { 200 }
         }
-        #expect(await limiter.currentLimit == 4)
+        #expect(await limiter.currentLimit == 3)
         #expect(await !limiter.isThrottled)
     }
 
@@ -151,5 +153,25 @@ struct BandcampRequestLimiterTests {
         }
         #expect(try await blocker.value == 1)
         #expect(try await limiter.perform(status: { _ in 200 }) { 3 } == 3)
+    }
+
+    @Test("Background scans run one at a time and leave room for user requests")
+    func backgroundLane() async throws {
+        let limiter = BandcampRequestLimiter(sleep: { _ in })
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for _ in 0 ..< 6 {
+                group.addTask {
+                    try await BandcampRequestLimiter.$isBackground.withValue(true) {
+                        _ = try await limiter.perform(status: { _ in 200 }) {
+                            try await Task.sleep(for: .milliseconds(20))
+                            return 0
+                        }
+                    }
+                }
+            }
+            try await group.waitForAll()
+        }
+        let peak = await limiter.peakActive
+        #expect(peak == 1)
     }
 }

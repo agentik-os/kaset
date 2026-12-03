@@ -174,9 +174,43 @@ final class DiggingLikeController {
 
     @discardableResult
     func toggleBandcamp(_ track: BandcampTrack, position: Double?) -> Task<Void, Never>? {
-        let displayedLiked = self.isBandcampLiked(track)
-        var candidate = DigCaptureCandidateFactory.bandcampTrack(track, position: position)
-        guard let albumURL = track.albumURL, self.bandcamp.isSignedIn else {
+        self.toggleBandcampRelease(
+            albumURL: track.albumURL,
+            candidate: DigCaptureCandidateFactory.bandcampTrack(track, position: position),
+            displayedLiked: self.isBandcampLiked(track)
+        )
+    }
+
+    func isBandcampReleaseLiked(_ item: BandcampItem) -> Bool {
+        guard item.kind.isRelease else { return false }
+        if !self.store.likedFinds(inBandcampRelease: item.url).isEmpty {
+            return true
+        }
+        guard self.bandcamp.isSignedIn, let album = self.albums.cachedAlbum(for: item.url) else { return false }
+        return self.bandcamp.isWishlisted(album)
+    }
+
+    func isBandcampReleasePending(_ item: BandcampItem) -> Bool {
+        self.pendingAlbumURLs.contains(item.url)
+    }
+
+    @discardableResult
+    func toggleBandcampRelease(_ item: BandcampItem) -> Task<Void, Never>? {
+        guard item.kind.isRelease else { return nil }
+        return self.toggleBandcampRelease(
+            albumURL: item.url,
+            candidate: DigCaptureCandidateFactory.bandcampItem(item),
+            displayedLiked: self.isBandcampReleaseLiked(item)
+        )
+    }
+
+    private func toggleBandcampRelease(
+        albumURL: URL?,
+        candidate initialCandidate: DigCaptureCandidate,
+        displayedLiked: Bool
+    ) -> Task<Void, Never>? {
+        var candidate = initialCandidate
+        guard let albumURL, self.bandcamp.isSignedIn else {
             return self.toggle(
                 candidate,
                 isLiked: displayedLiked,

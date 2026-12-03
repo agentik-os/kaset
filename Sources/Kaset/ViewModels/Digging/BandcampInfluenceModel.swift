@@ -8,8 +8,10 @@ final class BandcampInfluenceModel {
 
     static let autoRefreshAge: TimeInterval = 6 * 3600
     static let seedCacheAge: TimeInterval = 6 * 3600
-    static let concurrentPages = 4
+    static let concurrentPages = 2
     static let followedLimit = 1000
+    nonisolated static let bandMaxAge: TimeInterval = 12 * 3600
+    nonisolated static let releasesPerPage = 3
     static let purchaseSeeds = 8
     static let wishlistSeeds = 6
     static let releaseSeeds = 6
@@ -251,7 +253,11 @@ final class BandcampInfluenceModel {
         self.throttled = false
         self.loadingFanID = fan.id
         let generation = self.generation
-        let task = Task { await self.perform(fan: fan, generation: generation, force: force) }
+        let task = Task {
+            await BandcampRequestLimiter.$isBackground.withValue(true) {
+                await self.perform(fan: fan, generation: generation, force: force)
+            }
+        }
         self.loadTask = task
         await task.value
     }
@@ -408,7 +414,7 @@ final class BandcampInfluenceModel {
         let band: BandcampBandDetails
         var failed = false
         do {
-            band = try await catalog.band(page.bandID, maxAge: 0)
+            band = try await catalog.band(page.bandID, maxAge: Self.bandMaxAge)
         } catch {
             guard let cached = await catalog.cache.band(page.bandID) else {
                 if !Self.isCancellation(error) {
@@ -421,7 +427,7 @@ final class BandcampInfluenceModel {
         }
         let source = page.updated(with: band)
         var releases: [BandcampInfluenceRelease] = []
-        for entry in BandcampInfluenceRanking.pickEntries(band.entries, now: now) {
+        for entry in BandcampInfluenceRanking.pickEntries(band.entries, now: now).prefix(Self.releasesPerPage) {
             guard !Task.isCancelled else { break }
             var details = try? await catalog.release(entry, merchFormats: band.merchFormats[entry.itemID] ?? [])
             if details == nil {

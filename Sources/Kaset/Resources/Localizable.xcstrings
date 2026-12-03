@@ -60046,6 +60046,112 @@
         }
       }
     },
+    "Like: add to your Bandcamp wishlist and save to Finds": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J’aime : ajouter à votre wishlist Bandcamp et enregistrer dans Trouvailles"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like: add to your Bandcamp wishlist and save to Finds"
+          }
+        }
+      }
+    },
     "Like: adds the release to your Bandcamp wishlist and saves it to Finds": {
       "localizations": {
         "ar": {
@@ -60678,6 +60784,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Liked and saved to Finds"
+          }
+        }
+      }
+    },
+    "Liked: remove from your Bandcamp wishlist": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aimé : retirer de votre wishlist Bandcamp"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liked: remove from your Bandcamp wishlist"
           }
         }
       }

@@ -102,10 +102,17 @@ struct BandcampItemCard: View {
                     }
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    if self.item.kind.isRelease, self.isHovering || self.isStarting || self.isCurrentRelease {
-                        self.playButton(size: 40)
-                            .padding(8)
-                            .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                    if self.item.kind.isRelease, self.isHovering || self.isStarting || self.isCurrentRelease || self.isLiked {
+                        HStack(spacing: 8) {
+                            if self.isHovering || self.isLiked {
+                                self.likeButton(size: 32)
+                            }
+                            if self.isHovering || self.isStarting || self.isCurrentRelease {
+                                self.playButton(size: 40)
+                            }
+                        }
+                        .padding(8)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
                     }
                 }
                 .animation(AppAnimation.quick, value: self.isHovering)
@@ -141,6 +148,38 @@ struct BandcampItemCard: View {
     private var isCurrentRelease: Bool {
         guard let albumURL = self.player.currentTrack?.albumURL else { return false }
         return BandcampItem.isSameRelease(albumURL, self.item.url)
+    }
+
+    private var isLiked: Bool {
+        DiggingLikeController.shared.isBandcampReleaseLiked(self.item)
+    }
+
+    private func likeButton(size: CGFloat) -> some View {
+        let liked = self.isLiked
+        return Button {
+            DiggingLikeController.shared.toggleBandcampRelease(self.item)
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(.black.opacity(0.55))
+                Image(systemName: liked ? "heart.fill" : "heart")
+                    .font(.system(size: size * 0.42, weight: .bold))
+                    .foregroundStyle(liked ? BandcampStyle.accent : .white)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .frame(width: size, height: size)
+            .overlay {
+                Circle()
+                    .strokeBorder(.white.opacity(0.35), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+        }
+        .buttonStyle(.plain)
+        .symbolEffect(.bounce, value: liked)
+        .disabled(DiggingLikeController.shared.isBandcampReleasePending(self.item))
+        .help(liked ? String(localized: "Liked: remove from your Bandcamp wishlist") : String(localized: "Like: add to your Bandcamp wishlist and save to Finds"))
+        .accessibilityLabel(String(localized: "Like"))
+        .accessibilityValue(liked ? String(localized: "Liked") : String(localized: "Not liked"))
     }
 
     private func playButton(size: CGFloat) -> some View {
