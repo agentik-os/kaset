@@ -15,6 +15,17 @@ final class DiggerToolbox {
 
     var isBandcampSignedIn: @MainActor () -> Bool = { BandcampAccount.shared.isSignedIn }
 
+    var openBandcampPage: @MainActor (URL) -> Bool = { BandcampNavigator.shared.open($0) }
+
+    var fetchBandcampAlbum: @MainActor (URL) async throws -> BandcampAlbum = { try await BandcampClient.shared.album(at: $0) }
+
+    var isBandcampWishlisted: @MainActor (BandcampAlbum) -> Bool = { BandcampAccount.shared.isWishlisted($0) }
+
+    var addToBandcampWishlist: @MainActor (BandcampAlbum) async throws -> Void = { album in
+        guard !BandcampAccount.shared.isWishlisted(album) else { return }
+        try await BandcampAccount.shared.toggleWishlist(album)
+    }
+
     private let logger = DiagnosticsLogger.scripting
 
     init(log: DiggerActivityLog = .shared) {
@@ -104,7 +115,12 @@ final class DiggerToolbox {
         case let .playBandcamp(url, track):
             return try await self.playBandcamp(url, track: track)
         case let .openBandcamp(url):
-            BandcampNavigator.shared.open(url)
+            guard self.openBandcampPage(url) else {
+                throw DiggerToolError(
+                    code: DiggerToolError.Code.bandcampHidden,
+                    message: "Bandcamp is hidden in Kaset's App Mode settings, so Kaset can't show this page."
+                )
+            }
             return DiggerActionResult(status: "opened", url: url.absoluteString)
         case let .playMusic(videoIDs, startingAt):
             return try self.playMusic(videoIDs, startingAt: startingAt)
@@ -238,9 +254,8 @@ final class DiggerToolbox {
                 url: url.absoluteString
             )
         }
-        let album = try await BandcampClient.shared.album(at: url)
-        let account = BandcampAccount.shared
-        if account.isWishlisted(album) {
+        let album = try await self.fetchBandcampAlbum(url)
+        if self.isBandcampWishlisted(album) {
             return DiggerActionResult(
                 status: DiggerActionResult.WishlistStatus.alreadyWishlisted,
                 title: album.title,
@@ -257,7 +272,7 @@ final class DiggerToolbox {
                 url: album.url.absoluteString
             )
         }
-        guard !account.isWishlisted(album) else {
+        guard !self.isBandcampWishlisted(album) else {
             return DiggerActionResult(
                 status: DiggerActionResult.WishlistStatus.alreadyWishlisted,
                 title: album.title,
@@ -265,7 +280,7 @@ final class DiggerToolbox {
                 url: album.url.absoluteString
             )
         }
-        try await account.toggleWishlist(album)
+        try await self.addToBandcampWishlist(album)
         return DiggerActionResult(
             status: DiggerActionResult.WishlistStatus.added,
             title: album.title,

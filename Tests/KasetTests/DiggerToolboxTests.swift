@@ -14,7 +14,113 @@ struct DiggerToolboxTests {
             Issue.record("The confirmation must not be shown")
             return false
         }
+        toolbox.fetchBandcampAlbum = { _ in
+            Issue.record("No Bandcamp request expected")
+            throw CancellationError()
+        }
+        toolbox.isBandcampWishlisted = { _ in false }
+        toolbox.addToBandcampWishlist = { _ in
+            Issue.record("The wishlist must not change")
+        }
+        toolbox.openBandcampPage = { _ in
+            Issue.record("No Bandcamp page expected")
+            return false
+        }
         return (toolbox, log)
+    }
+
+    private static func album() -> BandcampAlbum {
+        let url = URL(string: "https://x.bandcamp.com/album/y") ?? URL(fileURLWithPath: "/")
+        var album = BandcampAlbum(
+            title: "Y",
+            artist: "X",
+            url: url,
+            artURL: nil,
+            releaseDate: nil,
+            about: nil,
+            tags: [],
+            tracks: [],
+            packages: [],
+            bandURL: nil,
+            digitalPriceText: nil
+        )
+        album.itemID = 1
+        album.itemType = "a"
+        return album
+    }
+
+    private func signedInToolbox() -> (DiggerToolbox, DiggerActivityLog) {
+        let (toolbox, log) = self.makeToolbox()
+        toolbox.isBandcampSignedIn = { true }
+        toolbox.fetchBandcampAlbum = { _ in Self.album() }
+        return (toolbox, log)
+    }
+
+    private func wishlistAdd(_ toolbox: DiggerToolbox) async throws -> DiggerJSON {
+        let envelope = await toolbox.execute(
+            tool: "bandcamp_wishlist_add",
+            argumentsJSON: #"{"url":"https://x.bandcamp.com/album/y"}"#,
+            origin: .panel(.claude)
+        )
+        #expect(envelope.ok)
+        return try #require(envelope.result)
+    }
+
+    @Test("Declining the wishlist alert returns declined and leaves the wishlist alone")
+    func wishlistDeclined() async throws {
+        let (toolbox, _) = self.signedInToolbox()
+        var asked = 0
+        toolbox.confirmWishlist = { title, artist, _ in
+            asked += 1
+            #expect(title == "Y")
+            #expect(artist == "X")
+            return false
+        }
+        let result = try await self.wishlistAdd(toolbox)
+        #expect(result["status"] == "declined")
+        #expect(asked == 1)
+    }
+
+    @Test("Confirming the wishlist alert adds the release once")
+    func wishlistConfirmed() async throws {
+        let (toolbox, _) = self.signedInToolbox()
+        var asked = 0
+        var added: [BandcampAlbum] = []
+        toolbox.confirmWishlist = { _, _, _ in
+            asked += 1
+            return true
+        }
+        toolbox.addToBandcampWishlist = { added.append($0) }
+        let result = try await self.wishlistAdd(toolbox)
+        #expect(result["status"] == "added")
+        #expect(asked == 1)
+        #expect(added == [Self.album()])
+    }
+
+    @Test("A release already on the wishlist skips the alert")
+    func wishlistAlreadyThere() async throws {
+        let (toolbox, _) = self.signedInToolbox()
+        toolbox.isBandcampWishlisted = { _ in true }
+        let result = try await self.wishlistAdd(toolbox)
+        #expect(result["status"] == "already_wishlisted")
+    }
+
+    @Test("open_bandcamp fails when App Mode hides Bandcamp")
+    func openBandcampHidden() async {
+        let (toolbox, _) = self.makeToolbox()
+        var opened: [URL] = []
+        toolbox.openBandcampPage = { url in
+            opened.append(url)
+            return false
+        }
+        let envelope = await toolbox.execute(
+            tool: "open_bandcamp",
+            argumentsJSON: #"{"url":"https://x.bandcamp.com/album/y"}"#,
+            origin: .external(client: "grok")
+        )
+        #expect(!envelope.ok)
+        #expect(envelope.error?.code == "bandcamp_hidden")
+        #expect(opened.count == 1)
     }
 
     @Test("Unknown tool gives an ok:false envelope and a log entry")

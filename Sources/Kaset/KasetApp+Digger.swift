@@ -1,0 +1,32 @@
+import Foundation
+
+extension KasetApp {
+    @MainActor
+    static func makePlaybackArbiter(
+        client: any YTMusicClientProtocol,
+        playerService: PlayerService,
+        youtubePlayerService: YouTubePlayerService
+    ) -> PlaybackArbiter {
+        let arbiter = PlaybackArbiter(playerService: playerService, youtubePlayerService: youtubePlayerService)
+        DiggerToolbox.shared.configure(
+            client: client,
+            playerService: playerService,
+            youtubePlayerService: youtubePlayerService,
+            arbiter: arbiter
+        )
+        return arbiter
+    }
+}
+
+extension PlayerService.RepeatMode {
+    var commandTitle: String {
+        switch self {
+        case .off:
+            "Repeat All"
+        case .all:
+            "Repeat One"
+        case .one:
+            "Repeat Off"
+        }
+    }
+}

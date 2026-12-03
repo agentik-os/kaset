@@ -15,7 +15,7 @@ Kaset never buys anything. "Buy" only opens the seller's page, and adding to the
 1. Install Kaset and open it once.
 2. Optional: put `kasetctl` on your PATH. In Kaset → Settings → DIGGER, click "Copy symlink command" and run it in Terminal. It runs `ln -sf '/Applications/Kaset.app/Contents/Helpers/kasetctl' ~/.local/bin/kasetctl`.
 3. In Grok Bot, open the DIGGER agent's instructions and paste the block below. Kaset → Settings → DIGGER → "Copy DIGGER instructions" copies the same text.
-4. The first time DIGGER runs `kasetctl`, macOS asks whether Grok Bot may control Kaset. Click Allow.
+4. The first time DIGGER runs `kasetctl`, macOS should ask whether Grok Bot may control Kaset. Click Allow. This is not verified yet: Grok Bot 1.4.0's main app has no `NSAppleEventsUsageDescription` (only its bundled `Grok Bot Computer Use.app` has one), and macOS may then refuse without asking. Every call then fails with `automation_denied` (exit 4) and Grok Bot never shows up under Automation. If that happens, switch the engine to Claude or Ollama in Kaset → Settings → DIGGER.
 
 ## Paste block
 
@@ -49,7 +49,7 @@ Rules:
 - Kaset cannot buy anything. Never say you bought, ordered or paid for something. Give the seller links so the user can decide.
 - wishlist-add waits for the user's confirmation inside Kaset. The result status is added, already_wishlisted, declined or not_signed_in. Report declined as the user's choice and do not retry.
 - If you get kaset_not_running, run open -b com.sertacozercan.Kaset only when the user asked you to start Kaset.
-- automation_denied means the user must allow Grok Bot to control Kaset in System Settings → Privacy & Security → Automation.
+- automation_denied means macOS blocked Grok Bot from controlling Kaset. Ask the user to allow Grok Bot in System Settings → Privacy & Security → Automation. If Grok Bot isn't listed there, macOS never asked; suggest DIGGER inside Kaset (Claude or Ollama engine) instead.
 - Keep answers short. List releases as "Artist - Title" with their URL.
 ```
 

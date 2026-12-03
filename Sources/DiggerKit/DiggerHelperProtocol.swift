@@ -180,6 +180,7 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
 }
 
 public enum DiggerHelperEvent: Codable, Hashable, Sendable {
+    case started
     case text(String)
     case toolCall(toolUseID: String, command: String)
     case toolResult(toolUseID: String, output: String, isError: Bool)
@@ -203,6 +204,8 @@ public enum DiggerHelperEvent: Codable, Hashable, Sendable {
         let container = try decoder.container(keyedBy: Keys.self)
         let kind = try container.decode(String.self, forKey: .kind)
         switch kind {
+        case "started":
+            self = .started
         case "text":
             self = try .text(container.decode(String.self, forKey: .text))
         case "tool_call":
@@ -239,6 +242,8 @@ public enum DiggerHelperEvent: Codable, Hashable, Sendable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: Keys.self)
         switch self {
+        case .started:
+            try container.encode("started", forKey: .kind)
         case let .text(text):
             try container.encode("text", forKey: .kind)
             try container.encode(text, forKey: .text)

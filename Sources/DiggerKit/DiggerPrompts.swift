@@ -36,6 +36,7 @@ public enum DiggerPrompts {
     kasetctl call <tool> '<json>'                   any tool with JSON arguments
 
     Only https://bandcamp.com and https://*.bandcamp.com URLs are accepted. Quote arguments that contain spaces.
+    wishlist-add waits up to 5 minutes for the user to answer an alert in Kaset: run it with the Bash timeout set to 330000 ms. Run vinyl and similar with the Bash timeout set to 150000 ms. If wishlist-add fails with a timeout, don't run it again; tell the user to answer the alert in Kaset.
     """
 
     public static let grokInstructions = #"""
@@ -68,7 +69,7 @@ public enum DiggerPrompts {
     - Kaset cannot buy anything. Never say you bought, ordered or paid for something. Give the seller links so the user can decide.
     - wishlist-add waits for the user's confirmation inside Kaset. The result status is added, already_wishlisted, declined or not_signed_in. Report declined as the user's choice and do not retry.
     - If you get kaset_not_running, run open -b com.sertacozercan.Kaset only when the user asked you to start Kaset.
-    - automation_denied means the user must allow Grok Bot to control Kaset in System Settings → Privacy & Security → Automation.
+    - automation_denied means macOS blocked Grok Bot from controlling Kaset. Ask the user to allow Grok Bot in System Settings → Privacy & Security → Automation. If Grok Bot isn't listed there, macOS never asked; suggest DIGGER inside Kaset (Claude or Ollama engine) instead.
     - Keep answers short. List releases as "Artist - Title" with their URL.
     """#
 }

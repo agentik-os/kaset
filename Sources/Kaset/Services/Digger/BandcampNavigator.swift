@@ -10,10 +10,15 @@ final class BandcampNavigator {
     private(set) var pendingRoute: BandcampRoute?
     private(set) var requestID = 0
 
-    func open(_ url: URL) {
-        SettingsManager.shared.appSource = .bandcamp
+    @discardableResult
+    func open(_ url: URL) -> Bool {
+        let settings = SettingsManager.shared
+        guard settings.appExperience.enforcedSource == nil else { return false }
+        settings.appSource = .bandcamp
+        guard settings.appSource == .bandcamp else { return false }
         self.pendingRoute = Self.route(for: url)
         self.requestID += 1
+        return true
     }
 
     func consume() -> BandcampRoute? {

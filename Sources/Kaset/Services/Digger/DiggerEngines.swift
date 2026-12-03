@@ -116,15 +116,31 @@ final class OllamaDiggerEngine: DiggerEngine {
 
 @MainActor
 final class ClaudeDiggerEngine: DiggerEngine {
-    private let connection: DiggerHelperConnection
-    private let settings: DiggerSettings
+    typealias ChatStarter = @MainActor (DiggerHelperChat) -> AsyncThrowingStream<DiggerHelperEvent, any Error>
+
+    private let startChat: ChatStarter
+    private let cancelChat: @MainActor (String) -> Void
+    private let model: @MainActor () -> DiggerHelperModel
     private var sessionID = UUID()
     private var sessionStarted = false
     private var activeChatID: String?
 
-    init(connection: DiggerHelperConnection = .shared, settings: DiggerSettings = .shared) {
-        self.connection = connection
-        self.settings = settings
+    convenience init(connection: DiggerHelperConnection = .shared, settings: DiggerSettings = .shared) {
+        self.init(
+            startChat: { connection.chat($0) },
+            cancelChat: { connection.cancel(chatID: $0) },
+            model: { settings.claudeModel }
+        )
+    }
+
+    init(
+        startChat: @escaping ChatStarter,
+        cancelChat: @escaping @MainActor (String) -> Void,
+        model: @escaping @MainActor () -> DiggerHelperModel
+    ) {
+        self.startChat = startChat
+        self.cancelChat = cancelChat
+        self.model = model
     }
 
     func send(_ text: String, context: String) -> AsyncThrowingStream<DiggerEngineEvent, any Error> {
@@ -136,9 +152,9 @@ final class ClaudeDiggerEngine: DiggerEngine {
             resume: self.sessionStarted,
             prompt: text,
             context: context,
-            model: self.settings.claudeModel
+            model: self.model()
         )
-        let events = self.connection.chat(chat)
+        let events = self.startChat(chat)
         let (stream, continuation) = AsyncThrowingStream<DiggerEngineEvent, any Error>.makeStream()
         let task = Task { @MainActor in
             do {
@@ -163,6 +179,9 @@ final class ClaudeDiggerEngine: DiggerEngine {
 
     private func map(_ event: DiggerHelperEvent) -> DiggerEngineEvent? {
         switch event {
+        case .started:
+            self.sessionStarted = true
+            return nil
         case let .text(text):
             self.sessionStarted = true
             return .text(text)
@@ -186,7 +205,7 @@ final class ClaudeDiggerEngine: DiggerEngine {
 
     func cancel() {
         guard let chatID = self.activeChatID else { return }
-        self.connection.cancel(chatID: chatID)
+        self.cancelChat(chatID)
     }
 
     func reset() {

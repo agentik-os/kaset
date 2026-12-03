@@ -32,6 +32,7 @@ struct DiggerHelperProtocolTests {
     @Test("Server messages round-trip")
     func serverRoundTrip() throws {
         let events: [DiggerHelperEvent] = [
+            .started,
             .text("hi"),
             .toolCall(toolUseID: "t", command: "kasetctl now-playing"),
             .toolResult(toolUseID: "t", output: "{}", isError: false),

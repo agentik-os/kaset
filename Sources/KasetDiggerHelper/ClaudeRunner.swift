@@ -49,8 +49,9 @@ final class ClaudeRunner {
     }
 
     func cancel(id: String) {
-        guard self.activeChatID == id, let process = self.process else { return }
+        guard self.activeChatID == id else { return }
         self.cancelled = true
+        guard let process = self.process else { return }
         process.terminate()
         let pid = process.processIdentifier
         Task {
@@ -85,11 +86,41 @@ final class ClaudeRunner {
             ))
             return
         }
-        guard !self.cancelled else {
-            emit(.error(code: DiggerHelperErrorCode.cancelled, message: "Stopped."))
-            return
+        var request = chat
+        var outcome = await self.launch(request, claude: claude, emit: emit)
+        if outcome.shouldRetryFlipped, !self.cancelled {
+            request.resume.toggle()
+            outcome = await self.launch(request, claude: claude, emit: emit)
         }
 
+        if outcome.launchFailed {
+            emit(.error(code: DiggerHelperErrorCode.claudeFailed, message: "Claude Code could not start."))
+        } else if let rejected = outcome.stream.rejected {
+            emit(.error(code: DiggerHelperErrorCode.claudeFailed, message: rejected))
+        } else if self.cancelled {
+            emit(.error(code: DiggerHelperErrorCode.cancelled, message: "Stopped."))
+        } else if !outcome.stream.finished {
+            emit(.error(code: DiggerHelperErrorCode.claudeFailed, message: "Claude Code stopped unexpectedly (exit \(outcome.status))."))
+        }
+    }
+
+    private struct LaunchOutcome {
+        var launchFailed = false
+        var status: Int32 = -1
+        var stream = StreamOutcome()
+
+        var shouldRetryFlipped: Bool {
+            !self.launchFailed && !self.stream.sawInit && self.stream.rejected == nil && self.status != 0
+        }
+    }
+
+    private func launch(
+        _ chat: DiggerHelperChat,
+        claude: URL,
+        emit: @escaping @MainActor (DiggerHelperEvent) -> Void
+    ) async -> LaunchOutcome {
+        var outcome = LaunchOutcome()
+        guard !self.cancelled else { return outcome }
         let process = Process()
         process.executableURL = claude
         process.arguments = Self.arguments(for: chat, kasetctl: HelperEnvironment.kasetctlPath)
@@ -104,30 +135,24 @@ final class ClaudeRunner {
         do {
             try process.run()
         } catch {
-            emit(.error(code: DiggerHelperErrorCode.claudeFailed, message: "Claude Code could not start."))
-            return
+            outcome.launchFailed = true
+            return outcome
         }
         self.process = process
 
         let stderrTask = Self.logErrors(errors)
-        let outcome = await self.stream(output, process: process, emit: emit)
+        outcome.stream = await self.stream(output, process: process, emit: emit)
 
-        var status: Int32 = -1
         for await value in exit {
-            status = value
+            outcome.status = value
         }
         stderrTask.cancel()
-
-        if let rejected = outcome.rejected {
-            emit(.error(code: DiggerHelperErrorCode.claudeFailed, message: rejected))
-        } else if self.cancelled {
-            emit(.error(code: DiggerHelperErrorCode.cancelled, message: "Stopped."))
-        } else if !outcome.finished {
-            emit(.error(code: DiggerHelperErrorCode.claudeFailed, message: "Claude Code stopped unexpectedly (exit \(status))."))
-        }
+        self.process = nil
+        return outcome
     }
 
     private struct StreamOutcome {
+        var sawInit = false
         var finished = false
         var rejected: String?
     }
@@ -146,21 +171,21 @@ final class ClaudeRunner {
 
     private func stream(_ output: Pipe, process: Process, emit: @MainActor (DiggerHelperEvent) -> Void) async -> StreamOutcome {
         var parser = ClaudeStreamParser()
-        var sawInit = false
         var outcome = StreamOutcome()
         do {
             for try await line in output.fileHandleForReading.bytes.lines {
-                if !sawInit, let info = ClaudeStreamParser.initInfo(line) {
-                    sawInit = true
+                if !outcome.sawInit, let info = ClaudeStreamParser.initInfo(line) {
+                    outcome.sawInit = true
                     guard info.isSubscriptionDontAsk else {
                         outcome.rejected = "Claude Code did not start with your subscription in restricted mode, so DIGGER stopped it."
                         process.terminate()
                         break
                     }
+                    emit(.started)
                     continue
                 }
                 let events = parser.parse(line: line)
-                if !sawInit, !events.isEmpty {
+                if !outcome.sawInit, !events.isEmpty {
                     outcome.rejected = "Claude Code did not report its sign-in mode, so DIGGER stopped it."
                     process.terminate()
                     break

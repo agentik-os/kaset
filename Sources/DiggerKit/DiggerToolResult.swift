@@ -35,6 +35,7 @@ public struct DiggerToolError: Error, Codable, Hashable, Sendable {
         public static let invalidJSON = "invalid_json"
         public static let notBandcampURL = "not_bandcamp_url"
         public static let musicDisabled = "music_disabled"
+        public static let bandcampHidden = "bandcamp_hidden"
         public static let notConfigured = "not_configured"
         public static let nothingPlaying = "nothing_playing"
         public static let notFound = "not_found"

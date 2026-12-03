@@ -156,8 +156,7 @@ struct KasetApp: App {
 
         let youtubePlayer = YouTubePlayerService(webKitManager: webkit)
         youtubePlayer.youtubeClient = youtubeClient
-        let arbiter = PlaybackArbiter(playerService: player, youtubePlayerService: youtubePlayer)
-        DiggerToolbox.shared.configure(client: client, playerService: player, youtubePlayerService: youtubePlayer, arbiter: arbiter)
+        let arbiter = Self.makePlaybackArbiter(client: client, playerService: player, youtubePlayerService: youtubePlayer)
 
         _authService = State(initialValue: auth)
         _webKitManager = State(initialValue: webkit)
@@ -444,7 +443,7 @@ struct KasetApp: App {
                     }
                     .keyboardShortcut("s", modifiers: .command)
 
-                    Button(self.repeatModeLabel) {
+                    Button(self.playerService.repeatMode.commandTitle) {
                         self.playerService.cycleRepeatMode()
                     }
                     .keyboardShortcut("r", modifiers: .command)
@@ -751,17 +750,6 @@ struct KasetApp: App {
             self.youtubeNavigationSelection == .home
         case .bandcamp:
             false
-        }
-    }
-
-    private var repeatModeLabel: String {
-        switch self.playerService.repeatMode {
-        case .off:
-            "Repeat All"
-        case .all:
-            "Repeat One"
-        case .one:
-            "Repeat Off"
         }
     }
 

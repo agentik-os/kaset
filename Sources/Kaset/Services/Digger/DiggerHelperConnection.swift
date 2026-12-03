@@ -24,9 +24,12 @@ enum DiggerHelperConnectionError: LocalizedError, Equatable {
 
 @MainActor
 final class DiggerHelperLink {
+    static let connectTimeout: Duration = .seconds(5)
+
     private let connection: NWConnection
     private var buffer = DiggerLineBuffer()
     private var closed = false
+    private var answered = false
     var onMessage: ((DiggerHelperServerMessage) -> Void)?
     var onClose: ((DiggerHelperConnectionError?) -> Void)?
 
@@ -39,7 +42,7 @@ final class DiggerHelperLink {
         self.connection.stateUpdateHandler = { [weak self] state in
             MainActor.assumeIsolated {
                 switch state {
-                case .failed, .cancelled:
+                case .failed, .cancelled, .waiting:
                     self?.finish(.notRunning)
                 default:
                     break
@@ -49,6 +52,11 @@ final class DiggerHelperLink {
         self.connection.start(queue: .main)
         self.send(.hello(token: token))
         self.receive()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.connectTimeout)
+            guard let self, !self.answered else { return }
+            self.finish(.notRunning)
+        }
     }
 
     func send(_ message: DiggerHelperClientMessage) {
@@ -65,6 +73,7 @@ final class DiggerHelperLink {
             MainActor.assumeIsolated {
                 guard let self, !self.closed else { return }
                 if let data, !data.isEmpty {
+                    self.answered = true
                     do {
                         for line in try self.buffer.append(data) {
                             guard let message = try? DiggerHelperCodec.serverMessage(from: line) else { continue }
