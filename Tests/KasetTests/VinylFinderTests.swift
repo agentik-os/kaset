@@ -19,22 +19,23 @@ struct VinylFinderTests {
         #expect(third.title == "Phylyps Trak")
     }
 
-    @Test("Discogs search results map to pressings")
+    @Test("Discogs search results map to pressings (synthetic fixture, not a real release)")
     func discogsSearch() throws {
+        let syntheticReleaseID = 900_000_001
         let json = """
-        {"pagination":{"items":1},"results":[{"id":249504,"title":"Ricardo Villalobos - Heike","year":"2003",
-        "country":"Germany","format":["Vinyl","12\\"","33 ⅓ RPM","Vinyl"],"label":["Rawax","Rawax"],"catno":"RV 03",
-        "thumb":"https://i.discogs.com/thumb.jpg","uri":"/release/249504-Ricardo-Villalobos-Heike",
+        {"pagination":{"items":1},"results":[{"id":\(syntheticReleaseID),"title":"Synthetic Artist - Synthetic Fixture Not A Real Release","year":"2003",
+        "country":"Germany","format":["Vinyl","12\\"","33 ⅓ RPM","Vinyl"],"label":["Synthetic Label","Synthetic Label"],"catno":"SYN 001",
+        "thumb":"https://i.discogs.com/thumb.jpg","uri":"/release/\(syntheticReleaseID)-Synthetic-Fixture",
         "community":{"have":812,"want":1904}}]}
         """
         let pressings = DiscogsParser.searchResults(from: Data(json.utf8))
         let pressing = try #require(pressings.first)
-        #expect(pressing.id == 249_504)
-        #expect(pressing.labels == ["Rawax"])
+        #expect(pressing.id == syntheticReleaseID)
+        #expect(pressing.labels == ["Synthetic Label"])
         #expect(pressing.formats == ["Vinyl", "12\"", "33 ⅓ RPM"])
-        #expect(pressing.detailLine == "Rawax · RV 03 · 2003 · Germany")
-        #expect(pressing.pageURL.absoluteString == "https://www.discogs.com/release/249504-Ricardo-Villalobos-Heike")
-        #expect(pressing.marketplaceURL?.absoluteString == "https://www.discogs.com/sell/release/249504")
+        #expect(pressing.detailLine == "Synthetic Label · SYN 001 · 2003 · Germany")
+        #expect(pressing.pageURL.absoluteString == "https://www.discogs.com/release/900000001-Synthetic-Fixture")
+        #expect(pressing.marketplaceURL?.absoluteString == "https://www.discogs.com/sell/release/900000001")
         #expect(pressing.want == 1904)
     }
 
