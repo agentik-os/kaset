@@ -122,11 +122,7 @@ struct BandcampAlbumView: View {
 
                 self.tracklist(album)
 
-                if !album.tags.isEmpty {
-                    Text(album.tags.joined(separator: " · "))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
+                self.tagSection(album)
 
                 if let about = album.about {
                     Text(about)
@@ -188,6 +184,31 @@ struct BandcampAlbumView: View {
             }
         }
         .frame(maxWidth: 560, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func tagSection(_ album: BandcampAlbum) -> some View {
+        if !album.tagLinks.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(album.tagLinks) { tag in
+                        NavigationLink(value: BandcampRoute.tag(tag)) {
+                            Text(tag.name)
+                        }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 12, weight: .medium))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.secondary.opacity(0.12), in: .capsule)
+                        .help(String(localized: "Show releases tagged \(tag.name)"))
+                    }
+                }
+            }
+        } else if !album.tags.isEmpty {
+            Text(album.tags.joined(separator: " · "))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
     }
 
     private func tracklist(_ album: BandcampAlbum) -> some View {

@@ -34,6 +34,8 @@ struct BandcampContentView: View {
                     BandcampLibraryView(kind: .following)
                 case .forYou:
                     BandcampForYouView()
+                case .followFeed:
+                    BandcampFollowFeedView()
                 }
             }
             .id(self.section)
@@ -47,6 +49,8 @@ struct BandcampContentView: View {
                         BandcampFanView(url: url)
                     case let .band(url):
                         BandcampBandView(url: url)
+                    case let .tag(tag):
+                        BandcampDiscoverView(initialFormat: .all, initialTag: tag)
                     }
                 }
                 .bandcampPlayerBarInset(onOpenAlbum: self.openAlbum)

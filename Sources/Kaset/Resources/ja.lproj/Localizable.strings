@@ -879,3 +879,13 @@
 "Purchases, wishlist and follows" = "Purchases, wishlist and follows";
 "Bandcamp account %@" = "Bandcamp account %@";
 "Loading" = "Loading";
+"New from who you follow" = "New from who you follow";
+"The latest releases from the artists and labels you follow, newest first." = "The latest releases from the artists and labels you follow, newest first.";
+"Sign in to Bandcamp to see the latest releases from the artists and labels you follow." = "Sign in to Bandcamp to see the latest releases from the artists and labels you follow.";
+"Checking %lld of %lld followed pages…" = "Checking %lld of %lld followed pages…";
+"Showing the %lld pages you followed most recently." = "Showing the %lld pages you followed most recently.";
+"You don't follow any artist or label yet." = "You don't follow any artist or label yet.";
+"No recent release from the pages you follow." = "No recent release from the pages you follow.";
+"Pre-order" = "Pre-order";
+"Artists on this label" = "Artists on this label";
+"Show releases tagged %@" = "Show releases tagged %@";

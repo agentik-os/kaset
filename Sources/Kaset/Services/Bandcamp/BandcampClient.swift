@@ -237,13 +237,15 @@ final class BandcampClient: Sendable {
         return components.url ?? url
     }
 
-    func postJSON(_ urlString: String, body: [String: Any]) async throws -> [String: Any] {
+    func postJSON(_ urlString: String, body: [String: Any], sendCookies: Bool = true) async throws -> [String: Any] {
         guard let url = URL(string: urlString) else { throw BandcampError.parse("URL") }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
-        self.attachCookies(to: &request)
+        if sendCookies {
+            self.attachCookies(to: &request)
+        }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, response) = try await self.session.data(for: request)
         try Self.check(response)
@@ -253,7 +255,7 @@ final class BandcampClient: Sendable {
         return json
     }
 
-    private func getHTML(_ url: URL) async throws -> String {
+    func getHTML(_ url: URL) async throws -> String {
         var request = URLRequest(url: url)
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         self.attachCookies(to: &request)
