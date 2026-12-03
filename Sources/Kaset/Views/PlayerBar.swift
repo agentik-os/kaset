@@ -678,6 +678,9 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     private var playbackOptionsButtons: some View {
         HStack(spacing: 6) {
+            if self.isVisible(.copyLink) {
+                self.copyLinkButton
+            }
             if self.isVisible(.findVinyl) {
                 self.findVinylButton
             }
@@ -805,6 +808,23 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             }
         )
         .compatGlassID("miniPlayer", in: self.playerNamespace)
+    }
+
+    private var copyLinkButton: some View {
+        PlayerBarIconButton(
+            action: {
+                NowPlayingLink.copy(self.playerService.currentTrack.flatMap { NowPlayingLink.music(videoId: $0.videoId) })
+            },
+            accessibilityLabel: String(localized: "Copy link"),
+            icon: {
+                Image(systemName: "link")
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.primary)
+            }
+        )
+        .help(String(localized: "Copy the link of what's playing"))
+        .disabled(self.playerService.currentTrack == nil)
     }
 
     private var findVinylButton: some View {

@@ -425,6 +425,10 @@ struct YouTubePlayerBar: View {
 
     private var youtubeOptionButtons: some View {
         HStack(spacing: 6) {
+            if self.isVisible(.copyLink) {
+                self.copyLinkButton
+            }
+
             if self.isVisible(.findVinyl) {
                 self.findVinylButton
             }
@@ -486,6 +490,23 @@ struct YouTubePlayerBar: View {
                 .foregroundStyle(.primary)
             }
         )
+        .disabled(self.youtubePlayer.currentVideo == nil)
+    }
+
+    private var copyLinkButton: some View {
+        PlayerBarIconButton(
+            action: {
+                NowPlayingLink.copy(self.youtubePlayer.currentVideo.flatMap { NowPlayingLink.youtube(videoId: $0.videoId) })
+            },
+            accessibilityLabel: String(localized: "Copy link"),
+            icon: {
+                Image(systemName: "link")
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.primary)
+            }
+        )
+        .help(String(localized: "Copy the link of what's playing"))
         .disabled(self.youtubePlayer.currentVideo == nil)
     }
 

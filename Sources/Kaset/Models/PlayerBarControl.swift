@@ -25,8 +25,9 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
     case video
     case miniPlayer
     case findVinyl
+    case copyLink
 
-    static let playbackOptions: [PlayerBarControl] = [.findVinyl, .lyrics, .queue, .video, .miniPlayer]
+    static let playbackOptions: [PlayerBarControl] = [.copyLink, .findVinyl, .lyrics, .queue, .video, .miniPlayer]
 
     var displayName: String {
         switch self {
@@ -42,6 +43,7 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
         case .video: String(localized: "Video")
         case .miniPlayer: String(localized: "Mini Player")
         case .findVinyl: String(localized: "Where to buy")
+        case .copyLink: String(localized: "Copy link")
         }
     }
 }
@@ -62,9 +64,10 @@ enum YouTubePlayerBarControl: String, PlayerBarCustomizableControl {
     case videoSettings
     case pictureInPicture
     case findVinyl
+    case copyLink
 
     static let options: [YouTubePlayerBarControl] = [
-        .findVinyl, .fullView, .watchLater, .airPlay, .captions, .playbackSpeed, .videoSettings, .pictureInPicture,
+        .copyLink, .findVinyl, .fullView, .watchLater, .airPlay, .captions, .playbackSpeed, .videoSettings, .pictureInPicture,
     ]
 
     var displayName: String {
@@ -84,6 +87,7 @@ enum YouTubePlayerBarControl: String, PlayerBarCustomizableControl {
         case .videoSettings: String(localized: "Video settings")
         case .pictureInPicture: String(localized: "Picture in Picture")
         case .findVinyl: String(localized: "Where to buy")
+        case .copyLink: String(localized: "Copy link")
         }
     }
 }

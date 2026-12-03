@@ -5,7 +5,7 @@ struct BandcampPlayerBar: View {
     private static let compactDetailsWidth: CGFloat = 141
     private static let hiddenDetailsBreakpoint: CGFloat = 560
     private static let hiddenDetailsLeadingInset: CGFloat = 16
-    private static let optionCount = 4
+    private static let optionCount = 5
 
     let onOpenAlbum: (URL) -> Void
 
@@ -212,6 +212,21 @@ struct BandcampPlayerBar: View {
     private var optionsSection: some View {
         HStack(spacing: 6) {
             self.likeButton
+
+            PlayerBarIconButton(
+                action: {
+                    NowPlayingLink.copy(self.track?.albumURL)
+                },
+                accessibilityLabel: String(localized: "Copy link"),
+                icon: {
+                    Image(systemName: "link")
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .help(String(localized: "Copy the link of what's playing"))
+            .disabled(self.track?.albumURL == nil)
 
             PlayerBarIconButton(
                 action: {
