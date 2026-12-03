@@ -12,6 +12,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case watchlist
     case diggingFinds
     case diggingCrates
+    case communityPurchases
+    case communityWishlist
 
     var id: String {
         self.rawValue
@@ -30,6 +32,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .watchlist: String(localized: "Watch list")
         case .diggingFinds: DiggingDestination.finds.displayName
         case .diggingCrates: DiggingDestination.crates.displayName
+        case .communityPurchases: String(localized: "Community purchases")
+        case .communityWishlist: String(localized: "Community wishlist")
         }
     }
 
@@ -46,6 +50,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .watchlist: "binoculars"
         case .diggingFinds: DiggingDestination.finds.icon
         case .diggingCrates: DiggingDestination.crates.icon
+        case .communityPurchases: "person.3"
+        case .communityWishlist: "heart.circle"
         }
     }
 }
@@ -86,6 +92,8 @@ struct BandcampSidebar: View {
                 },
                 leading: {
                     self.row(for: .influence)
+                    self.row(for: .communityPurchases)
+                    self.row(for: .communityWishlist)
                 },
                 trailing: {
                     self.row(for: .watchlist)

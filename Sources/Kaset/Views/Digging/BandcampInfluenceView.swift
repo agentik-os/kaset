@@ -164,7 +164,7 @@ private struct BandcampInfluenceContent: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
-                Button(String(localized: "New releases")) {
+                Button(String(localized: "Follow feed")) {
                     withAnimation(AppAnimation.quick) {
                         proxy.scrollTo("timeline", anchor: .top)
                     }

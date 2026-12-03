@@ -52,6 +52,10 @@ struct BandcampContentView: View {
                     DiggingDestinationView(destination: .finds, host: .bandcamp)
                 case .diggingCrates:
                     DiggingDestinationView(destination: .crates, host: .bandcamp)
+                case .communityPurchases:
+                    BandcampCommunityView(kind: .purchases)
+                case .communityWishlist:
+                    BandcampCommunityView(kind: .wishlist)
                 }
             }
             .id(self.section)

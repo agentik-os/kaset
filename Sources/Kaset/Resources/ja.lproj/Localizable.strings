@@ -1296,3 +1296,13 @@
 "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory." = "Your digging memory was set aside after a read error. Restore the backup, or keep the current memory.";
 "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it." = "Kaset couldn't read your digging memory and couldn't set the file aside, so nothing will be written over it.";
 "%lld finds match ones you already have and will be merged into them." = "%lld finds match ones you already have and will be merged into them.";
+"Follow feed" = "Follow feed";
+"Community purchases" = "Community purchases";
+"Community wishlist" = "Community wishlist";
+"Bought by %@" = "Bought by %@";
+"Wishlisted by %@" = "Wishlisted by %@";
+"Sign in to see what the fans you follow buy and wishlist." = "Sign in to see what the fans you follow buy and wishlist.";
+"What the fans you follow bought lately. Releases bought by several fans come first." = "What the fans you follow bought lately. Releases bought by several fans come first.";
+"What the fans you follow wishlisted lately. Releases wanted by several fans come first." = "What the fans you follow wishlisted lately. Releases wanted by several fans come first.";
+"Follow some fans on Bandcamp to see their finds here." = "Follow some fans on Bandcamp to see their finds here.";
+"Nothing yet. Their collections may be private." = "Nothing yet. Their collections may be private.";
