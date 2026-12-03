@@ -66,6 +66,8 @@ final class DiggerSettings {
         static let ollamaModel = "diggerOllamaModel"
         static let claudeModel = "diggerClaudeModel"
         static let grokAgentID = "diggerGrokAgentID"
+        static let aiDiggerAutonomy = "diggerAIAutonomy"
+        static let aiDiggerPaused = "diggerAIPaused"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -94,6 +96,18 @@ final class DiggerSettings {
         }
     }
 
+    var aiDiggerAutonomy: AIDiggerAutonomy {
+        didSet {
+            self.defaults.set(self.aiDiggerAutonomy.rawValue, forKey: Keys.aiDiggerAutonomy)
+        }
+    }
+
+    var aiDiggerPaused: Bool {
+        didSet {
+            self.defaults.set(self.aiDiggerPaused, forKey: Keys.aiDiggerPaused)
+        }
+    }
+
     var effectiveGrokAgentID: String {
         let trimmed = self.grokAgentID.trimmingCharacters(in: .whitespacesAndNewlines)
         return GrokHandoff.isValidAgentID(trimmed) ? trimmed : GrokHandoff.defaultAgentID
@@ -105,5 +119,7 @@ final class DiggerSettings {
         self.ollamaModel = defaults.string(forKey: Keys.ollamaModel).flatMap { $0.isEmpty ? nil : $0 }
         self.claudeModel = defaults.string(forKey: Keys.claudeModel).flatMap(DiggerHelperModel.init(rawValue:)) ?? .default
         self.grokAgentID = defaults.string(forKey: Keys.grokAgentID) ?? GrokHandoff.defaultAgentID
+        self.aiDiggerAutonomy = defaults.string(forKey: Keys.aiDiggerAutonomy).flatMap(AIDiggerAutonomy.init(rawValue:)) ?? .auto
+        self.aiDiggerPaused = defaults.bool(forKey: Keys.aiDiggerPaused)
     }
 }
