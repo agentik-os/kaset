@@ -5,14 +5,13 @@ struct BandcampContentView: View {
     @State private var path = NavigationPath()
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            self.navigation
-                .safeAreaPadding(.bottom, BandcampPlayerBar.reservedHeight)
-            BandcampPlayerBar { albumURL in
-                self.path.append(BandcampRoute.album(albumURL))
+        self.navigation
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                BandcampPlayerBar { albumURL in
+                    self.path.append(BandcampRoute.album(albumURL))
+                }
             }
-        }
-        .tint(BandcampStyle.accent)
+            .tint(BandcampStyle.accent)
         .onChange(of: self.section) { _, _ in
             self.path = NavigationPath()
         }
