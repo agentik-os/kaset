@@ -39,6 +39,7 @@ Navigation shortcuts route to the active source's equivalent destination:
 in YouTube mode, `⌘1`/`⌘2`/`⌘F` go to the YouTube Home/Explore/Search
 surfaces and `⌘3` goes to Playlists.
 `⇧⌘R` refreshes the active source's Home feed and bypasses its cached suggestions.
+On Bandcamp's For you page it shuffles the picks instead.
 
 On a trackpad, swipe right to go back a page, as in a browser. The gesture
 follows "Swipe between pages" in System Settings → Trackpad (two or three
@@ -55,3 +56,18 @@ With **Show Controls on Video** on (Settings → YouTube), any key press outside
 text field reveals the watch page's on-video controls for a few seconds. With
 Keyboard navigation enabled, `Tab` keeps them up so focus can move into them,
 until the pointer moves over the video again.
+
+## Bandcamp For you
+
+These keys work on the For you page when no text field has focus.
+
+| Shortcut | Action |
+| -------- | ------ |
+| `⇧⌘R`    | Shuffle picks |
+| `←` / `→` | Previous or next top pick |
+| `P`      | Play or pause the top pick's preview |
+| `D`      | Dig from the top pick |
+| `X`      | Hide the top pick ("Not for me") |
+| `Space`  | Play / Pause |
+
+`⌘`-click a "New for you" tag chip to open that tag's Discover page.

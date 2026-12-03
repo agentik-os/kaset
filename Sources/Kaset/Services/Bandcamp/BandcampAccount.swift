@@ -139,5 +139,6 @@ final class BandcampAccount {
         self.collectionKeys = []
         self.followingKeys = []
         self.libraryRevision += 1
+        BandcampForYouModel.shared.reset()
     }
 }

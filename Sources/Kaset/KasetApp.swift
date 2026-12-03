@@ -749,7 +749,7 @@ struct KasetApp: App {
         case .video:
             self.youtubeNavigationSelection == .home
         case .bandcamp:
-            false
+            BandcampForYouModel.shared.isVisible
         }
     }
 
