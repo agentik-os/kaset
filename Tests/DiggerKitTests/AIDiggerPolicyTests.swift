@@ -279,8 +279,27 @@ struct AIDiggerPolicyTests {
         #expect(policy.authorize(add("t2", "PL1"), ledger: &ledger) == .allow)
         #expect(policy.authorize(add("t3", "PL1"), ledger: &ledger) == .deny(.playlistImportCapReached(limit: 2)))
         #expect(policy.authorize(add("t1", "PL2"), ledger: &ledger) == .allow)
-        #expect(ledger.tracksAdded(toPlaylist: "PL1", on: policy.today) == 2)
+        #expect(ledger.tracksAdded(toPlaylist: "PL1") == 2)
         #expect(policy.evaluate(AIDiggerActionRequest(kind: .ytmPlaylistAdd, target: "t4"), ledger: ledger) == .deny(.missingTarget))
+    }
+
+    @Test("The per-import cap and playlist dedupe survive midnight; daily quotas do not")
+    func playlistStateSurvivesRollover() throws {
+        let configuration = AIDiggerPolicyConfiguration(quotas: AIDiggerQuotas(likesPerDay: 1, playlistTracksPerImport: 2))
+        let (policy, clock) = try Self.policy(configuration, at: Self.madrid(2026, 12, 3, 23, 59))
+        var ledger = AIDiggerActionLedger()
+        let add = { (track: String) in
+            AIDiggerActionRequest(kind: .ytmPlaylistAdd, target: track, playlistID: "PL1")
+        }
+        #expect(policy.authorize(add("t1"), ledger: &ledger) == .allow)
+        #expect(policy.authorize(Self.like("a"), ledger: &ledger) == .allow)
+
+        clock.date = try Self.madrid(2026, 12, 4, 0, 1)
+        #expect(policy.authorize(add("t1"), ledger: &ledger) == .deny(.alreadyInPlaylist))
+        #expect(policy.authorize(add("t2"), ledger: &ledger) == .allow)
+        #expect(policy.authorize(add("t3"), ledger: &ledger) == .deny(.playlistImportCapReached(limit: 2)))
+        #expect(policy.authorize(Self.like("b"), ledger: &ledger) == .allow)
+        #expect(ledger.tracksAdded(toPlaylist: "PL1") == 2)
     }
 
     @Test("Empty targets are denied")

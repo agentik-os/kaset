@@ -164,10 +164,17 @@ public struct AIDiggerActionRequest: Codable, Sendable, Equatable {
         self.subject = subject
     }
 
+    public var trimmedTarget: String {
+        self.target.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public var trimmedPlaylistID: String? {
+        guard let trimmed = self.playlistID?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+
     public var idempotencyKey: String {
-        let trimmedTarget = self.target.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedPlaylist = self.playlistID?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return "\(self.kind.rawValue)|\(trimmedPlaylist)|\(trimmedTarget)"
+        "\(self.kind.rawValue)|\(self.trimmedPlaylistID ?? "")|\(self.trimmedTarget)"
     }
 }
 
@@ -177,6 +184,7 @@ public enum AIDiggerDenial: Codable, Sendable, Equatable {
     case quotaExceeded(AIDiggerQuotaCategory, limit: Int)
     case playlistImportCapReached(limit: Int)
     case alreadyDoneToday
+    case alreadyInPlaylist
     case blockedArtist(String)
     case blockedTag(String)
     case missingTarget
@@ -188,6 +196,7 @@ public enum AIDiggerDenial: Codable, Sendable, Equatable {
         case let .quotaExceeded(category, limit): "daily quota reached for \(category.rawValue) (\(limit))"
         case let .playlistImportCapReached(limit): "playlist import cap reached (\(limit) tracks)"
         case .alreadyDoneToday: "already done today, skipped"
+        case .alreadyInPlaylist: "track already added to this playlist, skipped"
         case let .blockedArtist(artist): "blocked artist \(artist)"
         case let .blockedTag(tag): "blocked tag \(tag)"
         case .missingTarget: "missing target"
@@ -208,7 +217,7 @@ public struct AIDiggerActionLedger: Codable, Sendable, Equatable {
     public private(set) var day: String
     public private(set) var counts: [AIDiggerQuotaCategory: Int]
     public private(set) var keys: Set<String>
-    public private(set) var playlistTracks: [String: Int]
+    public private(set) var playlistTracks: [String: Set<String>]
 
     public init() {
         self.day = ""
@@ -230,21 +239,26 @@ public struct AIDiggerActionLedger: Codable, Sendable, Equatable {
         day == self.day && self.keys.contains(request.idempotencyKey)
     }
 
-    public func tracksAdded(toPlaylist playlistID: String, on day: String) -> Int {
-        day == self.day ? self.playlistTracks[playlistID] ?? 0 : 0
+    public func tracksAdded(toPlaylist playlistID: String) -> Int {
+        self.playlistTracks[playlistID]?.count ?? 0
+    }
+
+    public func playlist(_ playlistID: String, contains track: String) -> Bool {
+        self.playlistTracks[playlistID]?.contains(track) ?? false
     }
 
     public mutating func record(_ request: AIDiggerActionRequest, on day: String) {
         if day != self.day {
-            self = Self()
             self.day = day
+            self.counts = [:]
+            self.keys = []
         }
         guard self.keys.insert(request.idempotencyKey).inserted else { return }
         if let category = request.kind.quotaCategory {
             self.counts[category, default: 0] += 1
         }
-        if request.kind == .ytmPlaylistAdd, let playlistID = request.playlistID {
-            self.playlistTracks[playlistID, default: 0] += 1
+        if request.kind == .ytmPlaylistAdd, let playlistID = request.trimmedPlaylistID {
+            self.playlistTracks[playlistID, default: []].insert(request.trimmedTarget)
         }
     }
 }
@@ -310,10 +324,10 @@ public struct AIDiggerPolicy: Sendable {
         if request.kind.isAlwaysForbidden {
             return .deny(.forbidden(request.kind))
         }
-        if request.target.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if request.trimmedTarget.isEmpty {
             return .deny(.missingTarget)
         }
-        if request.kind == .ytmPlaylistAdd, request.playlistID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+        if request.kind == .ytmPlaylistAdd, request.trimmedPlaylistID == nil {
             return .deny(.missingTarget)
         }
         if let denial = self.configuration.blocklist.denial(for: request.subject) {
@@ -329,9 +343,12 @@ public struct AIDiggerPolicy: Sendable {
                 return .deny(.quotaExceeded(category, limit: limit))
             }
         }
-        if request.kind == .ytmPlaylistAdd, let playlistID = request.playlistID {
+        if request.kind == .ytmPlaylistAdd, let playlistID = request.trimmedPlaylistID {
+            if ledger.playlist(playlistID, contains: request.trimmedTarget) {
+                return .deny(.alreadyInPlaylist)
+            }
             let limit = self.configuration.quotas.playlistTracksPerImport
-            if ledger.tracksAdded(toPlaylist: playlistID, on: day) >= limit {
+            if ledger.tracksAdded(toPlaylist: playlistID) >= limit {
                 return .deny(.playlistImportCapReached(limit: limit))
             }
         }

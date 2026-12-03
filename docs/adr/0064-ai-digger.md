@@ -91,7 +91,7 @@ In the spec and in this table, `DiggerPolicy` names the policy that WP0 builds a
 
   A quota allows exactly its limit, then denies with `quotaExceeded`.
 - **Idempotency.** An action on a target is allowed once per day; the key is the action kind, the playlist and the target. A repeat is denied with `alreadyDoneToday`, so the caller sends no second request. Recording the same request twice counts it once.
-- **No duplicates in any playlist.** The ledger refuses the same track twice in the same playlist on the same day. The `ytm_playlist_add` service (WP2) must also check what the playlist already holds, because the ledger only knows today's actions.
+- **Per-import cap and no duplicates in any playlist.** The ledger keeps the tracks AI Digger added to each playlist, and unlike the daily counts these survive midnight. An import that runs across midnight still stops at 60 tracks, and a track already added to that playlist is denied with `alreadyInPlaylist`. The `ytm_playlist_add` service (WP2) must also check what the playlist already holds, because the ledger only knows AI Digger's own additions.
 - **Blocklist.** Both lists are configurable.
   - Artists default to `David Guetta`. A name matches regardless of case and diacritics, as a whole run of words anywhere in a credit or title: "Sia & David Guetta", "feat. David Guetta", "x", "vs." and comma-separated credits all match, while "Guetta" alone or "David Guettard" do not.
   - Tags default to `big room`, `edm` and `commercial`. Tags match whole, regardless of case and separators: "big-room" matches, "big room house" does not.
@@ -112,8 +112,9 @@ In the spec and in this table, `DiggerPolicy` names the policy that WP0 builds a
 2. missing target
 3. blocklist
 4. idempotency
-5. quota or playlist cap
-6. confirmation
+5. playlist dedupe
+6. quota or playlist cap
+7. confirmation
 
 ### What changes from ADR-0057
 
@@ -146,7 +147,7 @@ In the spec and in this table, `DiggerPolicy` names the policy that WP0 builds a
 ## Consequences
 
 - WP2 must wire the policy and ledger into `DiggerToolbox`. That includes persisting the ledger, Undo for each write kind, and logging every denial in `DiggerActivityLog` and the digging memory.
-- The ledger keys idempotency per day. Never re-adding a track to a playlist across days depends on the playlist service checking the playlist's contents.
+- The ledger keys idempotency per day. Playlist contents are kept across days, but only for tracks AI Digger added itself. Tracks the user added by hand are caught only by the playlist service checking the playlist's contents.
 - Name matching is word-based. A real artist whose name contains a blocked name as whole words is blocked too, which errs on the safe side. The user can edit the list.
 - `auto` mode writes to real accounts without asking. The quotas, the always-forbidden kinds and Undo bound the damage a confused model can do. The deterministic playbook keeps the model from choosing which kind of write to make.
 - Bandcamp, YouTube Music and YouTube response shapes stay undocumented. Every new endpoint in the table (notably `ytm_playlist_add`) is verified with `swift run api-explorer` before a parser is written, as AGENTS.md requires.
