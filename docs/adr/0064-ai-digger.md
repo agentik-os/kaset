@@ -146,8 +146,49 @@ In the spec and in this table, `DiggerPolicy` names the policy that WP0 builds a
 
 ## Consequences
 
-- WP2 must wire the policy and ledger into `DiggerToolbox`. That includes persisting the ledger, Undo for each write kind, and logging every denial in `DiggerActivityLog` and the digging memory.
+- WP2 must wire the policy into `DiggerToolbox`. WP1 built the persistence, audit journal, Undo model and veto list (see "WP1" below); WP2 calls them from the write tools, performs the inverses, and mirrors denials into `DiggerActivityLog` and the digging memory.
 - The ledger keys idempotency per day. Playlist contents are kept across days, but only for tracks AI Digger added itself. Tracks the user added by hand are caught only by the playlist service checking the playlist's contents.
 - Name matching is word-based. A real artist whose name contains a blocked name as whole words is blocked too, which errs on the safe side. The user can edit the list.
 - `auto` mode writes to real accounts without asking. The quotas, the always-forbidden kinds and Undo bound the damage a confused model can do. The deterministic playbook keeps the model from choosing which kind of write to make.
 - Bandcamp, YouTube Music and YouTube response shapes stay undocumented. Every new endpoint in the table (notably `ytm_playlist_add`) is verified with `swift run api-explorer` before a parser is written, as AGENTS.md requires.
+
+## WP1: persistence, audit journal, Undo, learned veto, opt-in guard, pause
+
+WP1 makes the guardrails durable. It changes no tool behaviour and adds no UI: `DiggerToolbox`, the tools, `DiggerPrompts` and the ADR-0057 wishlist confirmation are unchanged. Wiring belongs to WP2.
+
+### Persistence layout
+
+- `AIDiggerPolicyState` (`schemaVersion` 1) holds the `configuration`, the action `ledger`, the `vetoes`, the `audit` journal and the `undo` stack. Every field decodes with a default, so older or partial files load.
+- `AIDiggerPolicyStore` is an actor that owns one state per account key, such as `bandcamp:<fanID>` or `ytm:<accountID>`.
+  - The file name is a safe slug of the key plus an 8-hex FNV-1a hash of the raw key (`bandcamp-123-1a2b3c4d.json`). Keys that slug alike still get different files, and no key can escape the directory.
+  - Writes are atomic and debounced (1 s by default, injectable); `flush()` writes at once.
+  - A file whose `schemaVersion` is newer than the app's loads read-only and is never written back, so a downgrade cannot destroy a newer app's state.
+  - A file that is not valid JSON, or does not decode, is renamed `<name>.corrupt-<yyyyMMdd-HHmmss>.json` (UTC; `-1`, `-2` … when that name exists) and replaced by defaults. It is never deleted. If the rename fails, the store goes read-only rather than overwrite it.
+- In the app, `AIDiggerPolicyService` (`@MainActor @Observable`) keeps one store per account key in `Application Support/Kaset/AIDigger/`. Under unit and UI tests the default directory is `nil` and state stays in memory; tests pass a temporary directory.
+- `DiggerSettings` gains `aiDiggerAutonomy` (default `auto`) and `aiDiggerPaused` (default `false`) in `UserDefaults`. They are the source of truth for those two values: the service copies them into each account's configuration before every evaluation. Quotas, blocklist and time zone live in the per-account file.
+
+### Pause switch
+
+`AIDiggerPolicyConfiguration` gains `isPaused` (default `false`; JSON without it still decodes). While paused, `evaluate` answers `deny(.paused)` for every write, in both modes and even when the user confirmed. Forbidden kinds still answer `forbidden`. Reads and `evaluateSuggestion` are unaffected.
+
+### Audit journal
+
+- `AIDiggerAuditEntry` records an id, a timestamp, the action kind, a subject summary (artist, title, and the target id or URL, as given), the outcome (`allowed`, `denied(reason)`, `executed`, `failed(code)`, `undone`), the origin (the engine or trigger) and an optional note.
+- The type has no field for a request body, cookie, header or token, and a test pins its field list.
+- `AIDiggerAuditLog` keeps the newest 5,000 entries. It filters by date, kind and outcome, summarizes a local day per kind and outcome (`todaySummary`, for the French digest later) and exports tab-separated `lines()`.
+- `AIDiggerPolicyState.evaluate` writes one entry per decision, so every denial lands once with `AIDiggerDenial.logLine` as its note.
+
+### Undo semantics
+
+- Each executed write pushes an `AIDiggerUndoEntry`: the action, its target, and the inverse (`unlikeTrack`, `removeFromWishlist`, `unfollow`, `removeTrackFromPlaylist`, `removeAgentCreatedPlaylist`). It expires after 7 days, and the stack keeps 200 entries.
+- Inverses run only on an explicit user request. They are not agent actions: the policy still denies unlike, unfollow, delete and remove for the agent in both modes.
+- Undo does not refund quota, which prevents like/unlike loops.
+- Undoing an action adds its target to the veto list. Undoing a follow or subscribe also vetoes the artist.
+
+### Learned veto
+
+`AIDiggerVetoList` keeps up to 2,000 targets the user reverted, and later the ones they passed on. Entries are exact ids or URLs, or artists matched the same way as the blocklist. `evaluate` answers `deny(.userVetoed)` for a vetoed target, for any kind and on any day. It runs after the blocklist and before idempotency, so the full order is now: forbidden kind, paused, missing target, blocklist, veto, idempotency, playlist dedupe, quota or playlist cap, confirmation.
+
+### Opt-in guard
+
+`AIDiggerOptInGuard.response(forPrompt:)` returns `.decline` for any email, newsletter, marketing or "keep me updated" consent question. It matches English, French, Spanish, German and Italian phrases, ignoring case and diacritics. Anything else gets `.notAnOptIn`. The response type has no accept case, so any future code path that meets such a prompt can only decline.
