@@ -1,31 +1,79 @@
 import Foundation
 import Observation
 
-actor BandcampForYouBudget {
-    let cap: Int
-    private(set) var used = 0
-    private(set) var isRateLimited = false
+actor BandcampForYouCooldown {
+    static let shared = BandcampForYouCooldown()
+    static let initialDelay: TimeInterval = 30
+    static let maxDelay: TimeInterval = 480
 
-    init(cap: Int = BandcampForYouEngine.requestCap) {
-        self.cap = cap
+    private let clock: @Sendable () -> Date
+    private(set) var until: Date?
+    private(set) var delay: TimeInterval = BandcampForYouCooldown.initialDelay
+
+    init(clock: @escaping @Sendable () -> Date = { Date() }) {
+        self.clock = clock
     }
 
-    func reserve() -> Bool {
-        guard !self.isRateLimited, self.used < self.cap else { return false }
+    var isActive: Bool {
+        self.until.map { self.clock() < $0 } ?? false
+    }
+
+    func noteLimited() {
+        guard !self.isActive else { return }
+        self.until = self.clock().addingTimeInterval(self.delay)
+        self.delay = min(self.delay * 2, Self.maxDelay)
+    }
+
+    func noteSuccess() {
+        guard let until, self.clock() >= until.addingTimeInterval(self.delay) else { return }
+        self.until = nil
+        self.delay = Self.initialDelay
+    }
+}
+
+actor BandcampForYouBudget {
+    let cap: Int
+    let cooldown: BandcampForYouCooldown
+    private(set) var used = 0
+    private(set) var refused = 0
+    private(set) var isRateLimited = false
+
+    init(cap: Int = BandcampForYouEngine.requestCap, cooldown: BandcampForYouCooldown = .shared) {
+        self.cap = cap
+        self.cooldown = cooldown
+    }
+
+    var isExhausted: Bool {
+        self.used >= self.cap
+    }
+
+    var wasExhausted: Bool {
+        self.refused > 0
+    }
+
+    func reserve() async -> Bool {
+        guard !self.isRateLimited else { return false }
+        if await self.cooldown.isActive {
+            self.isRateLimited = true
+            return false
+        }
+        guard self.used < self.cap else {
+            self.refused += 1
+            return false
+        }
         self.used += 1
         return true
     }
 
-    func record(_ error: Error) {
+    func record(_ error: Error) async {
         if case let BandcampError.badResponse(code) = error, code == 429 || code == 503 {
             self.isRateLimited = true
+            await self.cooldown.noteLimited()
         }
     }
 
-    func inheritRateLimit(from other: BandcampForYouBudget) async {
-        if await other.isRateLimited {
-            self.isRateLimited = true
-        }
+    func recordSuccess() async {
+        await self.cooldown.noteSuccess()
     }
 }
 
@@ -70,6 +118,7 @@ final class BandcampForYouModel {
     private(set) var sellers: [BandcampSimilarSeller] = []
     private(set) var pickerItems: [BandcampForYouSeedSource: [BandcampItem]] = [:]
     private(set) var isShuffling = false
+    private(set) var readyGeneration = 0
     var isVisible = false
 
     var currentHero: BandcampForYouPick? {
@@ -96,7 +145,8 @@ final class BandcampForYouModel {
     @ObservationIgnored private var enrichTask: Task<Void, Never>?
     @ObservationIgnored private var lazyTasks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var toastTask: Task<Void, Never>?
-    @ObservationIgnored private var budget = BandcampForYouBudget()
+    @ObservationIgnored private var budget: BandcampForYouBudget
+    @ObservationIgnored private var collectionTask: Task<Void, Never>?
     @ObservationIgnored private var lockedHeroIDs: [String]?
     @ObservationIgnored private var previousHeroID: String?
     @ObservationIgnored private var pendingSnapshot: BandcampForYouSnapshot?
@@ -109,21 +159,25 @@ final class BandcampForYouModel {
     @ObservationIgnored private let listeningLog: BandcampListeningLog
     @ObservationIgnored private let snapshots: BandcampForYouSnapshotStore
     @ObservationIgnored private let account: BandcampAccount
+    @ObservationIgnored private let cooldown: BandcampForYouCooldown
 
     init(
         client: BandcampClient = .shared,
         cache: BandcampForYouCache = .shared,
         store: BandcampForYouStore = BandcampForYouStore(),
-        listeningLog: BandcampListeningLog = BandcampListeningLog(),
+        listeningLog: BandcampListeningLog? = nil,
         snapshots: BandcampForYouSnapshotStore = BandcampForYouSnapshotStore(),
-        account: BandcampAccount? = nil
+        account: BandcampAccount? = nil,
+        cooldown: BandcampForYouCooldown = .shared
     ) {
         self.client = client
         self.cache = cache
         self.store = store
-        self.listeningLog = listeningLog
+        self.listeningLog = listeningLog ?? .shared
         self.snapshots = snapshots
         self.account = account ?? .shared
+        self.cooldown = cooldown
+        self.budget = BandcampForYouBudget(cooldown: cooldown)
         self.options = store.options
     }
 
@@ -238,7 +292,7 @@ final class BandcampForYouModel {
         let value = scope == .release ? pick.id : (pick.artistID ?? pick.id)
         let entry = BandcampForYouHiddenEntry(scope: scope, value: value)
         self.store.hide(entry)
-        let title = scope == .release ? pick.item.title : (pick.item.artist ?? pick.item.title)
+        let title = scope == .release ? pick.item.title : pick.sellerTitle
         self.lastHidden = BandcampForYouHiddenToast(entry: entry, title: title)
         self.recompose()
         self.toastTask?.cancel()
@@ -271,8 +325,12 @@ final class BandcampForYouModel {
 
     func toggleSource(_ source: BandcampForYouSeedSource) {
         var updated = self.options
-        updated.record = nil
-        if let index = updated.sources.firstIndex(of: source) {
+        if updated.record != nil {
+            updated.record = nil
+            if !updated.sources.contains(source) {
+                updated.sources.append(source)
+            }
+        } else if let index = updated.sources.firstIndex(of: source) {
             guard updated.sources.count > 1 else { return }
             updated.sources.remove(at: index)
         } else {
@@ -288,12 +346,7 @@ final class BandcampForYouModel {
         self.lazy.newForYou = nil
         self.lazyTasks[BandcampForYouLazyPools.newForYouID]?.cancel()
         self.lazyTasks[BandcampForYouLazyPools.newForYouID] = nil
-        let budget = BandcampForYouBudget(cap: 1)
-        let cycle = self.budget
-        self.loadSection(BandcampForYouLazyPools.newForYouID) {
-            await budget.inheritRateLimit(from: cycle)
-            return budget
-        }
+        self.loadSection(BandcampForYouLazyPools.newForYouID)
     }
 
     func isPlayingPreview(of pick: BandcampForYouPick) -> Bool {
@@ -302,7 +355,7 @@ final class BandcampForYouModel {
         if let preview = pick.preview, preview.id == current.id {
             return true
         }
-        return current.albumURL.map { url in pick.urlKeys.contains(BandcampListeningLog.key(for: url)) } ?? false
+        return current.albumURL.map { url in pick.urlKeys.contains(BandcampForYouKey.url(url)) } ?? false
     }
 
     func togglePreview(_ pick: BandcampForYouPick, in picks: [BandcampForYouPick]? = nil) {
@@ -374,16 +427,18 @@ final class BandcampForYouModel {
             if self.options.range != .latest || self.options.effectiveSources.contains(.followed) {
                 self.startLoad(background: false)
             } else {
-                self.lazy.detour = nil
+                self.resetLazy(BandcampForYouLazyPools.detourID)
                 self.restartBudget()
+                self.readyGeneration += 1
                 self.recompose()
             }
             return
         }
         if old.vinylOnly != self.options.vinylOnly || old.freshness != self.options.freshness {
             if old.vinylOnly != self.options.vinylOnly {
-                self.lazy.detour = nil
-                self.lazy.newForYou = nil
+                self.resetLazy(BandcampForYouLazyPools.detourID)
+                self.resetLazy(BandcampForYouLazyPools.newForYouID)
+                self.readyGeneration += 1
             }
             self.recompose()
             self.enrichMoreIfNeeded()
@@ -393,12 +448,59 @@ final class BandcampForYouModel {
             self.heroIndex = 0
         }
         self.recompose()
+        self.ensureCollectionHosts()
         self.loadModePool()
     }
 
+    private func resetLazy(_ id: String) {
+        self.lazyTasks[id]?.cancel()
+        self.lazyTasks[id] = nil
+        self.lazy.loading.remove(id)
+        switch id {
+        case BandcampForYouLazyPools.deeperID: self.lazy.deeper = nil
+        case BandcampForYouLazyPools.backInTimeID: self.lazy.backInTime = nil
+        case BandcampForYouLazyPools.detourID: self.lazy.detour = nil
+        case BandcampForYouLazyPools.newForYouID: self.lazy.newForYou = nil
+        default: break
+        }
+    }
+
     private func restartBudget() {
-        self.budget = BandcampForYouBudget()
+        self.budget = BandcampForYouBudget(
+            cap: BandcampForYouEngine.requestPlan(options: self.options).base,
+            cooldown: self.cooldown
+        )
         self.notice = nil
+    }
+
+    private func markReady() {
+        self.phase = .ready
+        self.readyGeneration += 1
+    }
+
+    private func ensureCollectionHosts() {
+        guard self.options.newNamesOnly, self.fanID != nil, self.pickerItems[.purchases] == nil, self.collectionTask == nil else {
+            return
+        }
+        let generation = self.generation
+        self.collectionTask = Task {
+            await self.loadPickerItems(.purchases)
+            guard self.generation == generation else { return }
+            self.collectionTask = nil
+            self.recompose()
+        }
+    }
+
+    private func registerHeardRefs() {
+        self.listeningLog.register(self.pool.compactMap { pick in
+            pick.item.tralbumKey.map { BandcampReleaseRef(key: $0, url: pick.item.url) }
+        })
+    }
+
+    private func failureMessage(rateLimited: Bool) -> String {
+        rateLimited
+            ? String(localized: "Bandcamp is slowing down requests. Try again in a minute.")
+            : String(localized: "Could not reach Bandcamp.")
     }
 
     private func clearState() {
@@ -411,6 +513,8 @@ final class BandcampForYouModel {
             task.cancel()
         }
         self.lazyTasks = [:]
+        self.collectionTask?.cancel()
+        self.collectionTask = nil
         self.pool = []
         self.lazy = BandcampForYouLazyPools()
         self.seedTags = []
@@ -510,7 +614,8 @@ final class BandcampForYouModel {
             self.seeds = seeds
         }
         guard !seeds.isEmpty else {
-            self.finishEmpty(failed: !sources.isEmpty && libraryFailures == sources.count, background: background)
+            let failed = !sources.isEmpty && libraryFailures == sources.count
+            await self.finishEmpty(failed: failed, rateLimited: budget.isRateLimited, background: background)
             return
         }
 
@@ -543,9 +648,20 @@ final class BandcampForYouModel {
             }
         })
         guard self.generation == generation, !Task.isCancelled else { return }
+        if albums.isEmpty {
+            let rateLimited = await budget.isRateLimited
+            guard self.generation == generation, !background else { return }
+            let message = self.failureMessage(rateLimited: rateLimited)
+            self.notice = message
+            self.phase = .failed(message)
+            self.updatedAt = Date()
+            return
+        }
 
         let (merged, tags, raw) = Self.merge(seeds: seeds, albums: albums)
-        let enriched = await self.enrich(merged, options: options, budget: budget)
+        let plan = BandcampForYouEngine.requestPlan(options: options)
+        let extra = BandcampForYouEngine.needsMoreEnrichment(options: options) ? BandcampForYouBudget(cap: BandcampForYouEngine.enrichmentCap, cooldown: self.cooldown) : nil
+        let enriched = await self.enrich(merged, options: options, firstBatch: plan.details, budget: budget, extra: extra)
         guard self.generation == generation, !Task.isCancelled else { return }
 
         let now = Date()
@@ -557,7 +673,8 @@ final class BandcampForYouModel {
             seeds: seeds,
             pool: enriched,
             heroIDs: [],
-            seedTags: tags
+            seedTags: tags,
+            recommendations: raw
         )
         if background, !self.pool.isEmpty {
             self.pendingSnapshot = snapshot
@@ -576,22 +693,31 @@ final class BandcampForYouModel {
         }
         self.lazy = BandcampForYouLazyPools()
         self.updatedAt = now
-        self.phase = .ready
+        self.markReady()
         self.recompose()
         self.updateSellers()
+        self.registerHeardRefs()
         await self.updateNotice()
+        if let extra {
+            await self.updateNotice(budget: extra)
+        }
         var saved = snapshot
         saved.heroIDs = self.hero.map(\.id)
         try? self.snapshots.save(saved)
+        self.ensureCollectionHosts()
         self.loadModePool()
     }
 
-    private func finishEmpty(failed: Bool, background: Bool) {
+    private func finishEmpty(failed: Bool, rateLimited: Bool, background: Bool) {
         guard !background else { return }
         self.pool = []
         self.lazy = BandcampForYouLazyPools()
         self.recompose()
-        self.phase = failed ? .failed(String(localized: "Could not reach Bandcamp.")) : .ready
+        if failed {
+            self.phase = .failed(self.failureMessage(rateLimited: rateLimited))
+        } else {
+            self.markReady()
+        }
         self.updatedAt = Date()
     }
 
@@ -642,19 +768,27 @@ final class BandcampForYouModel {
     private func enrich(
         _ pool: [BandcampForYouPick],
         options: BandcampForYouOptions,
-        budget: BandcampForYouBudget
+        firstBatch: Int,
+        budget: BandcampForYouBudget,
+        extra: BandcampForYouBudget?
     ) async -> [BandcampForYouPick] {
         let client = self.client
         let cache = self.cache
         var current = pool
         var attempted = Set<String>()
+        var pass = 0
         while !Task.isCancelled {
+            let batch = pass == 0 ? firstBatch : BandcampForYouEngine.detailsBatch
+            let spend = pass == 0 ? budget : (extra ?? budget)
             let ranked = BandcampForYouEngine.rank(current, mode: .mix, shuffleSeed: options.shuffleSeed)
-            let targets = BandcampForYouEngine.enrichmentTargets(ranked, alreadyEnriched: attempted)
-            guard !targets.isEmpty else { break }
+            let targets = BandcampForYouEngine.enrichmentTargets(ranked, alreadyEnriched: attempted, batch: batch)
+            if targets.isEmpty, batch > 0 {
+                break
+            }
+            pass += 1
             let details = await self.concurrentMap(targets) { pick -> BandcampTralbumDetails? in
                 guard let artistID = pick.artistID, let bandID = Int64(artistID) else { return nil }
-                return await Self.fetchDetails(bandID: bandID, key: pick.id, client: client, cache: cache, budget: budget)
+                return await Self.fetchDetails(bandID: bandID, key: pick.id, client: client, cache: cache, budget: spend)
             }
             var indexByID: [String: Int] = [:]
             for (index, pick) in current.enumerated() {
@@ -666,9 +800,11 @@ final class BandcampForYouModel {
                     current[index] = current[index].applying(value)
                 }
             }
-            guard BandcampForYouEngine.needsMoreEnrichment(options: options),
+            guard let extra,
+                  BandcampForYouEngine.needsMoreEnrichment(options: options),
                   attempted.count < BandcampForYouEngine.detailsCap,
-                  !(await budget.isRateLimited)
+                  !(await extra.isRateLimited),
+                  !(await extra.isExhausted)
             else { break }
             var context = self.filterContext()
             context.options = options
@@ -687,14 +823,20 @@ final class BandcampForYouModel {
         guard visible.count < BandcampForYouEngine.detailsBatch else { return }
         let generation = self.generation
         let options = self.options
-        let budget = self.budget
+        let budget = BandcampForYouBudget(cap: BandcampForYouEngine.enrichmentCap, cooldown: self.cooldown)
         self.enrichTask?.cancel()
         self.enrichTask = Task {
-            let enriched = await self.enrich(self.pool, options: options, budget: budget)
+            let enriched = await self.enrich(
+                self.pool,
+                options: options,
+                firstBatch: BandcampForYouEngine.detailsBatch,
+                budget: budget,
+                extra: budget
+            )
             guard self.generation == generation, !Task.isCancelled else { return }
             self.pool = enriched
             self.recompose()
-            await self.updateNotice()
+            await self.updateNotice(budget: budget)
             self.enrichTask = nil
         }
     }
@@ -718,16 +860,15 @@ final class BandcampForYouModel {
         }
     }
 
-    private func loadSection(_ id: String, budgetProvider: (@Sendable () async -> BandcampForYouBudget)? = nil) {
+    private func loadSection(_ id: String) {
         guard self.fanID != nil, self.phase == .ready, !self.pool.isEmpty,
               self.lazyTasks[id] == nil, !self.isLoaded(id)
         else { return }
         let generation = self.generation
         self.lazy.loading.insert(id)
         self.recompose()
-        let cycle = self.budget
+        let budget = BandcampForYouBudget(cap: BandcampForYouEngine.lazyCap(id), cooldown: self.cooldown)
         self.lazyTasks[id] = Task {
-            let budget = await budgetProvider?() ?? cycle
             await self.fetchLazy(id, budget: budget)
             guard self.generation == generation else { return }
             self.lazy.loading.remove(id)
@@ -761,7 +902,14 @@ final class BandcampForYouModel {
             }
             var deeper = BandcampForYouEngine.deeperPicks(hops, existing: poolIDs.union(seedKeys))
             if BandcampForYouEngine.needsMoreEnrichment(options: options) {
-                deeper = await self.enrich(deeper, options: options, budget: budget)
+                let details = BandcampForYouBudget(cap: BandcampForYouEngine.detailsBatch, cooldown: self.cooldown)
+                deeper = await self.enrich(
+                    deeper,
+                    options: options,
+                    firstBatch: BandcampForYouEngine.detailsBatch,
+                    budget: details,
+                    extra: nil
+                )
             }
             guard self.generation == generation else { return }
             self.lazy.deeper = deeper
@@ -891,9 +1039,11 @@ final class BandcampForYouModel {
     }
 
     private func updateNotice(budget: BandcampForYouBudget? = nil) async {
-        let limited = await (budget ?? self.budget).isRateLimited
-        if limited {
+        let budget = budget ?? self.budget
+        if await budget.isRateLimited {
             self.notice = String(localized: "Bandcamp is slowing down requests. Showing what was found so far.")
+        } else if await budget.wasExhausted, self.notice == nil {
+            self.notice = String(localized: "Reached the request limit for this load. Refresh to load more.")
         }
     }
 
@@ -905,11 +1055,16 @@ final class BandcampForYouModel {
         self.lazy = BandcampForYouLazyPools()
         self.lockedHeroIDs = snapshot.heroIDs.isEmpty ? nil : snapshot.heroIDs
         self.updatedAt = snapshot.createdAt
-        self.phase = .ready
+        if let records = snapshot.recommendations {
+            self.rawRecommendations = records.map(\.recommendation)
+        }
+        self.markReady()
         self.recompose()
         if !self.rawRecommendations.isEmpty {
             self.updateSellers()
         }
+        self.registerHeardRefs()
+        self.ensureCollectionHosts()
     }
 
     private func filterContext() -> BandcampForYouFilterContext {
@@ -919,7 +1074,7 @@ final class BandcampForYouModel {
             wishlistKeys: self.account.wishlistKeys,
             followingKeys: self.account.followingKeys,
             collectionHosts: Set((self.pickerItems[.purchases] ?? []).compactMap { $0.url.host()?.lowercased() }),
-            heardKeys: self.options.hideHeard ? self.listeningLog.keys : [],
+            heardKeys: self.options.hideHeard ? Set(self.listeningLog.entries.keys) : [],
             hiddenReleases: self.store.hiddenReleaseKeys,
             hiddenArtists: self.store.hiddenArtistIDs,
             now: Date()
@@ -970,6 +1125,7 @@ final class BandcampForYouModel {
         guard await budget.reserve() else { return nil }
         do {
             let items = try await client.library(kind, fanID: fanID, count: count).items
+            await budget.recordSuccess()
             await cache.store(library: items, for: key)
             return items
         } catch {
@@ -990,6 +1146,7 @@ final class BandcampForYouModel {
         guard await budget.reserve() else { return nil }
         do {
             let album = try await client.album(at: url)
+            await budget.recordSuccess()
             await cache.store(album: album, for: url)
             return album
         } catch {
@@ -1010,6 +1167,7 @@ final class BandcampForYouModel {
         guard await budget.reserve() else { return nil }
         do {
             let band = try await client.band(at: url)
+            await budget.recordSuccess()
             await cache.store(band: band, for: url)
             return band
         } catch {
@@ -1031,6 +1189,7 @@ final class BandcampForYouModel {
         guard await budget.reserve() else { return nil }
         do {
             let details = try await client.forYouDetails(bandID: bandID, tralbumKey: key)
+            await budget.recordSuccess()
             await cache.store(details: details)
             return details
         } catch {
@@ -1051,6 +1210,7 @@ final class BandcampForYouModel {
         guard await budget.reserve() else { return nil }
         do {
             let entries = try await client.discography(bandID: bandID)
+            await budget.recordSuccess()
             await cache.store(discography: entries, for: bandID)
             return entries
         } catch {
@@ -1081,6 +1241,7 @@ final class BandcampForYouModel {
                 slice: slice,
                 size: BandcampForYouEngine.discoverSize
             )
+            await budget.recordSuccess()
             await cache.store(discover: picks, for: key)
             return picks
         } catch {

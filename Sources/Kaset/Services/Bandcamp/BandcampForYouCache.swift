@@ -62,23 +62,23 @@ actor BandcampForYouCache {
     }
 
     func album(_ url: URL) -> BandcampAlbum? {
-        self.albums.value(for: BandcampListeningLog.key(for: url), now: self.clock())?.value
+        self.albums.value(for: BandcampForYouKey.url(url), now: self.clock())?.value
     }
 
     func hasAlbum(_ url: URL) -> Bool {
-        self.albums.contains(BandcampListeningLog.key(for: url), now: self.clock())
+        self.albums.contains(BandcampForYouKey.url(url), now: self.clock())
     }
 
     func store(album: BandcampAlbum, for url: URL) {
-        self.albums.set(album, for: BandcampListeningLog.key(for: url), now: self.clock())
+        self.albums.set(album, for: BandcampForYouKey.url(url), now: self.clock())
     }
 
     func band(_ url: URL) -> BandcampBand? {
-        self.bands.value(for: BandcampListeningLog.key(for: url), now: self.clock())?.value
+        self.bands.value(for: BandcampForYouKey.url(url), now: self.clock())?.value
     }
 
     func store(band: BandcampBand, for url: URL) {
-        self.bands.set(band, for: BandcampListeningLog.key(for: url), now: self.clock())
+        self.bands.set(band, for: BandcampForYouKey.url(url), now: self.clock())
     }
 
     func details(_ key: String) -> BandcampTralbumDetails? {
@@ -147,6 +147,7 @@ actor BandcampForYouCache {
 struct BandcampForYouSnapshot: Codable, Equatable, Sendable {
     static let schemaVersion = 1
     static let maxPicks = 150
+    static let maxRecommendations = 200
 
     var schemaVersion = Self.schemaVersion
     let fanID: Int64
@@ -156,6 +157,28 @@ struct BandcampForYouSnapshot: Codable, Equatable, Sendable {
     let pool: [PickRecord]
     var heroIDs: [String]
     let seedTags: [[BandcampForYouTag]]
+    var recommendations: [RecommendationRecord]?
+
+    struct RecommendationRecord: Codable, Equatable, Sendable {
+        let item: ItemRecord
+        let artistID: String?
+
+        init(_ recommendation: BandcampRecommendation) {
+            self.item = ItemRecord(recommendation.item)
+            self.artistID = recommendation.artistID
+        }
+
+        var recommendation: BandcampRecommendation {
+            BandcampRecommendation(
+                item: self.item.item,
+                artistID: self.artistID,
+                supportersText: nil,
+                comment: nil,
+                commentAuthor: nil,
+                previewTrack: nil
+            )
+        }
+    }
 
     struct ItemRecord: Codable, Equatable, Sendable {
         let id: String
@@ -268,6 +291,7 @@ struct BandcampForYouSnapshot: Codable, Equatable, Sendable {
         let tags: [BandcampForYouTag]
         let hasDetails: Bool
         let resolvedURL: URL?
+        let sellerName: String?
 
         init(_ pick: BandcampForYouPick) {
             self.id = pick.id
@@ -290,6 +314,7 @@ struct BandcampForYouSnapshot: Codable, Equatable, Sendable {
             self.tags = pick.tags
             self.hasDetails = pick.hasDetails
             self.resolvedURL = pick.resolvedURL
+            self.sellerName = pick.sellerName
         }
 
         var pick: BandcampForYouPick {
@@ -315,6 +340,7 @@ struct BandcampForYouSnapshot: Codable, Equatable, Sendable {
             pick.tags = self.tags
             pick.hasDetails = self.hasDetails
             pick.resolvedURL = self.resolvedURL
+            pick.sellerName = self.sellerName
             return pick
         }
     }
@@ -326,7 +352,8 @@ struct BandcampForYouSnapshot: Codable, Equatable, Sendable {
         seeds: [BandcampForYouSeed],
         pool: [BandcampForYouPick],
         heroIDs: [String],
-        seedTags: [[BandcampForYouTag]] = []
+        seedTags: [[BandcampForYouTag]] = [],
+        recommendations: [BandcampRecommendation] = []
     ) {
         self.fanID = fanID
         self.createdAt = createdAt
@@ -335,6 +362,9 @@ struct BandcampForYouSnapshot: Codable, Equatable, Sendable {
         self.pool = pool.prefix(Self.maxPicks).map(PickRecord.init)
         self.heroIDs = heroIDs
         self.seedTags = seedTags
+        self.recommendations = recommendations.isEmpty
+            ? nil
+            : recommendations.prefix(Self.maxRecommendations).map(RecommendationRecord.init)
     }
 }
 

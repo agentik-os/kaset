@@ -959,7 +959,6 @@
 "From" = "From";
 "Hidden. Undo" = "Hidden. Undo";
 "Hide my wishlist" = "Hide my wishlist";
-"Hide this artist" = "Hide this artist";
 "Hide what I own" = "Hide what I own";
 "Hide what I've heard" = "Hide what I've heard";
 "Last 3 months" = "Last 3 months";
@@ -1011,3 +1010,6 @@
 "Source: %@" = "Source: %@";
 "Tagged %@, a tag that keeps coming up next to your %@ records" = "Tagged %@, a tag that keeps coming up next to your %@ records";
 "Updated %@" = "Updated %@";
+"Bandcamp is slowing down requests. Try again in a minute." = "Bandcamp is slowing down requests. Try again in a minute.";
+"Reached the request limit for this load. Refresh to load more." = "Reached the request limit for this load. Refresh to load more.";
+"Hide this artist or label" = "Hide this artist or label";

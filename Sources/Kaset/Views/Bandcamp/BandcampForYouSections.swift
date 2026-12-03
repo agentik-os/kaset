@@ -10,7 +10,7 @@ struct BandcampForYouSectionView: View {
         switch self.section.state {
         case .idle, .loading:
             BandcampForYouShelfPlaceholder(title: self.section.title)
-                .task(id: self.section.id) {
+                .task(id: "\(self.section.id)-\(self.model.readyGeneration)") {
                     self.model.ensureLazySection(self.section)
                 }
         case .empty:
@@ -132,7 +132,7 @@ struct BandcampForYouChipsRow: View {
                     let isActive = (self.model.activeChip ?? self.model.chips.first) == tag
                     Button(tag.name) {
                         if NSEvent.modifierFlags.contains(.command) {
-                            BandcampNavigator.shared.show(.tag(tag.bandcampTag))
+                            BandcampNavigator.shared.push(.tag(tag.bandcampTag))
                         } else {
                             self.model.selectChip(tag)
                         }

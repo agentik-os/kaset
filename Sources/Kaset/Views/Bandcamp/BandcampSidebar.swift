@@ -80,6 +80,7 @@ struct BandcampSidebar: View {
         .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 300)
         .task {
             BandcampAccount.shared.restore()
+            BandcampListeningLog.shared.startAutoHeard()
         }
     }
 

@@ -198,7 +198,7 @@ struct BandcampForYouEngineTests {
             $0.wishlistKeys = ["a2"]
         } == ["a1", "a3", "a4"])
         #expect(ids { $0.options.hideHeard = true
-            $0.heardKeys = ["label3.bandcamp.com/album/record-3"]
+            $0.heardKeys = ["u:label3.bandcamp.com/album/record-3"]
         } == ["a1", "a2", "a4"])
         #expect(ids { $0.options.hideHeard = true
             $0.ownedKeys = ["a4"]
@@ -285,5 +285,41 @@ struct BandcampForYouEngineTests {
         record.record = BandcampForYouRecordSeed(item: Self.item(1))
         #expect(BandcampForYouEngine.requestPlan(options: record).library == 0)
         #expect(BandcampForYouEngine.requestPlan(options: record).seedAlbums == 1)
+    }
+
+    @Test("Every option set fits the cap, and filter enrichment has its own sub-budget")
+    func requestPlanFitsEveryOptionSet() {
+        let sourceSets: [[BandcampForYouSeedSource]] = [
+            [.purchases], [.wishlist], [.followed], [.purchases, .wishlist],
+            [.purchases, .followed], [.wishlist, .followed], [.purchases, .wishlist, .followed],
+        ]
+        for sources in sourceSets {
+            for vinylOnly in [false, true] {
+                for freshness in BandcampForYouFreshness.allCases {
+                    for hasRecord in [false, true] {
+                        var options = BandcampForYouOptions()
+                        options.sources = sources
+                        options.vinylOnly = vinylOnly
+                        options.freshness = freshness
+                        options.record = hasRecord ? BandcampForYouRecordSeed(item: Self.item(1)) : nil
+                        let plan = BandcampForYouEngine.requestPlan(options: options)
+                        #expect(plan.total <= BandcampForYouEngine.requestCap)
+                        #expect(plan.details > 0)
+                        let needsMore = vinylOnly || freshness != .any
+                        #expect(plan.enrichment == (needsMore ? BandcampForYouEngine.enrichmentCap : 0))
+                        #expect(plan.details + plan.enrichment <= BandcampForYouEngine.detailsCap)
+                    }
+                }
+            }
+        }
+        var followed = BandcampForYouOptions()
+        followed.sources = [.purchases, .wishlist, .followed]
+        followed.vinylOnly = true
+        let plan = BandcampForYouEngine.requestPlan(options: followed)
+        #expect(plan.library == 3)
+        #expect(plan.followedBands == 3)
+        #expect(plan.seedAlbums == 8)
+        #expect(plan.details == 8)
+        #expect(plan.total == BandcampForYouEngine.requestCap)
     }
 }

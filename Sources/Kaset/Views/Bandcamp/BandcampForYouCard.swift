@@ -138,7 +138,7 @@ struct BandcampForYouPickMenu: View {
         Button(String(localized: "Not for me"), systemImage: "hand.thumbsdown") {
             self.model.hide(self.pick, scope: .release)
         }
-        Button(String(localized: "Hide this artist"), systemImage: "person.crop.circle.badge.xmark") {
+        Button(String(localized: "Hide this artist or label"), systemImage: "person.crop.circle.badge.xmark") {
             self.model.hide(self.pick, scope: .artist)
         }
         .disabled(self.pick.artistID == nil)

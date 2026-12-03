@@ -84,7 +84,6 @@ final class BandcampAccount {
         self.client.setCookieHeader(nil)
         self.state = .signedOut
         self.clearLibrary()
-        BandcampForYouModel.shared.reset()
     }
 
     func isWishlisted(_ album: BandcampAlbum) -> Bool {
@@ -140,5 +139,6 @@ final class BandcampAccount {
         self.collectionKeys = []
         self.followingKeys = []
         self.libraryRevision += 1
+        BandcampForYouModel.shared.reset()
     }
 }

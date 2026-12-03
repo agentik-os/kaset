@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Kaset
 
-@Suite("Bandcamp For you store and listening log", .serialized)
+@Suite("Bandcamp For you store", .serialized)
 struct BandcampForYouStoreTests {
     private static func withDefaults(_ body: (UserDefaults) throws -> Void) rethrows {
         let suite = "BandcampForYouStoreTests-\(UUID().uuidString)"
@@ -65,23 +65,6 @@ struct BandcampForYouStoreTests {
             #expect(store.hiddenEntries.count == BandcampForYouStore.maxHiddenEntries)
             #expect(!store.hiddenReleaseKeys.contains("a0"))
             #expect(store.hiddenReleaseKeys.contains("a\(BandcampForYouStore.maxHiddenEntries + 4)"))
-        }
-    }
-
-    @Test("The listening log keys by host and path, ignores the query and keeps the newest entries")
-    func listeningLog() throws {
-        try Self.withDefaults { defaults in
-            let log = BandcampListeningLog(defaults: defaults)
-            let url = try #require(URL(string: "https://Kolter.bandcamp.com/album/hooked-ep/?from=discover"))
-            log.markHeard(url)
-            #expect(log.contains(try #require(URL(string: "https://kolter.bandcamp.com/album/hooked-ep"))))
-            #expect(log.keys == ["kolter.bandcamp.com/album/hooked-ep"])
-            for index in 0 ..< BandcampListeningLog.maxEntries + 3 {
-                log.markHeard(try #require(URL(string: "https://x.bandcamp.com/album/\(index)")))
-            }
-            #expect(log.entries.count == BandcampListeningLog.maxEntries)
-            #expect(!log.keys.contains("kolter.bandcamp.com/album/hooked-ep"))
-            #expect(log.entries.last == "x.bandcamp.com/album/\(BandcampListeningLog.maxEntries + 2)")
         }
     }
 }

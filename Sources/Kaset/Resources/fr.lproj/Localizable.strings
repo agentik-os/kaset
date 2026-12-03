@@ -961,7 +961,6 @@
 "From" = "À partir de";
 "Hidden. Undo" = "Masqué. Annuler";
 "Hide my wishlist" = "Masquer ma wishlist";
-"Hide this artist" = "Masquer cet artiste";
 "Hide what I own" = "Masquer ce que je possède";
 "Hide what I've heard" = "Masquer ce que j'ai écouté";
 "Last 3 months" = "Depuis 3 mois";
@@ -1013,3 +1012,6 @@
 "Source: %@" = "Source : %@";
 "Tagged %@, a tag that keeps coming up next to your %@ records" = "Tagué %1$@, un tag qui revient souvent à côté de vos disques %2$@";
 "Updated %@" = "Mis à jour %@";
+"Bandcamp is slowing down requests. Try again in a minute." = "Bandcamp ralentit les requêtes. Réessaie dans une minute.";
+"Reached the request limit for this load. Refresh to load more." = "Limite de requêtes atteinte pour ce chargement. Actualise pour en charger plus.";
+"Hide this artist or label" = "Masquer cet artiste ou ce label";

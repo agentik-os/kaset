@@ -21,7 +21,7 @@ final class BandcampNavigator {
         return true
     }
 
-    func show(_ route: BandcampRoute) {
+    func push(_ route: BandcampRoute) {
         self.pendingRoute = route
         self.requestID += 1
     }

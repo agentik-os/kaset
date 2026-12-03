@@ -12572,6 +12572,112 @@
         }
       }
     },
+    "Bandcamp is slowing down requests. Try again in a minute.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandcamp ralentit les requêtes. Réessaie dans une minute."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bandcamp is slowing down requests. Try again in a minute."
+          }
+        }
+      }
+    },
     "Bandcamp refused the request.": {
       "localizations": {
         "ar": {
@@ -38155,108 +38261,108 @@
         }
       }
     },
-    "Hide this artist": {
+    "Hide this artist or label": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masquer cet artiste"
+            "value": "Masquer cet artiste ou ce label"
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hide this artist"
+            "value": "Hide this artist or label"
           }
         }
       }
@@ -72448,6 +72554,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Range"
+          }
+        }
+      }
+    },
+    "Reached the request limit for this load. Refresh to load more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de requêtes atteinte pour ce chargement. Actualise pour en charger plus."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reached the request limit for this load. Refresh to load more."
           }
         }
       }

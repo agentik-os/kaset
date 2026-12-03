@@ -64,6 +64,7 @@ struct BandcampForYouRequestPlan: Equatable, Sendable {
     var backInTime = 0
     var detour = 0
     var newForYou = 0
+    var enrichment = 0
 
     var base: Int {
         self.library + self.followedBands + self.seedAlbums + self.details
@@ -107,6 +108,7 @@ enum BandcampForYouEngine {
     static let moreLimit = 36
     static let detailsBatch = 12
     static let detailsCap = 36
+    static let enrichmentCap = 24
     static let requestCap = 40
     static let deeperHops = 4
     static let backInTimeArtists = 4
@@ -331,7 +333,7 @@ enum BandcampForYouEngine {
         if options.hideWishlisted, context.wishlistKeys.contains(pick.id) {
             return false
         }
-        if options.hideHeard, owned || !pick.urlKeys.isDisjoint(with: context.heardKeys) {
+        if options.hideHeard, owned || context.heardKeys.contains(pick.id) || !pick.heardAliases.isDisjoint(with: context.heardKeys) {
             return false
         }
         if context.hiddenReleases.contains(pick.id) {
@@ -679,6 +681,16 @@ enum BandcampForYouEngine {
         return hero
     }
 
+    static func lazyCap(_ id: String) -> Int {
+        switch id {
+        case BandcampForYouLazyPools.deeperID: Self.deeperHops
+        case BandcampForYouLazyPools.backInTimeID: Self.backInTimeArtists + Self.backInTimeDetails
+        case BandcampForYouLazyPools.detourID: Self.detourTagCount
+        case BandcampForYouLazyPools.newForYouID: 1
+        default: 0
+        }
+    }
+
     static func requestPlan(
         options: BandcampForYouOptions,
         cached: BandcampForYouCacheState = .cold
@@ -688,7 +700,14 @@ enum BandcampForYouEngine {
         let followed = options.record == nil && sources.contains(.followed) ? Self.maxFollowedSeeds : 0
         let releaseSeeds = options.record == nil ? Self.releaseSeedCount(followedCount: followed) : 1
         let seedAlbums = releaseSeeds + followed
-        let details = Self.needsMoreEnrichment(options: options) ? Self.detailsCap : Self.detailsBatch
+        let lazy = [
+            BandcampForYouLazyPools.deeperID,
+            BandcampForYouLazyPools.backInTimeID,
+            BandcampForYouLazyPools.detourID,
+            BandcampForYouLazyPools.newForYouID,
+        ].map(Self.lazyCap).reduce(0, +)
+        let details = max(min(Self.detailsBatch, Self.requestCap - lazy - libraryCalls - followed - seedAlbums), 0)
+        let enrichment = Self.needsMoreEnrichment(options: options) ? Self.enrichmentCap : 0
         func remaining(_ needed: Int, _ have: Int) -> Int {
             max(needed - have, 0)
         }
@@ -697,10 +716,11 @@ enum BandcampForYouEngine {
             followedBands: remaining(followed, cached.followedBands),
             seedAlbums: remaining(seedAlbums, cached.seedAlbums),
             details: remaining(details, cached.details),
-            deeper: remaining(Self.deeperHops, cached.deeper),
-            backInTime: remaining(Self.backInTimeArtists + Self.backInTimeDetails, cached.backInTime),
-            detour: remaining(Self.detourTagCount, cached.detour),
-            newForYou: remaining(1, cached.newForYou)
+            deeper: remaining(Self.lazyCap(BandcampForYouLazyPools.deeperID), cached.deeper),
+            backInTime: remaining(Self.lazyCap(BandcampForYouLazyPools.backInTimeID), cached.backInTime),
+            detour: remaining(Self.lazyCap(BandcampForYouLazyPools.detourID), cached.detour),
+            newForYou: remaining(Self.lazyCap(BandcampForYouLazyPools.newForYouID), cached.newForYou),
+            enrichment: remaining(enrichment, cached.details)
         )
     }
 }

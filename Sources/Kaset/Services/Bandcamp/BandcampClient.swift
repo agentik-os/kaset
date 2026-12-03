@@ -30,8 +30,10 @@ final class BandcampClient: Sendable {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
     private let logger = DiagnosticsLogger.api
     private let cookieHeader = Mutex<String?>(nil)
+    private let limiter: BandcampRequestLimiter
 
-    init(session: URLSession? = nil) {
+    init(session: URLSession? = nil, limiter: BandcampRequestLimiter = .shared) {
+        self.limiter = limiter
         if let session {
             self.session = session
         } else {
@@ -247,7 +249,7 @@ final class BandcampClient: Sendable {
             self.attachCookies(to: &request)
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let (data, response) = try await self.session.data(for: request)
+        let (data, response) = try await self.limitedData(for: request)
         try Self.check(response)
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw BandcampError.parse("JSON")
@@ -259,9 +261,16 @@ final class BandcampClient: Sendable {
         var request = URLRequest(url: url)
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         self.attachCookies(to: &request)
-        let (data, response) = try await self.session.data(for: request)
+        let (data, response) = try await self.limitedData(for: request)
         try Self.check(response)
         return String(decoding: data, as: UTF8.self)
+    }
+
+    private func limitedData(for request: URLRequest) async throws -> (Data, URLResponse) {
+        let session = self.session
+        return try await self.limiter.perform {
+            try await session.data(for: request)
+        }
     }
 
     private func attachCookies(to request: inout URLRequest) {

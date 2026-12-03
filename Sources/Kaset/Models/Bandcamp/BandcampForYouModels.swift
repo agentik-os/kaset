@@ -1,5 +1,19 @@
 import Foundation
 
+enum BandcampForYouKey {
+    static func url(_ url: URL) -> String {
+        let host = url.host()?.lowercased() ?? ""
+        let path = url.path().trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return path.isEmpty ? host : "\(host)/\(path)"
+    }
+
+    static func heardAlias(_ url: URL) -> String {
+        let host = url.host()?.lowercased() ?? ""
+        let path = url.path().trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+        return "u:\(host)/\(path)"
+    }
+}
+
 enum BandcampForYouSeedSource: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case purchases
     case wishlist
@@ -448,7 +462,7 @@ struct BandcampForYouSeed: Identifiable, Hashable, Sendable {
     }
 
     var key: String {
-        self.item.tralbumKey ?? BandcampListeningLog.key(for: self.item.url)
+        self.item.tralbumKey ?? BandcampForYouKey.url(self.item.url)
     }
 
     var sectionTitle: String {
@@ -486,6 +500,7 @@ struct BandcampForYouPick: Identifiable, Hashable, Sendable {
     var tags: [BandcampForYouTag] = []
     var hasDetails = false
     var resolvedURL: URL?
+    var sellerName: String?
 
     var primaryReason: BandcampForYouReason? {
         self.reasons.first { !$0.isQuote } ?? self.reasons.first
@@ -500,7 +515,22 @@ struct BandcampForYouPick: Identifiable, Hashable, Sendable {
     }
 
     var urlKeys: Set<String> {
-        Set([self.item.url, self.resolvedURL].compactMap(\.self).map(BandcampListeningLog.key(for:)))
+        Set([self.item.url, self.resolvedURL].compactMap(\.self).map(BandcampForYouKey.url))
+    }
+
+    var heardAliases: Set<String> {
+        Set([self.item.url, self.resolvedURL].compactMap(\.self).map(BandcampForYouKey.heardAlias))
+    }
+
+    var sellerTitle: String {
+        if let sellerName, !sellerName.isEmpty {
+            return sellerName
+        }
+        let host = self.bandRoot.host()?.lowercased() ?? ""
+        if host.hasSuffix(".bandcamp.com") {
+            return BandcampRecommendationsParser.prettySubdomain(host)
+        }
+        return host.isEmpty ? (self.item.artist ?? self.item.title) : host
     }
 
     var year: String? {
@@ -541,6 +571,7 @@ struct BandcampForYouPick: Identifiable, Hashable, Sendable {
         copy.label = details.label ?? copy.label
         copy.tags = details.tags.isEmpty ? copy.tags : details.tags
         copy.resolvedURL = details.url
+        copy.sellerName = details.sellerName ?? copy.sellerName
         if copy.artistID == nil {
             copy.artistID = String(details.bandID)
         }
