@@ -252,6 +252,7 @@ struct KasetApp: App {
                     self.appDelegate.beginOpenURLDelivery()
                     AppIntentsBridge.shared.setShowMainWindowHandler { self.showMainWindow() }
                     if !UITestConfig.isUITestMode {
+                        self.configureImmersivePlayer()
                         KasetWidgetBridge.shared.start(
                             playerService: self.playerService,
                             youtubePlayerService: self.youtubePlayerService,
@@ -434,6 +435,14 @@ struct KasetApp: App {
                         }
                     }
                 }
+
+                Divider()
+
+                Button(String(localized: "Full Screen Player")) {
+                    self.configureImmersivePlayer()
+                    ImmersivePlayerPresenter.shared.toggle()
+                }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
 
                 if self.settings.appExperience.includesMusic {
                     Divider()
@@ -736,6 +745,22 @@ struct KasetApp: App {
     private func playbackShortcut(_ key: KeyEquivalent, modifiers: EventModifiers) -> KeyboardShortcut? {
         guard !self.textInputFocusState.isFocused else { return nil }
         return KeyboardShortcut(key, modifiers: modifiers)
+    }
+
+    private func configureImmersivePlayer() {
+        let presenter = ImmersivePlayerPresenter.shared
+        let arbiter = self.playbackArbiter
+        let youtubePlayer = self.youtubePlayerService
+        let player = self.playerService
+        presenter.activeSourceProvider = { arbiter.activeSource }
+        presenter.toggleVideo = {
+            YouTubeVideoWindowController.shared.toggleFullView(for: youtubePlayer)
+        }
+        presenter.toggleMusic = {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                player.showFullScreenPlayer.toggle()
+            }
+        }
     }
 
     private var shouldDisablePlaybackCommand: Bool {

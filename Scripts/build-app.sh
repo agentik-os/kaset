@@ -6,6 +6,10 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
 source "$ROOT/version.env"
+MARKETING_VERSION=${KASET_MARKETING_VERSION:-$MARKETING_VERSION}
+BUILD_NUMBER=${KASET_BUILD_NUMBER:-$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo "$BUILD_NUMBER")}
+AGENTIK_FEED_URL=${KASET_FEED_URL:-https://raw.githubusercontent.com/agentik-os/kaset/main/agentik-appcast.xml}
+AGENTIK_ED_KEY="oRIjUQy4E2DXSLZjCsQ4rYm39wjU5e6vKxacQSYSaIc="
 
 CONF=${1:-release}
 SIGNING_MODE=${KASET_SIGNING:-dev}
@@ -858,15 +862,15 @@ ${APP_LOCALIZATIONS_PLIST}
     </array>
 
     <key>SUFeedURL</key>
-    <string>https://raw.githubusercontent.com/sozercan/kaset/main/appcast.xml</string>
+    <string>${AGENTIK_FEED_URL}</string>
     <key>SUPublicEDKey</key>
-    <string>qa2zoeXHqn+pluxQSGjn5HyIYA/iFtrEJz7S1BoslpI=</string>
+    <string>${AGENTIK_ED_KEY}</string>
     <key>SUEnableAutomaticChecks</key>
-    <false/>
+    <true/>
     <key>SUScheduledCheckInterval</key>
-    <integer>86400</integer>
+    <integer>21600</integer>
     <key>SUAllowsAutomaticUpdates</key>
-    <false/>
+    <true/>
     <key>SUEnableInstallerLauncherService</key>
     <true/>
 

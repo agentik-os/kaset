@@ -73,6 +73,7 @@ let package = Package(
                 .process("Resources/zh-Hans.lproj"),
                 .process("Resources/zh-Hant.lproj"),
                 .process("Resources/Kaset.sdef"),
+                .copy("Resources/Lucide"),
                 .copy("Extensions"),
             ],
             swiftSettings: [

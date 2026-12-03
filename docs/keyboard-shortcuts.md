@@ -14,6 +14,7 @@ Kaset provides keyboard control for playback and navigation while preserving sta
 | `⌘S`     | Toggle shuffle (off/on; the player-bar control also cycles to Smart Shuffle) |
 | `⌘R`     | Cycle repeat mode (Off → All → One) |
 | `⇧⌘M`    | Switch to Mini Player               |
+| `⇧⌘F`    | Full screen player for the source that is playing (Bandcamp immersive view, YouTube full view, YouTube Music Now Playing) |
 | `Esc`    | Close the full screen Now Playing view |
 
 Mute is still available from the Playback menu and AppleScript, but Kaset intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work.

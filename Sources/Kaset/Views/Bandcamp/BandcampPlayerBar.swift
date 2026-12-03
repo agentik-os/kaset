@@ -412,7 +412,7 @@ struct BandcampPlayerBar: View {
     }
 }
 
-private struct BandcampTimelineLane: View {
+struct BandcampTimelineLane: View {
     @State private var seekValue: Double = 0
     @State private var isSeeking = false
     @State private var seekHold = PlayerBarSeekHold()

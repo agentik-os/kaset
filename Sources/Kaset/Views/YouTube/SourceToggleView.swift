@@ -39,8 +39,7 @@ struct SourceToggleView: View {
             self.select(source)
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: source.icon)
-                    .font(.system(size: self.settings.sourceToggleIconsOnly ? 13 : 10, weight: .semibold))
+                KasetIcon(systemName: source.icon, size: self.settings.sourceToggleIconsOnly ? 15 : 12)
                 if !self.settings.sourceToggleIconsOnly {
                     Text(source.displayName)
                         .font(.system(size: 11, weight: .semibold))
@@ -49,7 +48,7 @@ struct SourceToggleView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
+            .frame(height: 26)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

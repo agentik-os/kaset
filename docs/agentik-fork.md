@@ -27,3 +27,14 @@ launchctl kickstart gui/$(id -u)/com.agentik.kaset-sync
 ```
 
 Sparkle automatic updates are disabled in the fork: the official appcast would replace the fork with the official build.
+
+## Releases and automatic updates
+
+Installed copies check `agentik-appcast.xml` every 6 hours and update themselves. To publish what is on `main`:
+
+```bash
+./Scripts/agentik-release.sh            # build, sign, GitHub release, appcast
+./Scripts/agentik-release.sh --dry-run  # build and sign only
+```
+
+The weekly sync runs it after each successful push. The signing key is in the login Keychain (account `agentik-kaset`); see ADR-0066.

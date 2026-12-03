@@ -91,6 +91,9 @@ fi
 if [[ "$PUSH" -eq 1 ]]; then
   log "Pushing to agentik-os/kaset"
   git push -q origin "$BRANCH" || fail "Push to agentik-os/kaset failed (gh auth?)."
+  log "Publishing the fork release for automatic updates"
+  ./Scripts/agentik-release.sh >"$ROOT/.build/agentik-release.log" 2>&1 \
+    || notify "Release not published" "See .build/agentik-release.log"
 fi
 
 log "Packaging"

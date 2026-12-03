@@ -8,18 +8,20 @@ struct KasetSidebarRow: View {
 
     var body: some View {
         Button(action: self.action) {
-            Label {
+            HStack(spacing: 10) {
+                KasetIcon(systemName: self.systemImage, size: 16)
+                    .foregroundStyle(self.isSelected ? PackageResourceLookup.brandAccent : Color.secondary)
+                    .frame(width: 20, alignment: .center)
                 Text(self.title)
+                    .font(.system(size: 13, weight: self.isSelected ? .semibold : .regular))
                     .lineLimit(1)
-                    .fontWeight(self.isSelected ? .semibold : .regular)
                     .foregroundStyle(.primary)
-            } icon: {
-                Image(systemName: self.systemImage)
-                    .foregroundStyle(PackageResourceLookup.brandAccent)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
+            .padding(.leading, 2)
             .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
         .listRowInsets(EdgeInsets(top: 1, leading: 10, bottom: 1, trailing: 10))
@@ -31,7 +33,7 @@ struct KasetSidebarRow: View {
     private var selectionBackground: some View {
         if self.isSelected {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.secondary.opacity(0.22))
+                .fill(Color.primary.opacity(0.08))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
         }

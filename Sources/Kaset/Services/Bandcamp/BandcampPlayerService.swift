@@ -86,6 +86,16 @@ final class BandcampPlayerService {
         self.load(index: start)
     }
 
+    func play(queueIndex index: Int) {
+        guard self.queue.indices.contains(index) else { return }
+        self.load(index: index)
+    }
+
+    var upNext: [(index: Int, track: BandcampTrack)] {
+        guard let currentIndex else { return self.queue.enumerated().map { ($0.offset, $0.element) } }
+        return self.queue.enumerated().filter { $0.offset > currentIndex }.map { ($0.offset, $0.element) }
+    }
+
     func playPause() {
         if self.isPlaying {
             self.pause()

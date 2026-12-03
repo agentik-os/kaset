@@ -62,6 +62,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @State private var showLoginSheet = false
     @State private var vinylFinder = VinylFinderPresenter.shared
     @State private var diggingCapture = DiggingCaptureController.shared
+    @State private var immersivePlayer = ImmersivePlayerPresenter.shared
     @State private var diggerPanel = DiggerPanelState.shared
     @State private var isCommandBarPresented = false
     @State private var whatsNewToPresent: PresentedWhatsNew?
@@ -577,7 +578,15 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
             }
+
+            if self.immersivePlayer.isBandcampPresented {
+                BandcampImmersivePlayerView()
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .zIndex(2)
+            }
         }
+        .animation(.easeInOut(duration: 0.25), value: self.immersivePlayer.isBandcampPresented)
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showLyrics)
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showQueue)
         .animation(.easeInOut(duration: 0.25), value: self.diggerPanel.isPresented)
@@ -595,7 +604,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .task(id: self.diggerSectionKey) {
             DiggerPageTracker.shared.setSection(self.diggerSectionKey)
         }
-        .toolbar(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
+        .toolbar(self.isShowingFullScreenPlayer || self.immersivePlayer.isBandcampPresented ? .hidden : .automatic, for: .windowToolbar)
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
         .toolbar {
             if self.supportsCommandBarUI {
