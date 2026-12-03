@@ -61,7 +61,7 @@ public struct AIDiggerVetoList: Codable, Sendable, Equatable {
         let artists = self.entries.filter { $0.scope == .artist }.map(\.value)
         guard !artists.isEmpty else { return nil }
         let matcher = AIDiggerBlocklist(artists: artists, tags: [])
-        for credit in subject.artists {
+        for credit in subject.artists + [subject.title].compactMap(\.self) {
             if let artist = matcher.blockedArtist(in: credit) {
                 return artist
             }

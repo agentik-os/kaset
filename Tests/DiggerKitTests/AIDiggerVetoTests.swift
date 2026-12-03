@@ -30,6 +30,12 @@ struct AIDiggerVetoTests {
             let request = AIDiggerActionRequest(kind: .ytmLike, target: credit, subject: AIDiggerSubject(artists: [credit]))
             #expect(policy.evaluate(request, ledger: AIDiggerActionLedger(), vetoes: vetoes) == .deny(.userVetoed), "\(credit)")
         }
+        let titled = AIDiggerActionRequest(
+            kind: .ytmLike,
+            target: "v1",
+            subject: AIDiggerSubject(artists: ["Various Artists"], title: "Tripmastaz - Track")
+        )
+        #expect(policy.evaluate(titled, ledger: AIDiggerActionLedger(), vetoes: vetoes) == .deny(.userVetoed))
         for credit in ["Okain", "Tripmastazz", "Butch"] {
             let request = AIDiggerActionRequest(kind: .ytmLike, target: credit, subject: AIDiggerSubject(artists: [credit]))
             #expect(policy.evaluate(request, ledger: AIDiggerActionLedger(), vetoes: vetoes) == .allow, "\(credit)")

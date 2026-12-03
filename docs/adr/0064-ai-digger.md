@@ -187,7 +187,7 @@ WP1 makes the guardrails durable. It changes no tool behaviour and adds no UI: `
 
 ### Learned veto
 
-`AIDiggerVetoList` keeps up to 2,000 targets the user reverted, and later the ones they passed on. Entries are exact ids or URLs, or artists matched the same way as the blocklist. `evaluate` answers `deny(.userVetoed)` for a vetoed target, for any kind and on any day. It runs after the blocklist and before idempotency, so the full order is now: forbidden kind, paused, missing target, blocklist, veto, idempotency, playlist dedupe, quota or playlist cap, confirmation.
+`AIDiggerVetoList` keeps up to 2,000 targets the user reverted, and later the ones they passed on. Entries are exact ids or URLs, or artists matched the same way as the blocklist, in credits and titles. `evaluate` answers `deny(.userVetoed)` for a vetoed target, for any kind and on any day. It runs after the blocklist and before idempotency, so the full order is now: forbidden kind, paused, missing target, blocklist, veto, idempotency, playlist dedupe, quota or playlist cap, confirmation.
 
 ### Opt-in guard
 

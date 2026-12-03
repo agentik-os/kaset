@@ -115,6 +115,17 @@ struct AIDiggerAuditLogTests {
         #expect(fields[5] == "AI Digger is paused")
     }
 
+    @Test("Tabs and newlines inside fields never break the one-row-per-entry export")
+    func linesEscapeSeparators() throws {
+        var log = AIDiggerAuditLog()
+        let request = AIDiggerActionRequest(kind: .ytmLike, target: "id", subject: AIDiggerSubject(artists: ["A\tB"], title: "Line one\nLine two\r\nthree"))
+        log.append(request, outcome: .failed(code: "x\ty"), origin: "o\nrigin", at: Date(timeIntervalSince1970: 0), note: "n\to\nte")
+        let line = try #require(log.lines().first)
+        #expect(!line.contains("\n"))
+        #expect(!line.contains("\r"))
+        #expect(line.components(separatedBy: "\t").count == 6)
+    }
+
     @Test("The log round-trips through JSON")
     func jsonRoundTrip() throws {
         var log = AIDiggerAuditLog()

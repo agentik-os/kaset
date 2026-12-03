@@ -86,6 +86,10 @@ public struct AIDiggerAuditEntry: Codable, Sendable, Hashable, Identifiable {
         self.note = note
     }
 
+    static func sanitize(_ field: String) -> String {
+        field.components(separatedBy: .newlines).joined(separator: " ").replacingOccurrences(of: "\t", with: " ")
+    }
+
     public var line: String {
         let fields = [
             self.timestamp.formatted(.iso8601),
@@ -95,7 +99,7 @@ public struct AIDiggerAuditEntry: Codable, Sendable, Hashable, Identifiable {
             self.subject.summary,
             self.note ?? "",
         ]
-        return fields.joined(separator: "\t")
+        return fields.map(Self.sanitize).joined(separator: "\t")
     }
 }
 
