@@ -42,3 +42,7 @@ Installed copies check `agentik-appcast.xml` every 6 hours and update themselves
 ```
 
 The sync script runs it after a successful push with `--push`. The signing key is in the login Keychain (account `agentik-kaset`); see ADR-0067.
+
+## Plans
+
+Plans, specs, decisions and handover notes live in [docs/plans/](plans/README.md), each with an authorship note. The plan of record is [digger-master-plan.md](plans/digger-master-plan.md).
