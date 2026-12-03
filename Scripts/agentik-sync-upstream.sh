@@ -5,15 +5,47 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
+usage() {
+  cat <<'USAGE'
+Usage: Scripts/agentik-sync-upstream.sh [options]
+
+Merges official Kaset (upstream/main) into the local main branch, builds it and
+runs the fork's tests. By default it pushes nothing and installs nothing.
+
+  --push          push main to agentik-os/kaset and publish a fork release
+  --install       package the debug build and install it, or stage it while Kaset runs
+  --install-now   like --install, and quit a running Kaset first
+  --no-push       do not push (default)
+  --no-install    do not package or install (default)
+  --dry-run       fetch and report how many official commits are new; change nothing
+  --print-config  print the resolved options and exit
+  -h, --help      show this help
+USAGE
+}
+
+PUSH=0
+INSTALL=0
 INSTALL_NOW=0
-PUSH=1
+DRY_RUN=0
+PRINT_CONFIG=0
 for arg in "$@"; do
   case "$arg" in
-    --install-now) INSTALL_NOW=1 ;;
+    --push) PUSH=1 ;;
     --no-push) PUSH=0 ;;
-    *) echo "Unknown option: $arg" >&2; exit 2 ;;
+    --install) INSTALL=1 ;;
+    --install-now) INSTALL=1; INSTALL_NOW=1 ;;
+    --no-install) INSTALL=0; INSTALL_NOW=0 ;;
+    --dry-run) DRY_RUN=1 ;;
+    --print-config) PRINT_CONFIG=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown option: $arg" >&2; usage >&2; exit 2 ;;
   esac
 done
+
+if [[ "$PRINT_CONFIG" -eq 1 ]]; then
+  printf 'push=%s install=%s install_now=%s dry_run=%s\n' "$PUSH" "$INSTALL" "$INSTALL_NOW" "$DRY_RUN"
+  exit 0
+fi
 
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -43,11 +75,18 @@ install_app() {
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP_DEST" || true
 }
 
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Local changes in $ROOT; commit or stash them first."
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/sozercan/kaset.git
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  git fetch -q upstream
+  git fetch -q origin
+  log "Dry run: $(git rev-list --count "origin/$BRANCH..upstream/main") official commit(s) not in origin/$BRANCH. Nothing changed."
+  exit 0
+fi
+
+[[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Local changes in $ROOT; commit them first."
 git checkout -q "$BRANCH"
 
-if [[ -d "$STAGED_APP" ]] && ! kaset_running; then
+if [[ "$INSTALL" -eq 1 && -d "$STAGED_APP" ]] && ! kaset_running; then
   install_app "$STAGED_APP"
   rm -rf "$(dirname "$STAGED_APP")"
   notify "Update installed" "A staged update was installed."
@@ -96,6 +135,12 @@ if [[ "$PUSH" -eq 1 ]]; then
     || notify "Release not published" "See .build/agentik-release.log"
 fi
 
+if [[ "$INSTALL" -eq 0 ]]; then
+  log "Merged and tested locally ($NEW official commits). Not installed: pass --install to package and install."
+  notify "Official changes merged locally" "$NEW official change(s) merged and tested; nothing installed."
+  exit 0
+fi
+
 log "Packaging"
 KASET_SIGNING=${KASET_SIGNING:-dev} ./Scripts/build-app.sh debug >"$ROOT/.build/agentik-sync-package.log" 2>&1 \
   || fail "Packaging failed. See .build/agentik-sync-package.log"
@@ -113,7 +158,7 @@ fi
 if kaset_running; then
   osascript -e 'tell application "Kaset" to quit' >/dev/null 2>&1 || true
   sleep 3
-  pkill -TERM -f "$APP_DEST/Contents/MacOS/Kaset" || true
+  pkill -TERM -x Kaset || true
   sleep 2
 fi
 install_app "$ROOT/.build/app/Kaset.app"

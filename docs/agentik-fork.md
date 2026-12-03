@@ -10,20 +10,24 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 
 ## Following official updates
 
-`Scripts/agentik-sync-upstream.sh` merges official Kaset into `main`, so official changes arrive while the fork's features stay:
+`Scripts/agentik-sync-upstream.sh` merges official Kaset into the local `main`, so official changes arrive while the fork's features stay:
 
 1. fetches `upstream` (sozercan/kaset) and `origin` (agentik-os/kaset);
 2. merges `upstream/main`; on a conflict it aborts the merge, changes nothing, and posts a notification naming the files;
 3. builds and runs the fork's tests; on failure it undoes the merge;
-4. pushes `main` to `agentik-os/kaset` (skip with `--no-push`);
-5. packages the debug build and installs it into `/Applications/Kaset.app`. If Kaset is running, the build is staged and installed on the next run, unless `--install-now` is given, which quits Kaset first.
+4. with `--push` only, pushes `main` to `agentik-os/kaset` and publishes a fork release;
+5. with `--install` only, packages the debug build and installs it into `/Applications/Kaset.app`. If Kaset is running, the build is staged and installed on the next run with `--install`, unless `--install-now` is given, which quits Kaset first.
 
-A LaunchAgent (`~/Library/LaunchAgents/com.agentik.kaset-sync.plist`) runs it every Monday at 10:00 and logs to `~/Library/Logs/kaset-sync.log`. Run it by hand with:
+By default the script pushes nothing and installs nothing. `--dry-run` only fetches and reports how many official commits are new.
+
+The weekly LaunchAgent (`~/Library/LaunchAgents/com.agentik.kaset-sync.plist`, Mondays at 10:00, log in `~/Library/Logs/kaset-sync.log`) is unloaded while the takeover plan runs (plan item A6): the plist is kept, and upstream merges are done by hand until the release pipeline (plan item E4) replaces it. If it loads again, for example after a login, it runs with the safe defaults. Run the script by hand with:
 
 ```bash
-Scripts/agentik-sync-upstream.sh            # merge, verify, push, install or stage
-Scripts/agentik-sync-upstream.sh --install-now
-launchctl kickstart gui/$(id -u)/com.agentik.kaset-sync
+Scripts/agentik-sync-upstream.sh --dry-run          # report only
+Scripts/agentik-sync-upstream.sh                    # merge and test locally, no push, no install
+Scripts/agentik-sync-upstream.sh --push --install   # the old weekly behaviour
+launchctl bootout gui/$(id -u)/com.agentik.kaset-sync                                     # unload (done 2026-12-04)
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.agentik.kaset-sync.plist      # load again
 ```
 
 Sparkle automatic updates are disabled in the fork: the official appcast would replace the fork with the official build.
@@ -37,4 +41,4 @@ Installed copies check `agentik-appcast.xml` every 6 hours and update themselves
 ./Scripts/agentik-release.sh --dry-run  # build and sign only
 ```
 
-The weekly sync runs it after each successful push. The signing key is in the login Keychain (account `agentik-kaset`); see ADR-0067.
+The sync script runs it after a successful push with `--push`. The signing key is in the login Keychain (account `agentik-kaset`); see ADR-0067.
