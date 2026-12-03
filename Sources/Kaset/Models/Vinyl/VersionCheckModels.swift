@@ -154,6 +154,7 @@ struct VersionCheckRequest: Identifiable, Hashable, Sendable {
 
     init(vinylQuery: VinylQuery, editedArtist: String, editedTitle: String, pinnedCandidateID: Int? = nil) {
         let originalTitle = vinylQuery.trackTitle ?? vinylQuery.rawTitle ?? vinylQuery.title
+        let isUnedited = editedTitle == vinylQuery.title && editedArtist == vinylQuery.artist
         let title = editedTitle == vinylQuery.title ? originalTitle : editedTitle
         self.init(
             artist: editedArtist,
@@ -162,6 +163,8 @@ struct VersionCheckRequest: Identifiable, Hashable, Sendable {
             source: vinylQuery.versionSource ?? .manual,
             releaseTitle: vinylQuery.trackTitle == nil ? nil : vinylQuery.title,
             label: vinylQuery.label,
+            findID: isUnedited ? vinylQuery.findID : nil,
+            candidate: isUnedited ? vinylQuery.candidate : nil,
             pinnedCandidateID: pinnedCandidateID,
             formatFilter: .vinyl,
             captureVia: .whereToBuy
@@ -208,6 +211,16 @@ struct VersionCheckRequest: Identifiable, Hashable, Sendable {
         let key = [TitleNormalizer.artist(self.artist), TitleNormalizer.normalize(version.baseTitle), TitleNormalizer.normalize(version.descriptorText)]
             .joined(separator: "|")
         return "\(key)#\(self.source.rawValue)#\(self.purpose.rawValue)#\(self.findID?.uuidString ?? "")"
+    }
+}
+
+extension DigSubject {
+    var supportsVersionCheck: Bool {
+        switch self.kind {
+        case .track, .video: true
+        case .mixMoment: !self.isUnidentified
+        case .release, .artist, .label: false
+        }
     }
 }
 
@@ -334,6 +347,15 @@ struct VersionCandidateGroup: Identifiable, Hashable, Sendable {
     var master: DiscogsMaster?
     var totalVersions: Int?
     var matches: [VersionMatch]
+    var versionsFormat: String?
+
+    var totalVersionsText: String? {
+        guard let total = self.totalVersions else { return nil }
+        guard let format = self.versionsFormat, let filter = VersionFormatFilter.allCases.first(where: { $0.discogsName == format }) else {
+            return String(localized: "\(total) versions on Discogs")
+        }
+        return String(localized: "\(total) versions on Discogs (\(filter.title))")
+    }
 
     var id: Int {
         self.masterID ?? 0

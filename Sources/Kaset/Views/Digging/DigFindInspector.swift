@@ -318,19 +318,23 @@ struct DigFindInspector: View {
             if let pin = find.pinnedRelease {
                 PinnedReleaseBadge(pin: pin)
             }
-            Button(String(localized: "Which record?")) {
-                VersionCheckPresenter.shared.present(VersionCheckRequest(find: find))
-            }
-            if self.wantlistEnabled {
-                Button(String(localized: "Add to Discogs wantlist")) {
-                    DiscogsWantlistController.shared.want(find: find)
+            if find.subject.supportsVersionCheck {
+                Button(String(localized: "Which record?")) {
+                    VersionCheckPresenter.shared.present(VersionCheckRequest(find: find))
+                }
+                if self.wantlistEnabled {
+                    Button(String(localized: "Add to Discogs wantlist")) {
+                        DiscogsWantlistController.shared.want(find: find)
+                    }
                 }
             }
             Button(String(localized: "Where to buy")) {
                 VinylFinderPresenter.shared.present(VinylQuery(
                     artist: find.subject.artist ?? "",
                     title: find.subject.release ?? find.subject.title,
-                    sourceURL: find.subject.ids.bandcampAlbumURL
+                    sourceURL: find.subject.ids.bandcampAlbumURL,
+                    trackTitle: find.subject.supportsVersionCheck ? find.subject.displayTitle : nil,
+                    findID: find.id
                 ))
             }
         }

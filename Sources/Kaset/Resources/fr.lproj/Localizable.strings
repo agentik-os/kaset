@@ -1406,3 +1406,5 @@
 "The token stays on this Mac. Kaset reads the Discogs catalogue and marketplace, and adds records to your wantlist only when you ask. It never buys or lists anything." = "Le jeton reste sur ce Mac. Kaset lit le catalogue et le marketplace Discogs, et n’ajoute des disques à ta wantlist que lorsque tu le demandes. Il n’achète et ne met jamais rien en vente.";
 "Check which records carry the exact version you heard" = "Vérifier quels disques contiennent la version exacte entendue";
 "Which record is it?" = "Quel disque est-ce ?";
+"Records not checked yet: %lld. They may carry this version too." = "Disques pas encore vérifiés : %lld. Ils peuvent aussi porter cette version.";
+"%lld versions on Discogs (%@)" = "%lld versions sur Discogs (%@)";

@@ -78,8 +78,10 @@ struct DiggingPlayerBarMenuItems: View {
 
     var body: some View {
         if let candidate {
-            DiscogsRecordMenuItems(candidate: candidate, wantlistEnabled: self.wantlistEnabled)
-            Divider()
+            if candidate.subject.supportsVersionCheck {
+                DiscogsRecordMenuItems(candidate: candidate, wantlistEnabled: self.wantlistEnabled)
+                Divider()
+            }
             Button {
                 DiggingCaptureController.shared.save(candidate, via: .playerBar)
             } label: {

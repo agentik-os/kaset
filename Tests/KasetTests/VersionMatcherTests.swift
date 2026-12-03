@@ -146,6 +146,46 @@ struct PressingAmbiguityTests {
     func single() throws {
         let ambiguity = try PressingAmbiguityAnalyzer.analyze(self.matches([144_106], title: "French Kiss (Ed Rush & Optical Remix)", artist: "Lil Louis"), source: .youtubeMusic)
         #expect(ambiguity.kind == .single)
+        #expect(ambiguity.sentences.contains(String(localized: "The audio you played can't tell pressings apart; it identifies the version only.")))
+    }
+
+    @Test("A single candidate says how many records were not checked")
+    func singleWithUnchecked() throws {
+        let matches = try self.matches([144_106], title: "French Kiss (Ed Rush & Optical Remix)", artist: "Lil Louis")
+        let ambiguity = PressingAmbiguityAnalyzer.analyze(matches, source: .youtubeMusic, uncheckedCount: 68)
+        #expect(ambiguity.kind == .single)
+        #expect(ambiguity.sentences.contains(String(localized: "Records not checked yet: 68. They may carry this version too.")))
+    }
+
+    @Test("Duplicate tracklist rows with empty positions do not trap")
+    func duplicateRows() throws {
+        let base = try DiscogsFixtures.release(39_149_760)
+        let row = DiscogsTrack(position: "", title: "Heike", durationText: "", artists: [], extraArtists: [])
+        let release = DiscogsRelease(
+            id: base.id,
+            masterID: base.masterID,
+            title: base.title,
+            artists: base.artists,
+            labels: base.labels,
+            formats: base.formats,
+            year: base.year,
+            released: base.released,
+            country: base.country,
+            tracks: [row, row],
+            extraArtists: base.extraArtists,
+            identifiers: base.identifiers,
+            notes: base.notes,
+            dataQuality: base.dataQuality,
+            pageURL: base.pageURL
+        )
+        let result = VersionMatcher.match(
+            artist: "Ricardo Villalobos",
+            version: TrackVersionParser.parse("Heike"),
+            duration: nil,
+            source: .youtubeMusic,
+            release: release
+        )
+        #expect(result.verdict == .exact)
     }
 
     @Test("More than six candidates")

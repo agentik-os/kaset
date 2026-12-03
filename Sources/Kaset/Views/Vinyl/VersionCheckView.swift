@@ -52,6 +52,11 @@ struct VersionCheckView: View {
             guard !self.model.hasSearched, !self.model.isLoading else { return }
             await self.model.search()
         }
+        .onChange(of: self.model.formatFilter) {
+            Task {
+                await self.model.reloadVersionsForFormat()
+            }
+        }
         .confirmationDialog(
             self.confirmationTitle,
             isPresented: Binding(get: { self.pendingConfirmation != nil }, set: {
@@ -131,7 +136,7 @@ struct VersionCheckView: View {
             } else if let error = self.model.errorMessage {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
-            } else if self.model.hasSearched, self.model.groups.isEmpty {
+            } else if self.model.hasNothingFound {
                 self.nothingFound
             } else {
                 self.groupsList
@@ -196,9 +201,10 @@ struct VersionCheckView: View {
                     .foregroundStyle(.orange)
                     Button(String(localized: "Try again")) {
                         Task {
-                            await self.model.checkMore()
+                            await self.model.retry()
                         }
                     }
+                    .disabled(self.model.isLoading)
                 }
             }
             if let pin = self.model.pinnedRelease {
@@ -311,8 +317,8 @@ struct VersionCheckView: View {
                     Text(verbatim: "· \(year)")
                         .foregroundStyle(.secondary)
                 }
-                if let total = group.totalVersions {
-                    Text(String(localized: "\(total) versions on Discogs"))
+                if let total = group.totalVersionsText {
+                    Text(total)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

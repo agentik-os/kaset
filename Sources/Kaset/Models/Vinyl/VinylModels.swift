@@ -9,6 +9,8 @@ struct VinylQuery: Identifiable, Hashable, Sendable {
     var rawTitle: String?
     var duration: TimeInterval?
     var versionSource: VersionCheckSource?
+    var candidate: DigCaptureCandidate?
+    var findID: UUID?
 
     var id: String {
         "\(self.artist)|\(self.title)|\(self.label ?? "")"

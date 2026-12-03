@@ -1404,3 +1404,5 @@
 "The token stays on this Mac. Kaset reads the Discogs catalogue and marketplace, and adds records to your wantlist only when you ask. It never buys or lists anything." = "The token stays on this Mac. Kaset reads the Discogs catalogue and marketplace, and adds records to your wantlist only when you ask. It never buys or lists anything.";
 "Check which records carry the exact version you heard" = "Check which records carry the exact version you heard";
 "Which record is it?" = "Which record is it?";
+"Records not checked yet: %lld. They may carry this version too." = "Records not checked yet: %lld. They may carry this version too.";
+"%lld versions on Discogs (%@)" = "%lld versions on Discogs (%@)";

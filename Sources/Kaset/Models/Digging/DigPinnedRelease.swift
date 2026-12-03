@@ -182,9 +182,11 @@ struct DigPinnedRelease: Codable, Hashable, Sendable {
 
 extension DigFind {
     mutating func pin(_ release: DigPinnedRelease) {
+        let previous = self.pinnedRelease
+        let keepsMaster = previous == nil || previous?.releaseID == release.releaseID
         self.pinnedRelease = release
         self.subject.ids.discogsReleaseId = release.releaseID
-        self.subject.ids.discogsMasterId = release.masterID
+        self.subject.ids.discogsMasterId = release.masterID ?? (keepsMaster ? self.subject.ids.discogsMasterId : nil)
     }
 
     mutating func unpin() {

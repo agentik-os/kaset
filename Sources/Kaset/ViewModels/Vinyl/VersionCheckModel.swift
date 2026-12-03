@@ -120,6 +120,13 @@ final class VersionCheckModel {
         self.allMatches.count(where: { $0.verdict == .unchecked })
     }
 
+    var relevantUncheckedCount: Int {
+        self.allMatches.count { match in
+            guard match.verdict == .unchecked else { return false }
+            return match.stub.map(self.formatFilter.accepts) ?? true
+        }
+    }
+
     var carryingMatches: [VersionMatch] {
         self.checkedMatches.filter { match in
             guard let release = match.release else { return false }
@@ -139,11 +146,23 @@ final class VersionCheckModel {
         return match
     }
 
+    var autoWantChoice: VersionMatch? {
+        guard let match = self.autoChoice, let release = match.release,
+              self.relevantUncheckedCount == 0, self.rateLimitedRemaining == 0, self.errorMessage == nil,
+              self.formatFilter != .all || release.isPhysical
+        else { return nil }
+        return match
+    }
+
+    var hasNothingFound: Bool {
+        self.hasSearched && self.groups.isEmpty && self.rateLimitedRemaining == 0 && self.errorMessage == nil
+    }
+
     var headline: String {
         let count = self.carryingMatches.count
         let name = self.searchedVersion.displayTitle
         if count == 0 {
-            return self.hasSearched ? String(localized: "No record found with \(name)") : name
+            return self.hasSearched && self.rateLimitedRemaining == 0 ? String(localized: "No record found with \(name)") : name
         }
         return count == 1 ? String(localized: "\(name) is on 1 record") : String(localized: "\(name) is on \(count) records")
     }
@@ -204,22 +223,19 @@ final class VersionCheckModel {
         do {
             let hits = try await self.searchHits(version: version, token: token)
             guard runID == self.runID else { return }
-            var groups = self.groupHits(hits)
-            let masters = Self.topMasters(hits)
-            for masterID in masters {
+            self.groups = self.groupHits(hits)
+            let format = self.formatFilter.discogsName
+            for masterID in Self.topMasters(hits) {
                 async let master = try? self.client.master(id: masterID, token: token, cache: self.cache)
-                async let versions = self.client.masterVersions(id: masterID, token: token, format: self.formatFilter.discogsName, perPage: 100)
+                async let versions = self.client.masterVersions(id: masterID, token: token, format: format, perPage: 100)
                 let page = try await versions
                 let loadedMaster = await master
                 guard runID == self.runID else { return }
-                if let index = groups.firstIndex(where: { $0.masterID == masterID }) {
-                    groups[index].master = loadedMaster
-                    groups[index].totalVersions = page.totalItems
-                    let known = Set(groups[index].matches.map(\.id))
-                    groups[index].matches += page.versions.filter { !known.contains($0.id) }.map(VersionMatch.unchecked)
+                if let index = self.groups.firstIndex(where: { $0.masterID == masterID }) {
+                    self.groups[index].master = loadedMaster
+                    self.mergeVersions(page, format: format, into: index)
                 }
             }
-            self.groups = groups
             var order = self.fetchOrder(hits: hits)
             if let pinned = self.request.pinnedCandidateID ?? self.pinnedRelease?.releaseID {
                 order.removeAll { $0 == pinned }
@@ -230,10 +246,48 @@ final class VersionCheckModel {
         } catch DiscogsError.rateLimited {
             guard runID == self.runID else { return }
             self.rateLimitedRemaining = max(self.uncheckedCount, 1)
+            self.refreshAmbiguity()
         } catch {
             guard runID == self.runID else { return }
             self.errorMessage = error.localizedDescription
         }
+    }
+
+    func retry() async {
+        if self.uncheckedCount > 0 {
+            await self.checkMore()
+        } else {
+            await self.search()
+        }
+    }
+
+    func reloadVersionsForFormat() async {
+        guard let token = self.tokenProvider(), !token.isEmpty else { return }
+        let format = self.formatFilter.discogsName
+        let stale = self.groups.compactMap { group -> Int? in
+            guard let masterID = group.masterID, group.totalVersions != nil, let fetched = group.versionsFormat, fetched != format else { return nil }
+            return masterID
+        }
+        guard !stale.isEmpty else { return }
+        let runID = self.runID
+        for masterID in stale {
+            do {
+                let page = try await self.client.masterVersions(id: masterID, token: token, format: format, perPage: 100)
+                guard runID == self.runID else { return }
+                if let index = self.groups.firstIndex(where: { $0.masterID == masterID }) {
+                    self.mergeVersions(page, format: format, into: index)
+                }
+            } catch DiscogsError.rateLimited {
+                guard runID == self.runID else { return }
+                self.rateLimitedRemaining = max(self.uncheckedCount, 1)
+                break
+            } catch {
+                DiagnosticsLogger.api.error("Discogs versions \(masterID) failed: \(error.localizedDescription)")
+                break
+            }
+        }
+        guard runID == self.runID, format == self.formatFilter.discogsName else { return }
+        self.refreshAmbiguity()
     }
 
     func checkMore(_ count: Int = VersionCheckModel.releaseBudget) async {
@@ -315,17 +369,24 @@ final class VersionCheckModel {
     }
 
     private var fallbackCandidate: DigCaptureCandidate {
-        let version = self.version
+        let split = DigVersionParser.split(self.title)
         let subject = DigSubject(
             kind: .track,
-            title: version.baseTitle,
+            title: split.title,
             artist: self.artist.isEmpty ? nil : self.artist,
-            version: version.descriptors.isEmpty ? nil : version.descriptors.joined(separator: " / "),
+            version: split.version,
             release: self.request.releaseTitle,
             label: self.request.label,
             durationSeconds: self.request.duration
         )
         return DigCaptureCandidate(subject: subject, source: self.request.source.digSource)
+    }
+
+    private func mergeVersions(_ page: DiscogsMasterVersionsPage, format: String?, into index: Int) {
+        self.groups[index].totalVersions = page.totalItems
+        self.groups[index].versionsFormat = format
+        let known = Set(self.groups[index].matches.map(\.id))
+        self.groups[index].matches += page.versions.filter { !known.contains($0.id) }.map(VersionMatch.unchecked)
     }
 
     private func searchHits(version: TrackVersion, token: String) async throws -> [DiscogsSearchHit] {
@@ -485,7 +546,7 @@ final class VersionCheckModel {
             guard let release = match.release else { return false }
             return self.formatFilter.accepts(release)
         }
-        self.ambiguity = PressingAmbiguityAnalyzer.analyze(matches, source: self.request.source)
+        self.ambiguity = PressingAmbiguityAnalyzer.analyze(matches, source: self.request.source, uncheckedCount: self.relevantUncheckedCount)
         if self.selectedReleaseID == nil, let auto = self.autoChoice {
             self.selectedReleaseID = auto.id
         }

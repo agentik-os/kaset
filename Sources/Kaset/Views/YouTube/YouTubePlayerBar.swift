@@ -519,6 +519,7 @@ struct YouTubePlayerBar: View {
                 query.rawTitle = VinylQueryParser.versionedTitle(fromVideoTitle: video.title, artist: query.artist)
                 query.duration = self.youtubePlayer.duration > 0 ? self.youtubePlayer.duration : nil
                 query.versionSource = .youtube
+                query.candidate = self.currentDiggingCandidate
                 VinylFinderPresenter.shared.present(query)
             },
             accessibilityLabel: String(localized: "Where to buy"),

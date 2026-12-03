@@ -336,8 +336,10 @@ struct DiggingFindsView: View {
                 Button(String(localized: "Edit…")) {
                     DiggingCaptureController.shared.openEditor(id)
                 }
-                Button(String(localized: "Which record?")) {
-                    VersionCheckPresenter.shared.present(VersionCheckRequest(find: find))
+                if find.subject.supportsVersionCheck {
+                    Button(String(localized: "Which record?")) {
+                        VersionCheckPresenter.shared.present(VersionCheckRequest(find: find))
+                    }
                 }
                 Divider()
             }

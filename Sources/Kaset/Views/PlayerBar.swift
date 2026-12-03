@@ -837,7 +837,8 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
                     title: track.title,
                     rawTitle: track.title,
                     duration: self.playerService.duration > 0 ? self.playerService.duration : nil,
-                    versionSource: .youtubeMusic
+                    versionSource: .youtubeMusic,
+                    candidate: self.currentDiggingCandidate
                 ))
             },
             accessibilityLabel: String(localized: "Where to buy"),

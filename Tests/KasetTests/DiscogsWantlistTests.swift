@@ -9,9 +9,11 @@ struct DiscogsWantlistTests {
     private final class FakeService: DiscogsWantlistServicing {
         let calls = Mutex<[String]>([])
         let wanted: Bool
+        let fails: Bool
 
-        init(wanted: Bool) {
+        init(wanted: Bool, fails: Bool = false) {
             self.wanted = wanted
+            self.fails = fails
         }
 
         func isInWantlist(releaseID: Int, token _: String?) async throws -> Bool {
@@ -21,6 +23,9 @@ struct DiscogsWantlistTests {
 
         func addToWantlist(releaseID: Int, token _: String?) async throws {
             self.calls.withLock { $0.append("add \(releaseID)") }
+            if self.fails {
+                throw DiscogsError.rateLimited
+            }
         }
 
         func removeFromWantlist(releaseID: Int, token _: String?) async throws {
@@ -95,6 +100,59 @@ struct DiscogsWantlistTests {
         #expect(service.all == ["check 2771028"])
         #expect(toasts.current?.undo == nil)
         #expect(store.find(id: findID)?.acquisition == .wanted)
+    }
+
+    @Test("A failed add writes nothing to the find")
+    func failedAddKeepsFind() async throws {
+        let store = Self.store()
+        let toasts = UndoToastCenter()
+        let service = FakeService(wanted: false, fails: true)
+        let controller = DiscogsWantlistController(service: service, tokenProvider: { "mock-token" }, store: store, toasts: toasts)
+        let findID = try Self.capture(in: store)
+        let before = store.find(id: findID)
+        let attached = Mutex(false)
+
+        await controller.add(Self.pin, findID: nil, snapshot: nil) {
+            attached.withLock { $0 = true }
+            return nil
+        }?.value
+
+        #expect(!attached.withLock { $0 })
+        #expect(store.find(id: findID) == before)
+        #expect(toasts.current?.isError == true)
+    }
+
+    @Test("Pinning while already wanted can be undone locally")
+    func alreadyWantedPinUndo() async throws {
+        let store = Self.store()
+        let toasts = UndoToastCenter()
+        let service = FakeService(wanted: true)
+        let controller = DiscogsWantlistController(service: service, tokenProvider: { "mock-token" }, store: store, toasts: toasts)
+        let findID = try Self.capture(in: store)
+        let snapshot = store.find(id: findID)
+
+        await controller.add(Self.pin, findID: nil, snapshot: nil) {
+            store.update(findID) { $0.pin(Self.pin) }
+            return (findID, snapshot)
+        }?.value
+
+        #expect(service.all == ["check 2771028"])
+        #expect(store.find(id: findID)?.pinnedRelease == Self.pin)
+        let toast = try #require(toasts.current)
+        #expect(toast.undo != nil)
+        toasts.performUndo(toast.id)
+        #expect(store.find(id: findID)?.pinnedRelease == nil)
+        #expect(service.all == ["check 2771028"])
+    }
+
+    @Test("A pin without a master keeps the master id already known")
+    func pinKeepsMaster() {
+        var find = DigFind(createdAt: Date(timeIntervalSince1970: 0), subject: DigSubject(kind: .track, title: "Heike"))
+        find.subject.ids.discogsMasterId = 194_211
+        var pin = Self.pin
+        pin.masterID = nil
+        find.pin(pin)
+        #expect(find.subject.ids.discogsMasterId == 194_211)
     }
 
     @Test("Without a token nothing is sent")

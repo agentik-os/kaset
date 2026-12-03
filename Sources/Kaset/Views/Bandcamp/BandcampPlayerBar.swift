@@ -238,7 +238,8 @@ struct BandcampPlayerBar: View {
                         sourceURL: track.albumURL,
                         trackTitle: track.title,
                         duration: track.duration > 0 ? track.duration : nil,
-                        versionSource: .bandcamp
+                        versionSource: .bandcamp,
+                        candidate: DiggingNowPlaying.bandcampCandidate(player: self.player)
                     ))
                 },
                 accessibilityLabel: String(localized: "Where to buy"),

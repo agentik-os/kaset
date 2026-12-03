@@ -31,10 +31,10 @@ enum VersionMatcher {
         guard !candidates.isEmpty else {
             return VersionMatch(id: release.id, release: release, stub: nil, track: nil, verdict: .notOnRelease, reasons: extraReasons, score: 0)
         }
-        let remixCredits = Dictionary(uniqueKeysWithValues: candidates.map { track in
-            (track.position + "|" + track.title, self.remixCredits(for: track, in: release, candidateCount: candidates.count))
-        })
-        guard self.artistGate(artist, release: release, tracks: candidates, remixCredits: remixCredits.values.flatMap(\.self)) else {
+        let remixCredits = candidates.map { track in
+            self.remixCredits(for: track, in: release, candidateCount: candidates.count)
+        }
+        guard self.artistGate(artist, release: release, tracks: candidates, remixCredits: remixCredits.flatMap(\.self)) else {
             return VersionMatch(
                 id: release.id,
                 release: release,
@@ -46,8 +46,8 @@ enum VersionMatcher {
             )
         }
 
-        let evidence = candidates.map { track in
-            self.evidence(for: track, version: version, remixCredits: remixCredits[track.position + "|" + track.title] ?? [])
+        let evidence = zip(candidates, remixCredits).map { track, credits in
+            self.evidence(for: track, version: version, remixCredits: credits)
         }
         guard let best = evidence.max(by: { $0.rank < $1.rank }) else {
             return VersionMatch(id: release.id, release: release, stub: nil, track: nil, verdict: .notOnRelease, reasons: extraReasons, score: 0)
@@ -262,7 +262,7 @@ enum VersionMatcher {
 enum PressingAmbiguityAnalyzer {
     static let maximumCompared = 6
 
-    static func analyze(_ matches: [VersionMatch], source: VersionCheckSource) -> PressingAmbiguity {
+    static func analyze(_ matches: [VersionMatch], source: VersionCheckSource, uncheckedCount: Int = 0) -> PressingAmbiguity {
         let exact = matches.filter { $0.verdict == .exact && $0.release != nil }
         let pool = exact.isEmpty ? matches.filter { $0.verdict == .likely && $0.release != nil } : exact
         let releases = pool.compactMap(\.release)
@@ -273,15 +273,19 @@ enum PressingAmbiguityAnalyzer {
         let needsVoteNote = releases.contains(where: \.needsVote)
             ? String(localized: "Some of these entries are marked “Needs Vote” on Discogs; details may be incomplete.")
             : nil
+        let uncheckedNote = uncheckedCount > 0
+            ? String(localized: "Records not checked yet: \(uncheckedCount). They may carry this version too.")
+            : nil
+        let notes = [uncheckedNote, streamNote, needsVoteNote].compactMap(\.self)
 
         switch releases.count {
         case 0:
             return .empty
         case 1:
-            return PressingAmbiguity(candidateIDs: releases.map(\.id), differences: [], kind: .single, sentences: [needsVoteNote].compactMap(\.self))
+            return PressingAmbiguity(candidateIDs: releases.map(\.id), differences: [], kind: .single, sentences: notes)
         case let count where count > self.maximumCompared:
             sentences.append(String(localized: "\(count) records carry this version. Filter by format or country, or pick the one you own."))
-            sentences.append(contentsOf: [streamNote, needsVoteNote].compactMap(\.self))
+            sentences.append(contentsOf: notes)
             return PressingAmbiguity(candidateIDs: releases.map(\.id), differences: [], kind: .tooMany(count), sentences: sentences)
         default:
             break
@@ -301,7 +305,7 @@ enum PressingAmbiguityAnalyzer {
             sentences.append(String(localized: "Discogs lists nothing that tells these pressings apart."))
             sentences.append(String(localized: "The sleeve, the label or the runout of your copy may."))
         }
-        sentences.append(contentsOf: [streamNote, needsVoteNote].compactMap(\.self))
+        sentences.append(contentsOf: notes)
         return PressingAmbiguity(
             candidateIDs: releases.map(\.id),
             differences: differences,

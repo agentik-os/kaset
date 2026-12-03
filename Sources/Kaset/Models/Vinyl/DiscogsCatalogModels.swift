@@ -98,6 +98,10 @@ struct DiscogsRelease: Identifiable, Hashable, Sendable {
         Set(self.formats.map(\.name))
     }
 
+    var isPhysical: Bool {
+        self.formatNames.contains { $0 != "File" }
+    }
+
     var colourText: String? {
         let texts = self.formats.compactMap(\.text).filter { !$0.isEmpty }
         return texts.isEmpty ? nil : texts.joined(separator: ", ")

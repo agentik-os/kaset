@@ -4,9 +4,19 @@ struct VinylFinderView: View {
     @State private var model: VinylFinderModel
     @State private var tokenStore = DiscogsTokenStore.shared
     @State private var versionCheck: VersionCheckSession?
+    @State private var pendingWant: PendingWant?
     @AppStorage(DiscogsWantlistSettings.enabledKey) private var wantlistEnabled = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+
+    private struct PendingWant: Identifiable {
+        let pressing: DiscogsPressing
+        let old: DigPinnedRelease
+
+        var id: Int {
+            self.pressing.id
+        }
+    }
 
     init(query: VinylQuery) {
         self._model = State(initialValue: VinylFinderModel(query: query))
@@ -33,6 +43,21 @@ struct VinylFinderView: View {
         .frame(minWidth: 680, idealWidth: 760, minHeight: 560, idealHeight: 720)
         .sheet(item: self.$versionCheck) { session in
             VersionCheckView(model: session.model)
+        }
+        .confirmationDialog(
+            self.pendingWantTitle,
+            isPresented: Binding(get: { self.pendingWant != nil }, set: {
+                if !$0 {
+                    self.pendingWant = nil
+                }
+            }),
+            titleVisibility: .visible,
+            presenting: self.pendingWant
+        ) { pending in
+            Button(String(localized: "Pin and add to wantlist")) {
+                DiscogsWantlistController.shared.want(pressing: pending.pressing, request: self.model.versionCheckRequest())
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {}
         }
         .task {
             self.tokenStore.loadIfNeeded()
@@ -170,7 +195,7 @@ struct VinylFinderView: View {
                 }
                 if self.wantlistEnabled {
                     Button(String(localized: "Add to Discogs wantlist")) {
-                        DiscogsWantlistController.shared.want(pressing: pressing, request: self.model.versionCheckRequest())
+                        self.want(pressing)
                     }
                 }
                 if let label = pressing.labels.first {
@@ -312,6 +337,23 @@ struct VinylFinderView: View {
             URLQueryItem(name: "format", value: "Vinyl"),
         ]
         return components?.url
+    }
+
+    private var pendingWantTitle: String {
+        guard let pending = self.pendingWant else { return "" }
+        let line = [pending.pressing.catalogNumber, pending.pressing.year].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " · ")
+        let new = line.isEmpty ? "#\(pending.pressing.id)" : line
+        return String(localized: "Replace \(pending.old.shortLine) with \(new)?")
+    }
+
+    private func want(_ pressing: DiscogsPressing) {
+        let controller = DiscogsWantlistController.shared
+        let request = self.model.versionCheckRequest()
+        if let old = controller.conflictingPin(for: pressing, request: request) {
+            self.pendingWant = PendingWant(pressing: pressing, old: old)
+        } else {
+            controller.want(pressing: pressing, request: request)
+        }
     }
 
     private func openVersionCheck(pinnedCandidateID: Int?) {
