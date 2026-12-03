@@ -37,4 +37,4 @@ Installed copies check `agentik-appcast.xml` every 6 hours and update themselves
 ./Scripts/agentik-release.sh --dry-run  # build and sign only
 ```
 
-The weekly sync runs it after each successful push. The signing key is in the login Keychain (account `agentik-kaset`); see ADR-0066.
+The weekly sync runs it after each successful push. The signing key is in the login Keychain (account `agentik-kaset`); see ADR-0067.

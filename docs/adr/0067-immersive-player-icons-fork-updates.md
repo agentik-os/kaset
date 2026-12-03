@@ -1,4 +1,4 @@
-# ADR-0066: Immersive player, Lucide sidebar icons, and fork auto-updates
+# ADR-0067: Immersive player, Lucide sidebar icons, and fork auto-updates
 
 ## Status
 

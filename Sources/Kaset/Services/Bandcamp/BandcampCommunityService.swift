@@ -102,7 +102,7 @@ enum BandcampCommunityAggregator {
 final class BandcampCommunityService {
     static let shared = BandcampCommunityService()
 
-    private static let maxFans = 60
+    private static let maxFans = 40
     private static let itemsPerFan = 30
     private static let batchSize = 6
     private static let freshness: TimeInterval = 30 * 60
@@ -122,6 +122,12 @@ final class BandcampCommunityService {
     }
 
     func load(_ kind: BandcampCommunityKind, fanID: Int64, ownKeys: Set<String>) async {
+        await BandcampRequestLimiter.$isBackground.withValue(true) {
+            await self.loadInBackground(kind, fanID: fanID, ownKeys: ownKeys)
+        }
+    }
+
+    private func loadInBackground(_ kind: BandcampCommunityKind, fanID: Int64, ownKeys: Set<String>) async {
         guard !self.loading.contains(kind) else { return }
         self.loading.insert(kind)
         self.errors[kind] = nil
