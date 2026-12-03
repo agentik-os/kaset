@@ -61,6 +61,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     @State private var showLoginSheet = false
     @State private var vinylFinder = VinylFinderPresenter.shared
+    @State private var diggingCapture = DiggingCaptureController.shared
     @State private var diggerPanel = DiggerPanelState.shared
     @State private var isCommandBarPresented = false
     @State private var whatsNewToPresent: PresentedWhatsNew?
@@ -245,6 +246,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .sheet(item: self.$vinylFinder.query) { query in
             VinylFinderView(query: query)
         }
+        .sheet(item: self.$diggingCapture.editing) { request in
+            DigQuickEditSheet(findID: request.id)
+        }
         .sheet(item: self.$whatsNewToPresent) { presentedWhatsNew in
             WhatsNewView(whatsNew: presentedWhatsNew.whatsNew) {
                 self.dismissWhatsNew(presentedWhatsNew)
@@ -278,6 +282,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .overlay(alignment: .top) {
             AccountErrorToast()
                 .padding(.top, 60)
+        }
+        .overlay(alignment: .bottom) {
+            UndoToastHost()
+                .padding(.bottom, 76)
         }
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
     }
@@ -773,6 +781,14 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 } else if let vm = historyViewModel {
                     HistoryView(viewModel: vm)
                 }
+            case .diggingFinds:
+                NavigationStack {
+                    DiggingDestinationView(destination: .finds, host: .music)
+                }
+            case .diggingCrates:
+                NavigationStack {
+                    DiggingDestinationView(destination: .crates, host: .music)
+                }
             }
         }
         .environment(\.libraryViewModel, self.libraryViewModel)
@@ -1113,6 +1129,8 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
     case likedMusic = "Liked Music"
     case library = "Library"
     case history = "History"
+    case diggingFinds = "Digging Finds"
+    case diggingCrates = "Digging Crates"
 
     var id: String {
         rawValue
@@ -1140,6 +1158,10 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
             String(localized: "Library")
         case .history:
             String(localized: "History")
+        case .diggingFinds:
+            DiggingDestination.finds.displayName
+        case .diggingCrates:
+            DiggingDestination.crates.displayName
         }
     }
 
@@ -1165,12 +1187,16 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
             "square.stack.fill"
         case .history:
             "clock.arrow.circlepath"
+        case .diggingFinds:
+            DiggingDestination.finds.icon
+        case .diggingCrates:
+            DiggingDestination.crates.icon
         }
     }
 
     var requiresSignIn: Bool {
         switch self {
-        case .home, .explore, .search, .charts, .moodsAndGenres, .newReleases, .podcasts:
+        case .home, .explore, .search, .charts, .moodsAndGenres, .newReleases, .podcasts, .diggingFinds, .diggingCrates:
             false
         case .likedMusic, .library, .history:
             true

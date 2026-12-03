@@ -100,6 +100,10 @@ struct SongContextMenu: View {
 
         Divider()
 
+        DiggingCaptureMenuItems(candidate: DigCaptureCandidateFactory.song(self.song))
+
+        Divider()
+
         AddToQueueContextMenu(song: self.song, playerService: self.playerService)
 
         self.goToItems
@@ -192,6 +196,10 @@ struct AlbumContextMenu: View {
         FavoritesContextMenu.menuItem(for: self.album, manager: self.favoritesManager)
 
         ShareContextMenu.menuItem(for: self.album)
+
+        Divider()
+
+        DiggingCaptureMenuItems(candidate: DigCaptureCandidateFactory.album(self.album))
     }
 }
 

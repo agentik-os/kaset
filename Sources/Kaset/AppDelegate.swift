@@ -58,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_: Notification) {
         self.playerService?.saveQueueForPersistence()
+        DiggingMemoryStore.shared.flush()
         DiagnosticsLogger.player.info("Application will terminate - saved queue for persistence")
     }
 
@@ -70,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in
             await scrobblingCoordinator.prepareForTermination()
             self.playerService?.saveQueueForPersistence()
+            DiggingMemoryStore.shared.flush()
             application.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater

@@ -7,10 +7,10 @@ struct YouTubeFeedbackContextMenu: ViewModifier {
     let send: (YouTubeFeedbackAction) -> Void
 
     func body(content: Content) -> some View {
-        if self.video.feedbackActions.isEmpty || !self.authService.hasPersonalAccount {
-            content
-        } else {
-            content.contextMenu {
+        content.contextMenu {
+            DiggingCaptureMenuItems(candidate: DigCaptureCandidateFactory.youtubeVideo(self.video))
+            if !self.video.feedbackActions.isEmpty, self.authService.hasPersonalAccount {
+                Divider()
                 ForEach(self.video.feedbackActions, id: \.kind) { action in
                     Button {
                         self.send(action)

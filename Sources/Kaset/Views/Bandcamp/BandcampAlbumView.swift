@@ -252,6 +252,7 @@ struct BandcampAlbumView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!track.isStreamable)
+                .diggingCaptureMenu(DigCaptureCandidateFactory.bandcampTrack(track, pageContext: album.title))
                 Divider()
             }
         }

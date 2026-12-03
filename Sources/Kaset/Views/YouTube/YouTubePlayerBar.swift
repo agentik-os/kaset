@@ -159,12 +159,12 @@ struct YouTubePlayerBar: View {
                 .frame(maxWidth: .infinity, minHeight: 29, maxHeight: 29, alignment: .leading)
             }
 
-            if self.hasPersonalAccount, self.isVisible(.like) || self.isVisible(.dislike) {
+            if self.isVisible(.like) || (self.hasPersonalAccount && self.isVisible(.dislike)) {
                 HStack(spacing: 6) {
                     if self.isVisible(.like) {
                         self.likeButton
                     }
-                    if self.isVisible(.dislike) {
+                    if self.hasPersonalAccount, self.isVisible(.dislike) {
                         self.dislikeButton
                     }
                 }
@@ -177,26 +177,52 @@ struct YouTubePlayerBar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
+    private var isCurrentVideoLiked: Bool {
+        if self.hasPersonalAccount {
+            return self.youtubePlayer.currentRating == .like
+        }
+        return DiggingLikeController.shared.isLikedInMemory(self.currentDiggingCandidate)
+    }
+
+    private var currentDiggingCandidate: DigCaptureCandidate? {
+        DiggingNowPlaying.youtubeCandidate(youtubePlayer: self.youtubePlayer)
+    }
+
+    private func likeCurrentVideo() {
+        guard let video = self.youtubePlayer.currentVideo, let candidate = self.currentDiggingCandidate else { return }
+        if NSEvent.modifierFlags.contains(.option) {
+            DiggingCaptureController.shared.save(candidate, via: .playerBar, openEditor: true)
+            return
+        }
+        let remote: DigLikeRemote? = self.hasPersonalAccount
+            ? .youtube(videoId: video.videoId, youtubePlayer: self.youtubePlayer)
+            : nil
+        DiggingLikeController.shared.toggle(candidate, isLiked: self.isCurrentVideoLiked, remote: remote)
+    }
+
     private var likeButton: some View {
         PlayerBarIconButton(
-            action: {
-                Task {
-                    await self.youtubePlayer.toggleLike()
-                }
-            },
-            isSelected: self.youtubePlayer.currentRating == .like,
+            action: self.likeCurrentVideo,
+            isSelected: self.isCurrentVideoLiked,
             accessibilityID: AccessibilityID.YouTubeContent.watchLikeButton,
             accessibilityLabel: String(localized: "Like"),
+            accessibilityValue: self.isCurrentVideoLiked ? String(localized: "Liked") : String(localized: "Not liked"),
             icon: {
-                Image(systemName: self.youtubePlayer.currentRating == .like ? "hand.thumbsup.fill" : "hand.thumbsup")
-                    .font(.system(size: 16, weight: .regular))
-                    .frame(width: 10, height: 16)
-                    .foregroundStyle(self.youtubePlayer.currentRating == .like ? Self.brandAccent : .primary)
+                Image(systemName: self.isCurrentVideoLiked ? "heart.fill" : "heart")
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(self.isCurrentVideoLiked ? Self.brandAccent : .primary)
                     .contentTransition(.symbolEffect(.replace))
             }
         )
-        .symbolEffect(.bounce, value: self.youtubePlayer.currentRating == .like)
+        .symbolEffect(.bounce, value: self.isCurrentVideoLiked)
+        .help(String(localized: "Like: saves to Finds with where you heard it"))
         .disabled(self.youtubePlayer.currentVideo == nil)
+        .contextMenu {
+            DiggingPlayerBarMenuItems(candidate: self.currentDiggingCandidate)
+            Divider()
+            self.playerBarCustomizationMenu
+        }
     }
 
     private var dislikeButton: some View {

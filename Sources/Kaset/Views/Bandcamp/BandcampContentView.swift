@@ -46,6 +46,10 @@ struct BandcampContentView: View {
                     BandcampForYouView()
                 case .followFeed:
                     BandcampFollowFeedView()
+                case .diggingFinds:
+                    DiggingDestinationView(destination: .finds, host: .bandcamp)
+                case .diggingCrates:
+                    DiggingDestinationView(destination: .crates, host: .bandcamp)
                 }
             }
             .id(self.section)
@@ -71,6 +75,7 @@ struct BandcampContentView: View {
 
 struct BandcampItemCard: View {
     let item: BandcampItem
+    var showsDiggingMenu = true
 
     @State private var isHovering = false
     @State private var isStarting = false
@@ -124,6 +129,7 @@ struct BandcampItemCard: View {
         .onHover { hovering in
             self.isHovering = hovering
         }
+        .diggingCaptureMenu(DigCaptureCandidateFactory.bandcampItem(self.item), isEnabled: self.showsDiggingMenu)
     }
 
     private var isCurrentRelease: Bool {

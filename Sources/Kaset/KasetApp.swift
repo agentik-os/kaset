@@ -462,6 +462,12 @@ struct KasetApp: App {
             }
 
             DiggerCommands()
+            DiggingCommands(
+                playerService: self.playerService,
+                youtubePlayerService: self.youtubePlayerService,
+                playbackArbiter: self.playbackArbiter,
+                tracklistProvider: self.nowPlayingTracklistProvider
+            )
             CommandGroup(replacing: .sidebar) {
                 Button(String(localized: "Refresh")) {
                     self.homeRefreshRequestID += 1

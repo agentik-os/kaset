@@ -330,12 +330,12 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     @ViewBuilder private var songActionButtons: some View {
-        if self.hasPersonalAccount, self.isVisible(.like) || self.isVisible(.dislike) {
+        if self.isVisible(.like) || (self.hasPersonalAccount && self.isVisible(.dislike)) {
             HStack(spacing: 6) {
                 if self.isVisible(.like) {
                     self.likeButton
                 }
-                if self.isVisible(.dislike) {
+                if self.hasPersonalAccount, self.isVisible(.dislike) {
                     self.dislikeButton
                 }
             }
@@ -345,22 +345,39 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
         }
     }
 
+    private var isCurrentTrackLiked: Bool {
+        if self.hasPersonalAccount {
+            return self.playerService.currentTrackLikeStatus == .like
+        }
+        return DiggingLikeController.shared.isLikedInMemory(self.currentDiggingCandidate)
+    }
+
+    private var currentDiggingCandidate: DigCaptureCandidate? {
+        DiggingNowPlaying.musicCandidate(playerService: self.playerService, tracklistProvider: self.tracklistProvider)
+    }
+
     private var likeButton: some View {
         PlayerBarIconButton(
             action: self.likeCurrentTrack,
-            isSelected: self.playerService.currentTrackLikeStatus == .like,
+            isSelected: self.isCurrentTrackLiked,
             accessibilityID: AccessibilityID.PlayerBar.likeButton,
             accessibilityLabel: String(localized: "Like"),
-            accessibilityValue: self.playerService.currentTrackLikeStatus == .like ? String(localized: "Liked") : String(localized: "Not liked")
+            accessibilityValue: self.isCurrentTrackLiked ? String(localized: "Liked") : String(localized: "Not liked")
         ) {
-            Image(systemName: self.playerService.currentTrackLikeStatus == .like ? "hand.thumbsup.fill" : "hand.thumbsup")
-                .font(.system(size: 16, weight: .regular))
-                .frame(width: 10, height: 16)
-                .foregroundStyle(self.playerService.currentTrackLikeStatus == .like ? Self.brandAccent : .primary)
+            Image(systemName: self.isCurrentTrackLiked ? "heart.fill" : "heart")
+                .font(.system(size: 15, weight: .regular))
+                .frame(width: 16, height: 16)
+                .foregroundStyle(self.isCurrentTrackLiked ? Self.brandAccent : .primary)
                 .contentTransition(.symbolEffect(.replace))
         }
-        .symbolEffect(.bounce, value: self.playerService.currentTrackLikeStatus == .like)
+        .symbolEffect(.bounce, value: self.isCurrentTrackLiked)
+        .help(String(localized: "Like: saves to Finds with where you heard it"))
         .disabled(self.playerService.currentTrack == nil)
+        .contextMenu {
+            DiggingPlayerBarMenuItems(candidate: self.currentDiggingCandidate)
+            Divider()
+            self.playerBarCustomizationMenu
+        }
     }
 
     private var dislikeButton: some View {
@@ -901,9 +918,15 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     private func likeCurrentTrack() {
-        guard self.hasPersonalAccount else { return }
-        HapticService.toggle()
-        self.playerService.likeCurrentTrack()
+        guard let song = self.playerService.currentTrack, let candidate = self.currentDiggingCandidate else { return }
+        if NSEvent.modifierFlags.contains(.option) {
+            DiggingCaptureController.shared.save(candidate, via: .playerBar, openEditor: true)
+            return
+        }
+        let remote: DigLikeRemote? = self.hasPersonalAccount
+            ? .youtubeMusic(song: song, playerService: self.playerService)
+            : nil
+        DiggingLikeController.shared.toggle(candidate, isLiked: self.isCurrentTrackLiked, remote: remote)
     }
 
     private func prepareCurrentNavigationTargets() async {

@@ -9,6 +9,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case following
     case forYou
     case followFeed
+    case diggingFinds
+    case diggingCrates
 
     var id: String {
         self.rawValue
@@ -24,6 +26,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .following: String(localized: "Following")
         case .forYou: String(localized: "For you")
         case .followFeed: String(localized: "New from who you follow")
+        case .diggingFinds: DiggingDestination.finds.displayName
+        case .diggingCrates: DiggingDestination.crates.displayName
         }
     }
 
@@ -37,6 +41,17 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .following: "person.2"
         case .forYou: "wand.and.stars"
         case .followFeed: "bell.badge"
+        case .diggingFinds: DiggingDestination.finds.icon
+        case .diggingCrates: DiggingDestination.crates.icon
+        }
+    }
+}
+
+extension BandcampSection {
+    init(digging destination: DiggingDestination) {
+        switch destination {
+        case .finds: self = .diggingFinds
+        case .crates: self = .diggingCrates
         }
     }
 }
@@ -60,6 +75,13 @@ struct BandcampSidebar: View {
             Section {
                 self.row(for: .search)
             }
+            DiggingSidebarSection(
+                isSelected: { self.selection == BandcampSection(digging: $0) },
+                select: { destination in
+                    self.selection = BandcampSection(digging: destination)
+                    HapticService.navigation()
+                }
+            )
             Section(String(localized: "Dig")) {
                 self.row(for: .discover)
                 self.row(for: .vinyl)

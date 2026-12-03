@@ -5,7 +5,7 @@ struct BandcampPlayerBar: View {
     private static let compactDetailsWidth: CGFloat = 141
     private static let hiddenDetailsBreakpoint: CGFloat = 560
     private static let hiddenDetailsLeadingInset: CGFloat = 16
-    private static let optionCount = 3
+    private static let optionCount = 4
 
     let onOpenAlbum: (URL) -> Void
 
@@ -211,6 +211,8 @@ struct BandcampPlayerBar: View {
 
     private var optionsSection: some View {
         HStack(spacing: 6) {
+            self.likeButton
+
             PlayerBarIconButton(
                 action: {
                     guard let track = self.track else { return }
@@ -260,6 +262,42 @@ struct BandcampPlayerBar: View {
         }
         .padding(.trailing, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+    }
+
+    private var isCurrentTrackLiked: Bool {
+        DiggingLikeController.shared.isBandcampLiked(self.track)
+    }
+
+    private var likeButton: some View {
+        PlayerBarIconButton(
+            action: self.likeCurrentTrack,
+            isSelected: self.isCurrentTrackLiked,
+            accessibilityID: AccessibilityID.Digging.likeButton,
+            accessibilityLabel: String(localized: "Like"),
+            accessibilityValue: self.isCurrentTrackLiked ? String(localized: "Liked") : String(localized: "Not liked"),
+            icon: {
+                Image(systemName: self.isCurrentTrackLiked ? "heart.fill" : "heart")
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(self.isCurrentTrackLiked ? BandcampStyle.accent : .primary)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+        )
+        .symbolEffect(.bounce, value: self.isCurrentTrackLiked)
+        .help(String(localized: "Like: adds the release to your Bandcamp wishlist and saves it to Finds"))
+        .disabled(self.track == nil || DiggingLikeController.shared.isBandcampPending(self.track))
+        .contextMenu {
+            DiggingPlayerBarMenuItems(candidate: DiggingNowPlaying.bandcampCandidate(player: self.player))
+        }
+    }
+
+    private func likeCurrentTrack() {
+        guard let track = self.track else { return }
+        if NSEvent.modifierFlags.contains(.option), let candidate = DiggingNowPlaying.bandcampCandidate(player: self.player) {
+            DiggingCaptureController.shared.save(candidate, via: .playerBar, openEditor: true)
+            return
+        }
+        DiggingLikeController.shared.toggleBandcamp(track, position: self.player.progress)
     }
 
     private var volumeButton: some View {
