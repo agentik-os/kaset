@@ -1,6 +1,8 @@
-# ADR-0043: Bandcamp as a third source
+# ADR-0070: Bandcamp as a third source
 
 ## Status
+
+Renumbered from fork ADR-0043 on 2026-12-04, because upstream also uses 0043.
 
 Accepted (Agentik fork), milestone 1
 

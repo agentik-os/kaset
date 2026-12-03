@@ -89,3 +89,29 @@ What becomes easier or more difficult because of this change?
 | [0052](0052-customizable-player-bar-controls.md) | Customizable player bar controls | Accepted |
 | [0053](0053-extension-catalog-updates.md) | One-click installs, App Store copies, and automatic updates for catalog extensions | Accepted |
 | [0054](0054-open-in-kaset-browser-extension.md) | Open in Kaset browser extension | Accepted |
+
+## Agentik fork registry
+
+The fork (`agentik-os/kaset`) numbers its own ADRs after upstream's. Upstream files keep their numbers so upstream merges stay clean; when a fork number collides with upstream, the fork ADR moves to the next free number. `ADRNumberingTests` checks this table against the files.
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0055](0055-vinyl-finder.md) | Vinyl finder ("Where to buy") | Accepted |
+| [0056](0056-recommendations.md) | Similar artists, labels and channels | Accepted |
+| [0057](0057-digger-agent.md) | DIGGER agent inside Kaset | Accepted |
+| [0058](0058-bandcamp-follow-feed-tags-roster.md) | Bandcamp follow feed, clickable tags and label rosters | Accepted |
+| [0059](0059-bandcamp-influence-catalog-core.md) | Bandcamp Influence and the shared Bandcamp catalog core | Accepted |
+| [0060](0060-digging-memory-and-like.md) | Digging memory, the Digging sidebar section and the single Like control | Accepted |
+| [0061](0061-bandcamp-for-you-v2.md) | Bandcamp For you v2 | Accepted |
+| 0062 | Version check and Discogs wantlist (branch `version-check`) | Reserved |
+| 0063 | Events and scenes (branch `scenes-explorer`) | Reserved |
+| 0064 | DIGGER digging tools and the Codex engine (branch `digger-tools-digging`) | Reserved |
+| [0065](0065-quick-play-and-purchase-downloads.md) | Quick play on covers, and downloading Bandcamp purchases | Accepted |
+| 0066 | AI provider tab replacing Intelligence | Reserved |
+| [0067](0067-immersive-player-icons-fork-updates.md) | Immersive player, Lucide sidebar icons, and fork auto-updates | Accepted |
+| [0068](0068-youtube-channel-queue.md) | YouTube channel queue ("Play all"), was fork 0041 | Accepted |
+| [0069](0069-desktop-widget.md) | Now Playing widget, was fork 0042 | Accepted |
+| [0070](0070-bandcamp-source.md) | Bandcamp as a third source, was fork 0043 | Accepted |
+| 0071 | AI Digger (branch `ai-digger-wp1`, was its 0064) | Reserved |
+
+New fork ADRs start at 0072.
