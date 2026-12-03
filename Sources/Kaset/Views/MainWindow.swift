@@ -790,6 +790,14 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 NavigationStack {
                     DiggingDestinationView(destination: .crates, host: .music)
                 }
+            case .diggingNights:
+                NavigationStack {
+                    DiggingDestinationView(destination: .nights, host: .music)
+                }
+            case .diggingScenes:
+                NavigationStack {
+                    DiggingDestinationView(destination: .scenes, host: .music)
+                }
             }
         }
         .environment(\.libraryViewModel, self.libraryViewModel)
@@ -1132,6 +1140,8 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
     case history = "History"
     case diggingFinds = "Digging Finds"
     case diggingCrates = "Digging Crates"
+    case diggingNights = "Digging Next Nights"
+    case diggingScenes = "Digging Scenes"
 
     var id: String {
         rawValue
@@ -1163,6 +1173,10 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.finds.displayName
         case .diggingCrates:
             DiggingDestination.crates.displayName
+        case .diggingNights:
+            DiggingDestination.nights.displayName
+        case .diggingScenes:
+            DiggingDestination.scenes.displayName
         }
     }
 
@@ -1192,12 +1206,17 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.finds.icon
         case .diggingCrates:
             DiggingDestination.crates.icon
+        case .diggingNights:
+            DiggingDestination.nights.icon
+        case .diggingScenes:
+            DiggingDestination.scenes.icon
         }
     }
 
     var requiresSignIn: Bool {
         switch self {
-        case .home, .explore, .search, .charts, .moodsAndGenres, .newReleases, .podcasts, .diggingFinds, .diggingCrates:
+        case .home, .explore, .search, .charts, .moodsAndGenres, .newReleases, .podcasts, .diggingFinds, .diggingCrates,
+             .diggingNights, .diggingScenes:
             false
         case .likedMusic, .library, .history:
             true

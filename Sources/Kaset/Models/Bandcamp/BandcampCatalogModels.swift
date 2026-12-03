@@ -29,6 +29,7 @@ struct BandcampBandDetails: Codable, Hashable, Sendable {
     let entries: [BandcampDiscographyEntry]
     let merchFormats: [Int64: Set<BandcampPhysicalFormat>]
     let fetchedAt: Date
+    var shows: [BandcampShow]?
 
     var imageURL: URL? {
         BandcampImage.image(self.imageID, size: 42)

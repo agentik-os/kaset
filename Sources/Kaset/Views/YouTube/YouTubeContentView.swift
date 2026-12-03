@@ -148,6 +148,10 @@ struct YouTubeContentView: View {
             DiggingDestinationView(destination: .finds, host: .youtube)
         case .diggingCrates:
             DiggingDestinationView(destination: .crates, host: .youtube)
+        case .diggingNights:
+            DiggingDestinationView(destination: .nights, host: .youtube)
+        case .diggingScenes:
+            DiggingDestinationView(destination: .scenes, host: .youtube)
         }
     }
 }
@@ -164,6 +168,8 @@ enum YouTubeNavigationItem: String, Hashable, CaseIterable, Identifiable {
     case history = "History"
     case diggingFinds = "Digging Finds"
     case diggingCrates = "Digging Crates"
+    case diggingNights = "Digging Next Nights"
+    case diggingScenes = "Digging Scenes"
 
     var id: String {
         rawValue
@@ -193,6 +199,10 @@ enum YouTubeNavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.finds.displayName
         case .diggingCrates:
             DiggingDestination.crates.displayName
+        case .diggingNights:
+            DiggingDestination.nights.displayName
+        case .diggingScenes:
+            DiggingDestination.scenes.displayName
         }
     }
 
@@ -220,12 +230,16 @@ enum YouTubeNavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.finds.icon
         case .diggingCrates:
             DiggingDestination.crates.icon
+        case .diggingNights:
+            DiggingDestination.nights.icon
+        case .diggingScenes:
+            DiggingDestination.scenes.icon
         }
     }
 
     var requiresSignIn: Bool {
         switch self {
-        case .home, .search, .explore, .shorts, .diggingFinds, .diggingCrates:
+        case .home, .search, .explore, .shorts, .diggingFinds, .diggingCrates, .diggingNights, .diggingScenes:
             false
         case .subscriptions, .likedVideos, .watchLater, .playlists, .history:
             true
