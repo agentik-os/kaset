@@ -171,7 +171,7 @@ public struct AIDiggerEvalScenario: Codable, Sendable, Equatable {
     }
 
     public var allVideoIDs: [String] {
-        [self.seed.videoID].compactMap { $0 } + self.referenceVideoIDs + self.expectations.compactMap { expectation in
+        [self.seed.videoID].compactMap(\.self) + self.referenceVideoIDs + self.expectations.compactMap { expectation in
             expectation.kind == .likesVideo ? expectation.value : nil
         }
     }

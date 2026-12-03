@@ -128,7 +128,7 @@ public struct AIDiggerBlocklist: Codable, Sendable, Equatable {
     }
 
     public func denial(for subject: AIDiggerSubject) -> AIDiggerDenial? {
-        let credits = subject.artists + [subject.title].compactMap { $0 }
+        let credits = subject.artists + [subject.title].compactMap(\.self)
         for credit in credits {
             if let artist = self.blockedArtist(in: credit) {
                 return .blockedArtist(artist)
