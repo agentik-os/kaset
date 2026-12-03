@@ -70,6 +70,7 @@ struct BandcampParserTests {
         #expect(album.packages.first?.isVinyl == true)
         #expect(album.packages.last?.isSoldOut == true)
         #expect(album.tags == ["minimal", "deep house"])
+        #expect(album.tagLinks.map(\.slug) == ["minimal", "deep-house"])
         #expect(album.bandURL?.absoluteString == "https://saisonsmusique.bandcamp.com")
         #expect(album.releaseDate != nil)
     }

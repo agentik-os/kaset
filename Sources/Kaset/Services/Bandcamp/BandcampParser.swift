@@ -2,9 +2,10 @@ import Foundation
 
 enum BandcampParser {
     static func normalizedTag(_ tag: String) -> String {
-        tag.trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-            .replacingOccurrences(of: " ", with: "-")
+        tag.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: "-")
     }
 
     static func searchItem(_ json: [String: Any]) -> BandcampItem? {
@@ -154,6 +155,7 @@ enum BandcampParser {
             ?? ((tralbum["item_type"] as? String) == "track" ? "t" : "a")
         album.bandID = (current["band_id"] as? NSNumber)?.int64Value
         album.recommendations = BandcampRecommendationsParser.recommendations(fromAlbumHTML: html)
+        album.tagLinks = BandcampLinksParser.tagLinks(fromHTML: html)
         album.isPurchased = (tralbum["is_purchased"] as? Bool) == true
             || ((tralbum["is_purchased"] as? NSNumber)?.intValue ?? 0) > 0
         return album
@@ -334,7 +336,9 @@ enum BandcampParser {
         }
 
         var band = BandcampBand(name: name, url: root, imageURL: image, location: location, releases: releases)
-        band.bandID = (Self.jsonAttribute("data-band", in: html)?["id"] as? NSNumber)?.int64Value
+        let dataBand = Self.jsonAttribute("data-band", in: html)
+        band.bandID = (dataBand?["id"] as? NSNumber)?.int64Value
+        band.isLabel = (dataBand?["is_label"] as? Bool) == true
         return band
     }
 
@@ -386,7 +390,7 @@ enum BandcampParser {
         return formatter.date(from: string)
     }
 
-    private static func pageDate(_ string: String) -> Date? {
+    static func pageDate(_ string: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")

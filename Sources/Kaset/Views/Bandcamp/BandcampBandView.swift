@@ -56,6 +56,9 @@ struct BandcampBandView: View {
                                 }
                             }
                         }
+                        if band.isLabel {
+                            BandcampLabelRoster(band: band)
+                        }
                         BandcampPlayAllBar(releases: band.releases, builder: self.queueBuilder)
                         LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 22) {
                             ForEach(band.releases) { item in

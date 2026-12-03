@@ -878,3 +878,13 @@
 "Sign in to Bandcamp to get releases, artists and labels picked from what you bought and wishlisted." = "Connectez-vous à Bandcamp pour obtenir des sorties, artistes et labels choisis à partir de vos achats et de votre wishlist.";
 "Similar artists & labels" = "Artistes et labels similaires";
 "Similar channels" = "Chaînes similaires";
+"New from who you follow" = "Nouveautés de vos abonnements";
+"The latest releases from the artists and labels you follow, newest first." = "Les dernières sorties des artistes et labels que vous suivez, des plus récentes aux plus anciennes.";
+"Sign in to Bandcamp to see the latest releases from the artists and labels you follow." = "Connectez-vous à Bandcamp pour voir les dernières sorties des artistes et labels que vous suivez.";
+"Checking %lld of %lld followed pages…" = "Vérification des pages suivies : %1$lld sur %2$lld…";
+"Showing the %lld pages you followed most recently." = "Affichage des %lld pages que vous avez suivies le plus récemment.";
+"You don't follow any artist or label yet." = "Vous ne suivez encore aucun artiste ni label.";
+"No recent release from the pages you follow." = "Aucune sortie récente des pages que vous suivez.";
+"Pre-order" = "Précommande";
+"Artists on this label" = "Artistes du label";
+"Show releases tagged %@" = "Afficher les sorties avec le tag %@";

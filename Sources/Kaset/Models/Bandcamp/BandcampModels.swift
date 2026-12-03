@@ -139,6 +139,7 @@ struct BandcampAlbum: Hashable, Sendable {
     var bandID: Int64?
     var isPurchased = false
     var recommendations: [BandcampRecommendation] = []
+    var tagLinks: [BandcampTag] = []
 
     var tralbumKey: String? {
         guard let itemID, let itemType else { return nil }
@@ -204,6 +205,7 @@ struct BandcampBand: Hashable, Sendable {
     let location: String?
     let releases: [BandcampItem]
     var bandID: Int64?
+    var isLabel = false
 }
 
 enum BandcampImage {

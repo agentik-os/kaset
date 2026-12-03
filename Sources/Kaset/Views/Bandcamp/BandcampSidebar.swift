@@ -8,6 +8,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case wishlist
     case following
     case forYou
+    case followFeed
 
     var id: String {
         self.rawValue
@@ -22,6 +23,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .wishlist: String(localized: "Wishlist")
         case .following: String(localized: "Following")
         case .forYou: String(localized: "For you")
+        case .followFeed: String(localized: "New from who you follow")
         }
     }
 
@@ -34,6 +36,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .wishlist: "heart"
         case .following: "person.2"
         case .forYou: "wand.and.stars"
+        case .followFeed: "bell.badge"
         }
     }
 }
@@ -42,6 +45,7 @@ enum BandcampRoute: Hashable {
     case album(URL)
     case band(URL)
     case fan(URL)
+    case tag(BandcampTag)
 }
 
 enum BandcampStyle {
@@ -63,6 +67,7 @@ struct BandcampSidebar: View {
             }
             Section(String(localized: "Your Bandcamp")) {
                 self.row(for: .forYou)
+                self.row(for: .followFeed)
                 self.row(for: .collection)
                 self.row(for: .wishlist)
                 self.row(for: .following)

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct BandcampDiscoverView: View {
     @State private var tag = ""
-    @State private var activeTag: String?
+    @State private var activeTag: BandcampTag?
     @State private var format: BandcampFormat
     @State private var slice: BandcampDiscoverSlice = .new
     @State private var items: [BandcampItem] = []
@@ -15,8 +15,13 @@ struct BandcampDiscoverView: View {
     ]
     private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
 
-    init(initialFormat: BandcampFormat) {
+    let initialTag: BandcampTag?
+
+    init(initialFormat: BandcampFormat, initialTag: BandcampTag? = nil) {
         self._format = State(initialValue: initialFormat)
+        self._tag = State(initialValue: initialTag?.name ?? "")
+        self._activeTag = State(initialValue: initialTag)
+        self.initialTag = initialTag
     }
 
     var body: some View {
@@ -49,14 +54,21 @@ struct BandcampDiscoverView: View {
             }
             .padding(24)
         }
-        .navigationTitle(self.format == .vinyl ? String(localized: "Vinyl") : String(localized: "Discover"))
+        .navigationTitle(self.title)
         .task(id: self.queryKey) {
             await self.load(reset: true)
         }
     }
 
+    private var title: String {
+        if self.initialTag != nil {
+            return self.activeTag?.name ?? String(localized: "Discover")
+        }
+        return self.format == .vinyl ? String(localized: "Vinyl") : String(localized: "Discover")
+    }
+
     private var queryKey: String {
-        "\(self.activeTag ?? "")|\(self.format.rawValue)|\(self.slice.rawValue)"
+        "\(self.activeTag?.slug ?? "")|\(self.format.rawValue)|\(self.slice.rawValue)"
     }
 
     private var controls: some View {
@@ -66,7 +78,8 @@ struct BandcampDiscoverView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 280)
                     .onSubmit {
-                        self.activeTag = self.tag.isEmpty ? nil : self.tag
+                        let slug = BandcampParser.normalizedTag(self.tag)
+                        self.activeTag = slug.isEmpty ? nil : BandcampTag(name: self.tag, slug: slug)
                     }
                 Picker(String(localized: "Format"), selection: self.$format) {
                     ForEach(BandcampFormat.allCases) { format in
@@ -85,10 +98,11 @@ struct BandcampDiscoverView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(Self.quickTags, id: \.self) { tag in
-                        let isActive = self.activeTag == tag
+                        let quickTag = BandcampTag(name: tag, slug: BandcampParser.normalizedTag(tag))
+                        let isActive = self.activeTag?.slug == quickTag.slug
                         Button(tag) {
                             self.tag = isActive ? "" : tag
-                            self.activeTag = isActive ? nil : tag
+                            self.activeTag = isActive ? nil : quickTag
                         }
                         .buttonStyle(.plain)
                         .font(.system(size: 12, weight: .medium))
@@ -112,7 +126,7 @@ struct BandcampDiscoverView: View {
         defer { self.isLoading = false }
         do {
             let page = try await BandcampClient.shared.discover(
-                tag: self.activeTag,
+                tag: self.activeTag?.slug,
                 format: self.format,
                 slice: self.slice,
                 cursor: reset ? nil : self.cursor
