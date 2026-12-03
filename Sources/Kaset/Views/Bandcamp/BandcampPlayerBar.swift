@@ -47,6 +47,10 @@ struct BandcampPlayerBar: View {
             .frame(maxWidth: .infinity)
             .frame(height: 52)
             .compatGlass(in: .capsule)
+            .background {
+                Capsule()
+                    .fill(Color(nsColor: .windowBackgroundColor).opacity(0.94))
+            }
             .compatGlassID("bandcampPlayerBar", in: self.playerNamespace)
         }
         .padding(.horizontal, 16)
