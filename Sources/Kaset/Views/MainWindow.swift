@@ -61,6 +61,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     @State private var showLoginSheet = false
     @State private var vinylFinder = VinylFinderPresenter.shared
+    @State private var diggerPanel = DiggerPanelState.shared
     @State private var isCommandBarPresented = false
     @State private var whatsNewToPresent: PresentedWhatsNew?
     @State private var selectedSidebarPinnedItem: SidebarPinnedItem?
@@ -559,6 +560,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
             self.rightSidebarOverlay(client: self.client)
 
+            DiggerPanelOverlay()
+
             if self.playerService.showFullScreenPlayer, self.settings.appSource == .music {
                 FullScreenPlayerView()
                     .ignoresSafeArea()
@@ -568,6 +571,21 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showLyrics)
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showQueue)
+        .animation(.easeInOut(duration: 0.25), value: self.diggerPanel.isPresented)
+        .onChange(of: self.diggerPanel.isPresented) { _, presented in
+            if presented {
+                self.playerService.showLyrics = false
+                self.playerService.showQueue = false
+            }
+        }
+        .onChange(of: self.playerService.showLyrics || self.playerService.showQueue) { _, showing in
+            if showing {
+                self.diggerPanel.isPresented = false
+            }
+        }
+        .task(id: self.diggerSectionKey) {
+            DiggerPageTracker.shared.setSection(self.diggerSectionKey)
+        }
         .toolbar(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
         .toolbar {
@@ -585,6 +603,25 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                     .accessibilityIdentifier(AccessibilityID.MainWindow.aiButton)
                 }
             }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    self.diggerPanel.toggle()
+                } label: {
+                    Image(systemName: "sparkle.magnifyingglass")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.primary)
+                }
+                .help(String(localized: "DIGGER (⇧⌘D)"))
+                .accessibilityIdentifier(AccessibilityID.MainWindow.diggerButton)
+            }
+        }
+    }
+
+    private var diggerSectionKey: String? {
+        switch self.settings.appSource {
+        case .music: self.navigationSelection?.rawValue
+        case .video: self.youtubeNavigationSelection?.rawValue
+        case .bandcamp: self.bandcampSection.rawValue
         }
     }
 

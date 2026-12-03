@@ -1,0 +1,28 @@
+{
+  "models": [
+    {
+      "name": "qwen-unlocked:latest",
+      "model": "qwen-unlocked:latest",
+      "capabilities": ["completion", "vision", "tools", "thinking"],
+      "details": {"family": "qwen35", "parameter_size": "27.3B"}
+    },
+    {
+      "name": "hf.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED:Q4_K_M",
+      "model": "hf.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED:Q4_K_M",
+      "capabilities": ["thinking", "completion", "vision"],
+      "details": {"family": "qwen35", "parameter_size": "27.3B"}
+    },
+    {
+      "name": "gpt-oss:20b",
+      "model": "gpt-oss:20b",
+      "capabilities": ["completion", "tools", "thinking"],
+      "details": {"family": "gpt-oss", "parameter_size": "20.9B"}
+    },
+    {
+      "name": "qwen3.8:27b",
+      "model": "qwen3.8:27b",
+      "capabilities": ["completion", "vision", "tools", "thinking"],
+      "details": {"family": "", "parameter_size": ""}
+    }
+  ]
+}

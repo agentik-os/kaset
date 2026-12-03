@@ -20,6 +20,7 @@ struct BandcampAlbumView: View {
             }
         }
         .navigationTitle(self.album?.title ?? "")
+        .diggerPageContext(url: self.url, title: self.album?.title)
         .task(id: self.url) {
             do {
                 self.album = try await BandcampClient.shared.album(at: self.url)

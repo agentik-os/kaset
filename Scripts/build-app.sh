@@ -34,6 +34,9 @@ SAFARI_EXTENSION_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$SAFARI_EXTENSION_NAME.app
 SAFARI_MIN_VERSION="18.4"
 WIDGET_EXTENSION_NAME="KasetWidget"
 WIDGET_EXTENSION_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$WIDGET_EXTENSION_NAME.appex"
+KASETCTL_NAME="kasetctl"
+DIGGER_HELPER_NAME="KasetDiggerHelper"
+DIGGER_HELPER_BUNDLE="$APP_BUNDLE/Contents/Library/LoginItems/$DIGGER_HELPER_NAME.app"
 BROWSER_EXTENSION_SOURCE="$ROOT/BrowserExtension"
 
 ARCH_LIST=( ${ARCHES:-} )
@@ -450,6 +453,10 @@ for ARCH in "${ARCH_LIST[@]}"; do
   swift build -c "$CONF" --arch "$ARCH" --product "$WIDGET_EXTENSION_NAME" "${APP_INTENTS_SWIFT_FLAGS[@]}" "${SDK_LINKER_FLAGS[@]}"
   stage_arch_product "$WIDGET_EXTENSION_NAME" "$ARCH"
   stage_app_intents_const_values "$ARCH" "$WIDGET_EXTENSION_NAME"
+  swift build -c "$CONF" --arch "$ARCH" --product "$KASETCTL_NAME" "${SDK_LINKER_FLAGS[@]}"
+  stage_arch_product "$KASETCTL_NAME" "$ARCH"
+  swift build -c "$CONF" --arch "$ARCH" --product "$DIGGER_HELPER_NAME" "${SDK_LINKER_FLAGS[@]}"
+  stage_arch_product "$DIGGER_HELPER_NAME" "$ARCH"
 done
 
 echo "📦 Creating app bundle..."
@@ -459,6 +466,75 @@ mkdir -p "$APP_BUNDLE/Contents/Frameworks"
 
 
 install_binary "$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+
+echo "🔎 Embedding kasetctl and the DIGGER helper..."
+mkdir -p "$APP_BUNDLE/Contents/Helpers"
+install_binary "$KASETCTL_NAME" "$APP_BUNDLE/Contents/Helpers/$KASETCTL_NAME"
+verify_linked_sdk_version "$APP_BUNDLE/Contents/Helpers/$KASETCTL_NAME" "$SDK_VERSION"
+
+mkdir -p "$DIGGER_HELPER_BUNDLE/Contents/MacOS"
+install_binary "$DIGGER_HELPER_NAME" "$DIGGER_HELPER_BUNDLE/Contents/MacOS/$DIGGER_HELPER_NAME"
+verify_linked_sdk_version "$DIGGER_HELPER_BUNDLE/Contents/MacOS/$DIGGER_HELPER_NAME" "$SDK_VERSION"
+cat > "$DIGGER_HELPER_BUNDLE/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>${DIGGER_HELPER_NAME}</string>
+    <key>CFBundleIdentifier</key>
+    <string>${BUNDLE_ID}.digger-helper</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Kaset DIGGER Helper</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${MARKETING_VERSION}</string>
+    <key>CFBundleVersion</key>
+    <string>${BUILD_NUMBER}</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>${MIN_MACOS_VERSION}</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Lets DIGGER (Claude) control Kaset through kasetctl.</string>
+</dict>
+</plist>
+PLIST
+plutil -lint "$DIGGER_HELPER_BUNDLE/Contents/Info.plist" >/dev/null
+
+mkdir -p "$APP_BUNDLE/Contents/Library/LaunchAgents"
+DIGGER_AGENT_PLIST="$APP_BUNDLE/Contents/Library/LaunchAgents/${BUNDLE_ID}.digger-helper.plist"
+cat > "$DIGGER_AGENT_PLIST" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>${BUNDLE_ID}.digger-helper</string>
+    <key>BundleProgram</key>
+    <string>Contents/Library/LoginItems/KasetDiggerHelper.app/Contents/MacOS/${DIGGER_HELPER_NAME}</string>
+    <key>AssociatedBundleIdentifiers</key>
+    <array>
+        <string>${BUNDLE_ID}</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>
+PLIST
+plutil -lint "$DIGGER_AGENT_PLIST" >/dev/null
 
 BUILD_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
@@ -794,6 +870,12 @@ ${APP_LOCALIZATIONS_PLIST}
     <key>SUEnableInstallerLauncherService</key>
     <true/>
 
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+
     <key>NSAppleScriptEnabled</key>
     <true/>
     <key>OSAScriptingDefinition</key>
@@ -891,6 +973,10 @@ if [[ -d "$SPARKLE" ]]; then
   resign "$SPARKLE/Versions/B" 2>/dev/null || true
   resign "$SPARKLE"
 fi
+
+echo "  → Signing kasetctl and the DIGGER helper..."
+codesign "${CODESIGN_ARGS[@]}" --identifier "${BUNDLE_ID}.kasetctl" --entitlements "$ROOT/KasetDigger.entitlements" "$APP_BUNDLE/Contents/Helpers/$KASETCTL_NAME"
+codesign "${CODESIGN_ARGS[@]}" --entitlements "$ROOT/KasetDigger.entitlements" "$DIGGER_HELPER_BUNDLE"
 
 echo "  → Signing widget extension..."
 codesign "${CODESIGN_ARGS[@]}" --entitlements "$ROOT/KasetWidget.entitlements" "$WIDGET_EXTENSION_BUNDLE"

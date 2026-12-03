@@ -156,7 +156,7 @@ struct KasetApp: App {
 
         let youtubePlayer = YouTubePlayerService(webKitManager: webkit)
         youtubePlayer.youtubeClient = youtubeClient
-        let arbiter = PlaybackArbiter(playerService: player, youtubePlayerService: youtubePlayer)
+        let arbiter = Self.makePlaybackArbiter(client: client, playerService: player, youtubePlayerService: youtubePlayer)
 
         _authService = State(initialValue: auth)
         _webKitManager = State(initialValue: webkit)
@@ -443,7 +443,7 @@ struct KasetApp: App {
                     }
                     .keyboardShortcut("s", modifiers: .command)
 
-                    Button(self.repeatModeLabel) {
+                    Button(self.playerService.repeatMode.commandTitle) {
                         self.playerService.cycleRepeatMode()
                     }
                     .keyboardShortcut("r", modifiers: .command)
@@ -461,6 +461,7 @@ struct KasetApp: App {
                 }
             }
 
+            DiggerCommands()
             CommandGroup(replacing: .sidebar) {
                 Button(String(localized: "Refresh")) {
                     self.homeRefreshRequestID += 1
@@ -752,17 +753,6 @@ struct KasetApp: App {
         }
     }
 
-    private var repeatModeLabel: String {
-        switch self.playerService.repeatMode {
-        case .off:
-            "Repeat All"
-        case .all:
-            "Repeat One"
-        case .one:
-            "Repeat Off"
-        }
-    }
-
     private func handleIncomingURL(_ url: URL) {
         DiagnosticsLogger.app.info("Received URL: \(url.absoluteString)")
 
@@ -883,6 +873,9 @@ struct SettingsView: View {
                 .tabItem {
                     Label(String(localized: "Digging"), systemImage: "record.circle")
                 }
+
+            DiggerSettingsTabView()
+                .tabItem { DiggerSettingsTabView.tabLabel }
 
             ExtensionsSettingsView()
                 .tabItem {

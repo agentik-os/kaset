@@ -79,6 +79,7 @@ struct BandcampBandView: View {
             }
         }
         .navigationTitle(self.band?.name ?? "")
+        .diggerPageContext(url: self.url, title: self.band?.name)
         .task(id: self.url) {
             do {
                 self.band = try await BandcampClient.shared.band(at: self.url)

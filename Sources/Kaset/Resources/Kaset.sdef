@@ -109,6 +109,65 @@
             <direct-parameter type="text" description="The YouTube video ID to remove, or the audioVideoId reported by get play queue."/>
         </command>
 
+        <command name="digger tool" code="Kastdtoo" description="Run a DIGGER tool by its name with JSON arguments. Returns a JSON envelope {ok, tool, result|error}. Run kasetctl tools for the list.">
+            <cocoa class="KasetDiggerToolCommand"/>
+            <direct-parameter type="text" description="The tool name, for example bandcamp_search."/>
+            <parameter name="arguments" code="Karg" type="text" optional="yes" description="The tool arguments as a JSON object (default {}).">
+                <cocoa key="arguments"/>
+            </parameter>
+            <parameter name="origin" code="Korg" type="text" optional="yes" hidden="yes" description="Who is calling, shown on the DIGGER activity card.">
+                <cocoa key="origin"/>
+            </parameter>
+            <result type="text" description="JSON envelope."/>
+        </command>
+
+        <command name="search bandcamp" code="Kastbcsr" description="Search Bandcamp. Returns JSON.">
+            <cocoa class="KasetSearchBandcampCommand"/>
+            <direct-parameter type="text" description="The words to search for."/>
+            <parameter name="limit" code="Klim" type="integer" optional="yes" description="How many results, 1 to 25 (default 10).">
+                <cocoa key="limit"/>
+            </parameter>
+            <result type="text" description="JSON envelope."/>
+        </command>
+
+        <command name="play bandcamp" code="Kastbcpl" description="Play a Bandcamp album or track URL in Kaset. Returns JSON.">
+            <cocoa class="KasetPlayBandcampCommand"/>
+            <direct-parameter type="text" description="An https Bandcamp album or track URL."/>
+            <parameter name="track" code="Ktrk" type="integer" optional="yes" description="The 1-based track number to start with (default 1).">
+                <cocoa key="track"/>
+            </parameter>
+            <result type="text" description="JSON envelope."/>
+        </command>
+
+        <command name="open bandcamp" code="Kastbcop" description="Show a Bandcamp album, track, artist, label or fan page in Kaset. Returns JSON.">
+            <cocoa class="KasetOpenBandcampCommand"/>
+            <direct-parameter type="text" description="An https Bandcamp URL."/>
+            <result type="text" description="JSON envelope."/>
+        </command>
+
+        <command name="get similar" code="Kastsiml" description="Recommended releases and similar artists and labels for a Bandcamp release (default: the playing release, then the open album page). Returns JSON.">
+            <cocoa class="KasetGetSimilarCommand"/>
+            <direct-parameter type="text" optional="yes" description="An https Bandcamp album or track URL."/>
+            <result type="text" description="JSON envelope."/>
+        </command>
+
+        <command name="find vinyl" code="Kastvinl" description="Discogs pressings, record shop offers and store links for a record (default: the current track). Returns JSON.">
+            <cocoa class="KasetFindVinylCommand"/>
+            <parameter name="artist" code="Kart" type="text" optional="yes" description="The artist name.">
+                <cocoa key="artist"/>
+            </parameter>
+            <parameter name="title" code="Kttl" type="text" optional="yes" description="The release or track title.">
+                <cocoa key="title"/>
+            </parameter>
+            <result type="text" description="JSON envelope."/>
+        </command>
+
+        <command name="add to bandcamp wishlist" code="Kastbcwl" description="Ask to add a Bandcamp release to the wishlist. Kaset always asks the user for confirmation first and never buys anything. Returns JSON with status added, already_wishlisted, declined or not_signed_in.">
+            <cocoa class="KasetAddToBandcampWishlistCommand"/>
+            <direct-parameter type="text" description="An https Bandcamp album or track URL."/>
+            <result type="text" description="JSON envelope."/>
+        </command>
+
     </suite>
 
 </dictionary>

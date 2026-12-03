@@ -27,6 +27,22 @@ For Shortcuts and Siri, Kaset also provides native actions that need no scriptin
 | `add to queue {"id1", "id2"} [with next]` | Append video IDs to the queue, or insert them after the current track `with next` |
 | `remove from queue "id"` | Remove every occurrence of a video ID from the queue, except the one playing |
 
+### DIGGER commands
+
+These commands run the DIGGER tools (see [DIGGER in Kaset](digger-kaset.md) and ADR-0057). Each returns a JSON envelope `{ok, tool, result|error}` as text. Invalid arguments come back as `ok: false` with an error code, not as a script error.
+
+| Command | Description |
+| ------- | ----------- |
+| `digger tool "name" [arguments "{json}"]` | Run any DIGGER tool by name with JSON arguments, for example `digger tool "bandcamp_search" arguments "{\"query\":\"dub\"}"` |
+| `search bandcamp "query" [limit N]` | Search Bandcamp (1-25 results, default 10) |
+| `play bandcamp "url" [track N]` | Play a Bandcamp album or track, optionally from a 1-based track number |
+| `open bandcamp "url"` | Show a Bandcamp album, track, artist, label or fan page in Kaset |
+| `get similar ["url"]` | Recommended releases and similar artists & labels (default: the playing release, then the open album page) |
+| `find vinyl [artist "A"] [title "T"]` | Discogs pressings, record shop offers and store links (default: the current track) |
+| `add to bandcamp wishlist "url"` | Ask to add a release to the Bandcamp wishlist. Kaset always shows a confirmation first; the status is `added`, `already_wishlisted`, `declined` or `not_signed_in` |
+
+Only `https://bandcamp.com` and `https://*.bandcamp.com` URLs are accepted. Kaset never buys anything.
+
 ## Examples
 
 ### Basic Playback Control
@@ -151,6 +167,19 @@ end tell
 - *`play videos` replaces the queue before it returns, so the commands that follow it act on the new queue even if the video has not started yet.*
 - *`add to queue` never starts playback, even when the queue is empty. `next` is a boolean parameter, so write `with next` (or `next true`). When nothing is playing, the video at the current position (the first one, for a new queue) counts as the current track: `play` starts the queue there, `with next` inserts after it, and `next track` skips past it.*
 - *`remove from queue` removes every copy of the video and raises error `-1728` if the queue does not contain it. It also matches the `audioVideoId` reported by `get play queue`. The copy that is playing is never removed; if it is the only match, the command raises error `-10000`.*
+
+### DIGGER from AppleScript
+
+```applescript
+tell application "Kaset"
+    set results to search bandcamp "basic channel" limit 5
+    set similar to get similar
+    set offers to find vinyl artist "Rhythm & Sound" title "w/ Tikiman"
+    digger tool "bandcamp_discover" arguments "{\"tag\":\"dub techno\",\"format\":\"vinyl\"}"
+end tell
+```
+
+From a shell, `kasetctl` wraps the same command and prints pretty JSON, for example `kasetctl search "basic channel" --kind label`. It lives at `Kaset.app/Contents/Helpers/kasetctl`; see [DIGGER in Kaset](digger-kaset.md).
 
 ## Shell Usage
 
