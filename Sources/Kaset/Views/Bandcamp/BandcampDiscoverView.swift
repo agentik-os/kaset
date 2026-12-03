@@ -13,7 +13,7 @@ struct BandcampDiscoverView: View {
     private static let quickTags = [
         "minimal", "house", "deep house", "techno", "dub techno", "electronic", "breaks", "ambient", "disco", "electro",
     ]
-    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18)]
+    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
 
     init(initialFormat: BandcampFormat) {
         self._format = State(initialValue: initialFormat)

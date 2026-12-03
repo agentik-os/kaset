@@ -1,91 +1,398 @@
 import SwiftUI
 
 struct BandcampPlayerBar: View {
+    private static let fullDetailsWidth: CGFloat = 294
+    private static let compactDetailsWidth: CGFloat = 141
+    private static let hiddenDetailsBreakpoint: CGFloat = 560
+    private static let hiddenDetailsLeadingInset: CGFloat = 16
+    private static let optionCount = 2
+
+    let onOpenAlbum: (URL) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+
+    @Namespace private var playerNamespace
+
+    @State private var volumeValue: Double = 1.0
+    @State private var isAdjustingVolume = false
+    @State private var showsVolumeOverlay = false
+
     private let player = BandcampPlayerService.shared
-    @State private var scrubPosition: Double?
 
     var body: some View {
-        if let track = self.player.currentTrack {
-            HStack(spacing: 14) {
-                BandcampArtwork(url: track.artURL)
-                    .frame(width: 44, height: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(track.title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .lineLimit(1)
-                    Text([track.artist, track.albumTitle].compactMap(\.self).joined(separator: " — "))
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                .frame(minWidth: 140, maxWidth: 260, alignment: .leading)
+        CompatGlassContainer(spacing: 0) {
+            GeometryReader { proxy in
+                let usesCompactDetails = proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint
+                let hidesDetails = proxy.size.width <= Self.hiddenDetailsBreakpoint
 
-                HStack(spacing: 14) {
-                    Button(action: self.player.previous) {
-                        Image(systemName: "backward.fill")
+                HStack(spacing: 10) {
+                    if !hidesDetails {
+                        self.detailsSection(usesCompactDetails: usesCompactDetails)
+                            .frame(
+                                width: usesCompactDetails ? Self.compactDetailsWidth : Self.fullDetailsWidth,
+                                height: 52
+                            )
                     }
-                    .help(String(localized: "Previous"))
-                    Button(action: self.player.playPause) {
-                        Image(systemName: self.player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.title2)
-                            .frame(width: 26)
-                    }
-                    Button(action: self.player.next) {
-                        Image(systemName: "forward.fill")
-                    }
-                    .disabled(!self.player.hasNext)
-                    .help(String(localized: "Next"))
-                }
-                .buttonStyle(.plain)
 
-                HStack(spacing: 8) {
-                    Text(Self.time(self.scrubPosition ?? self.player.progress))
-                    Slider(
-                        value: Binding(
-                            get: { self.scrubPosition ?? self.player.progress },
-                            set: { self.scrubPosition = $0 }
-                        ),
-                        in: 0 ... max(self.player.duration, 1),
-                        onEditingChanged: { editing in
-                            if !editing, let position = self.scrubPosition {
-                                self.player.seek(to: position)
-                                self.scrubPosition = nil
-                            }
-                        }
-                    )
-                    Text(Self.time(self.player.duration))
-                }
-                .font(.system(size: 11).monospacedDigit())
-                .foregroundStyle(.secondary)
+                    self.progressSection
+                        .padding(.leading, hidesDetails ? Self.hiddenDetailsLeadingInset : 0)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
 
-                HStack(spacing: 6) {
-                    Image(systemName: "speaker.fill")
-                        .foregroundStyle(.secondary)
-                    Slider(
-                        value: Binding(get: { self.player.volume }, set: { self.player.volume = $0 }),
-                        in: 0 ... 1
-                    )
-                    .frame(width: 90)
-                }
-
-                if let albumURL = track.albumURL {
-                    Link(destination: albumURL) {
-                        Image(systemName: "cart")
-                    }
-                    .help(String(localized: "Buy on Bandcamp"))
+                    self.optionsSection
+                        .frame(width: PlayerBarLayout.playbackOptionsWidth(visibleCount: Self.optionCount), height: 52)
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 10)
-            .background(.bar)
-            .overlay(alignment: .top) {
-                Divider()
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .compatGlass(in: .capsule)
+            .compatGlassID("bandcampPlayerBar", in: self.playerNamespace)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .background(alignment: .bottom) {
+            self.playerAreaFade
+        }
+        .onChange(of: self.player.volume) { _, newValue in
+            if !self.isAdjustingVolume {
+                self.volumeValue = newValue
             }
+        }
+        .onAppear {
+            self.volumeValue = self.player.volume
         }
     }
 
-    private static func time(_ seconds: Double) -> String {
-        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
-        return Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
+    private var track: BandcampTrack? {
+        self.player.currentTrack
+    }
+
+    private var playerAreaFade: some View {
+        LinearGradient(
+            colors: [
+                Color(nsColor: .windowBackgroundColor).opacity(0),
+                Color(nsColor: .windowBackgroundColor).opacity(0.22),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .frame(height: 44)
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, -8)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func detailsSection(usesCompactDetails: Bool) -> some View {
+        HStack(spacing: 10) {
+            PlayerBarArtworkView(
+                width: 36,
+                height: 36,
+                cornerRadius: 6,
+                glowSources: self.track?.artURL.map { [$0] } ?? [],
+                glowIdentity: self.track?.albumURL?.absoluteString,
+                glowTargetSize: CGSize(width: 64, height: 64),
+                showsHoverOverlay: false
+            ) {
+                BandcampArtwork(url: self.track?.artURL, cornerRadius: 6, targetSize: CGSize(width: 96, height: 96))
+                    .frame(width: 36, height: 36)
+            }
+            .accessibilityHidden(self.track == nil)
+
+            if !usesCompactDetails {
+                VStack(alignment: .leading, spacing: 4) {
+                    PlayerBarMarqueeText(
+                        text: self.titleText,
+                        font: .systemFont(ofSize: 13),
+                        color: .labelColor,
+                        height: 13,
+                        reduceMotion: self.reduceMotion
+                    )
+                    .id(self.track?.id ?? "none")
+
+                    PlayerBarMetadataButton(
+                        text: self.subtitleText,
+                        isEnabled: self.track?.albumURL != nil,
+                        action: self.openCurrentAlbum
+                    )
+                }
+                .frame(maxWidth: .infinity, minHeight: 29, maxHeight: 29, alignment: .leading)
+            }
+        }
+        .padding(.leading, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var titleText: String {
+        if let error = self.player.playbackError, self.track != nil {
+            return error
+        }
+        return self.track?.title ?? String(localized: "Not Playing")
+    }
+
+    private var subtitleText: String {
+        guard let track else { return String(localized: "Pick a release to start digging") }
+        return [track.artist, track.albumTitle].compactMap(\.self).joined(separator: " — ")
+    }
+
+    private var progressSection: some View {
+        ZStack(alignment: .top) {
+            BandcampTimelineLane()
+                .padding(.top, 18)
+                .zIndex(1)
+
+            self.transportControls
+                .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var transportControls: some View {
+        HStack(spacing: 6) {
+            PlayerBarIconButton(
+                action: {
+                    HapticService.playback()
+                    self.player.previous()
+                },
+                accessibilityLabel: String(localized: "Previous"),
+                icon: {
+                    Image(systemName: "backward.fill")
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 18, height: 15)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .help(String(localized: "Previous"))
+            .disabled(self.track == nil)
+
+            PlayerBarIconButton(
+                action: {
+                    HapticService.playback()
+                    self.player.playPause()
+                },
+                accessibilityLabel: self.player.isPlaying ? String(localized: "Pause") : String(localized: "Play"),
+                icon: {
+                    Image(systemName: self.player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 20, weight: .regular))
+                        .frame(width: 12, height: 20)
+                        .foregroundStyle(.primary)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+            )
+            .compatGlassID("bandcampPlayPause", in: self.playerNamespace)
+            .disabled(self.track == nil)
+
+            PlayerBarIconButton(
+                action: {
+                    HapticService.playback()
+                    self.player.next()
+                },
+                accessibilityLabel: String(localized: "Next"),
+                icon: {
+                    Image(systemName: "forward.fill")
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 18, height: 15)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .help(String(localized: "Next"))
+            .disabled(!self.player.hasNext)
+
+            self.volumeButton
+        }
+    }
+
+    private var optionsSection: some View {
+        HStack(spacing: 6) {
+            PlayerBarIconButton(
+                action: self.openCurrentAlbum,
+                accessibilityLabel: String(localized: "Open release"),
+                icon: {
+                    Image(systemName: "square.stack")
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .help(String(localized: "Open release"))
+            .disabled(self.track?.albumURL == nil)
+
+            PlayerBarIconButton(
+                action: self.buyCurrentAlbum,
+                accessibilityLabel: String(localized: "Buy on Bandcamp"),
+                icon: {
+                    Image(systemName: "cart")
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .help(String(localized: "Buy on Bandcamp"))
+            .disabled(self.track?.albumURL == nil)
+        }
+        .padding(.trailing, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+    }
+
+    private var volumeButton: some View {
+        PlayerBarIconButton(
+            action: self.toggleVolumeOverlay,
+            accessibilityLabel: String(localized: "Volume"),
+            accessibilityValue: "\(Int(self.displayedVolume * 100))%",
+            icon: {
+                Image(systemName: self.volumeIcon)
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 10, height: 15)
+                    .foregroundStyle(.primary)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+        )
+        .playerBarVolumeOverlay(isPresented: self.$showsVolumeOverlay) {
+            self.volumeOverlay
+        }
+    }
+
+    private var volumeOverlay: some View {
+        CompatGlassContainer(spacing: 0) {
+            VStack(spacing: 10) {
+                Image(systemName: self.volumeIcon)
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.primary)
+
+                PlayerBarVerticalSlider(
+                    value: self.$volumeValue,
+                    accent: BandcampStyle.accent,
+                    accessibilityIdentifier: nil,
+                    accessibilityLabel: String(localized: "Volume"),
+                    onEditingChanged: { editing in
+                        self.isAdjustingVolume = editing
+                        if !editing {
+                            self.player.volume = self.volumeValue
+                        }
+                    },
+                    onValueChanged: { oldValue, newValue in
+                        if self.isAdjustingVolume {
+                            if (oldValue > 0 && newValue == 0) || (oldValue < 1 && newValue == 1) {
+                                HapticService.sliderBoundary()
+                            }
+                            self.player.volume = newValue
+                        }
+                    }
+                )
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 16)
+            .frame(width: 46, height: 168)
+            .background {
+                Capsule()
+                    .fill(self.colorScheme == .dark ? Color.black.opacity(0.22) : Color.white.opacity(0.72))
+            }
+            .compatGlass(
+                interactive: true,
+                tint: self.colorScheme == .dark ? .white.opacity(0.10) : .black.opacity(0.06),
+                in: .capsule
+            )
+            .shadow(color: self.colorScheme == .dark ? .black.opacity(0.36) : .black.opacity(0.18), radius: 14, y: 5)
+        }
+    }
+
+    private var volumeIcon: String {
+        if self.displayedVolume == 0 {
+            "speaker.slash.fill"
+        } else if self.displayedVolume < 0.5 {
+            "speaker.wave.1.fill"
+        } else {
+            "speaker.wave.2.fill"
+        }
+    }
+
+    private var displayedVolume: Double {
+        self.isAdjustingVolume ? self.volumeValue : self.player.volume
+    }
+
+    private func toggleVolumeOverlay() {
+        HapticService.toggle()
+        let isPresented = !self.showsVolumeOverlay
+        withAnimation(AppAnimation.quick) {
+            self.showsVolumeOverlay = isPresented
+        }
+    }
+
+    private func openCurrentAlbum() {
+        guard let albumURL = self.track?.albumURL else { return }
+        HapticService.navigation()
+        self.onOpenAlbum(albumURL)
+    }
+
+    private func buyCurrentAlbum() {
+        guard let albumURL = self.track?.albumURL else { return }
+        NSWorkspace.shared.open(albumURL)
+    }
+}
+
+private struct BandcampTimelineLane: View {
+    @State private var seekValue: Double = 0
+    @State private var isSeeking = false
+    @State private var seekHold = PlayerBarSeekHold()
+
+    private let player = BandcampPlayerService.shared
+
+    var body: some View {
+        PlayerBarProgressLane(
+            fraction: self.displayFraction,
+            accent: BandcampStyle.accent,
+            elapsedText: PlayerBarSeekController.formatTime(self.progressTextValue),
+            remainingText: "-\(PlayerBarSeekController.formatTime(max(0, self.player.duration - self.progressTextValue)))",
+            isLive: false,
+            canSeek: self.player.canSeek,
+            isLoading: self.player.isBuffering,
+            onScrub: { fraction in
+                self.isSeeking = true
+                self.seekValue = fraction
+            },
+            onCommit: self.performSeek,
+            onMarkerPreviewChange: { _ in }
+        )
+        .onChange(of: self.player.progress) { _, newValue in
+            var hold = self.seekHold
+            hold.reconcile(observedProgress: newValue)
+            if hold != self.seekHold {
+                self.seekHold = hold
+            }
+        }
+        .onChange(of: self.player.currentTrack?.id) { _, _ in
+            self.seekHold.clear()
+            self.isSeeking = false
+        }
+    }
+
+    private var displayedProgress: TimeInterval {
+        self.seekHold.displayProgress(observedProgress: self.player.progress)
+    }
+
+    private var displayFraction: Double {
+        if self.isSeeking {
+            return min(max(0, self.seekValue), 1)
+        }
+        guard self.player.duration > 0 else { return 0 }
+        return min(max(0, self.displayedProgress / self.player.duration), 1)
+    }
+
+    private var progressTextValue: TimeInterval {
+        self.isSeeking ? self.seekValue * self.player.duration : self.displayedProgress
+    }
+
+    private func performSeek() {
+        guard self.isSeeking, self.player.canSeek else { return }
+        let target = self.seekValue * self.player.duration
+        let holdID = self.seekHold.begin(target: target)
+        self.isSeeking = false
+        self.player.seek(to: target)
+        Task { @MainActor in
+            try? await Task.sleep(for: PlayerBarSeekHold.timeout)
+            _ = self.seekHold.clearIfCurrent(holdID)
+        }
     }
 }

@@ -808,3 +808,17 @@
 "Switch to Bandcamp" = "Passer à Bandcamp";
 "Wishlist" = "Wishlist";
 "Your Bandcamp" = "Votre Bandcamp";
+"Open release" = "Ouvrir la sortie";
+"Pick a release to start digging" = "Choisis une sortie pour commencer à digger";
+"This track could not be played." = "Impossible de lire ce morceau.";
+"Title A–Z" = "Titre A–Z";
+"Title Z–A" = "Titre Z–A";
+"Play every release on this page, in the chosen order" = "Lire toutes les sorties de cette page, dans l'ordre choisi";
+"Vinyl releases only" = "Sorties vinyle uniquement";
+"Vinyl only" = "Vinyle uniquement";
+"Loading releases %lld/%lld" = "Chargement des sorties %1$lld/%2$lld";
+"No vinyl release with a stream here" = "Aucune sortie vinyle écoutable ici";
+"Nothing on this page can be streamed" = "Rien d'écoutable sur cette page";
+"%lld tracks queued" = "%lld morceaux dans la file";
+"Bandcamp did not answer. Try again in a moment." = "Bandcamp ne répond pas. Réessaie dans un instant.";
+"Open tracklist" = "Ouvrir la tracklist";

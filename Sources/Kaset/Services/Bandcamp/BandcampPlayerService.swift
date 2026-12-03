@@ -10,6 +10,8 @@ final class BandcampPlayerService {
     private(set) var queue: [BandcampTrack] = []
     private(set) var currentIndex: Int?
     private(set) var isPlaying = false
+    private(set) var isBuffering = false
+    private(set) var playbackError: String?
     private(set) var progress: Double = 0
     private(set) var duration: Double = 0
     var volume: Double = 1.0 {
@@ -23,6 +25,15 @@ final class BandcampPlayerService {
         return self.queue[currentIndex]
     }
 
+    var hasPrevious: Bool {
+        guard let currentIndex else { return false }
+        return currentIndex > 0 || self.progress > 3
+    }
+
+    var canSeek: Bool {
+        self.currentTrack != nil && self.duration > 0
+    }
+
     var hasNext: Bool {
         guard let currentIndex else { return false }
         return self.nextPlayableIndex(after: currentIndex) != nil
@@ -34,6 +45,7 @@ final class BandcampPlayerService {
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var endObserver: Task<Void, Never>?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var itemStatusObservation: NSKeyValueObservation?
     private let logger = DiagnosticsLogger.player
 
     init() {
@@ -47,14 +59,17 @@ final class BandcampPlayerService {
             }
         }
         self.statusObservation = self.player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
-            let playing = player.timeControlStatus != .paused
+            let status = player.timeControlStatus
             Task { @MainActor in
-                self?.isPlaying = playing
+                self?.isPlaying = status != .paused
+                self?.isBuffering = status == .waitingToPlayAtSpecifiedRate
             }
         }
         self.endObserver = Task { @MainActor [weak self] in
-            for await _ in NotificationCenter.default.notifications(named: AVPlayerItem.didPlayToEndTimeNotification) {
-                self?.handleItemEnded()
+            for await notification in NotificationCenter.default.notifications(named: AVPlayerItem.didPlayToEndTimeNotification) {
+                guard let self else { return }
+                guard let item = notification.object as? AVPlayerItem, item === self.player.currentItem else { continue }
+                self.handleItemEnded()
             }
         }
     }
@@ -130,10 +145,13 @@ final class BandcampPlayerService {
     func stop() {
         self.player.pause()
         self.player.replaceCurrentItem(with: nil)
+        self.itemStatusObservation = nil
         self.queue = []
         self.currentIndex = nil
         self.progress = 0
         self.duration = 0
+        self.isBuffering = false
+        self.playbackError = nil
     }
 
     private func load(index: Int) {
@@ -141,14 +159,29 @@ final class BandcampPlayerService {
         self.currentIndex = index
         self.progress = 0
         self.duration = self.queue[index].duration
+        self.playbackError = nil
         self.playbackWillStart?()
-        self.player.replaceCurrentItem(with: AVPlayerItem(url: url))
+        let item = AVPlayerItem(url: url)
+        self.itemStatusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            let message = item.error?.localizedDescription
+            Task { @MainActor in
+                self?.handleItemFailed(message)
+            }
+        }
+        self.player.replaceCurrentItem(with: item)
         self.player.play()
     }
 
     private func nextPlayableIndex(after index: Int) -> Int? {
         let next = index + 1
         return self.queue.indices.contains(next) ? next : nil
+    }
+
+    private func handleItemFailed(_ message: String?) {
+        self.logger.error("Bandcamp: stream failed to load")
+        self.playbackError = message ?? String(localized: "This track could not be played.")
+        self.isBuffering = false
     }
 
     private func handleItemEnded() {

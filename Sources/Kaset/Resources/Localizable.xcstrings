@@ -461,6 +461,16 @@
         }
       }
     },
+    "%lld tracks queued": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld morceaux dans la file"
+          }
+        }
+      }
+    },
     "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music.": {
       "localizations": {
         "ar": {
@@ -9014,6 +9024,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bandcamp a répondu HTTP %lld."
+          }
+        }
+      }
+    },
+    "Bandcamp did not answer. Try again in a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandcamp ne répond pas. Réessaie dans un instant."
           }
         }
       }
@@ -34678,6 +34698,16 @@
         }
       }
     },
+    "Loading releases %lld/%lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement des sorties %1$lld/%2$lld"
+          }
+        }
+      }
+    },
     "Loading songs...": {
       "localizations": {
         "ar": {
@@ -41761,6 +41791,16 @@
         }
       }
     },
+    "No vinyl release with a stream here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sortie vinyle écoutable ici"
+          }
+        }
+      }
+    },
     "No webpage or sign-in access has been requested.": {
       "localizations": {
         "ar": {
@@ -42945,6 +42985,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaset 中沒有正在播放的內容。"
+          }
+        }
+      }
+    },
+    "Nothing on this page can be streamed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien d'écoutable sur cette page"
           }
         }
       }
@@ -44676,6 +44726,16 @@
         }
       }
     },
+    "Open release": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la sortie"
+          }
+        }
+      }
+    },
     "Open the command bar to control music with natural language. Try saying \"play something chill\" or \"add jazz to queue\".": {
       "localizations": {
         "ar": {
@@ -44778,6 +44838,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "開啟命令列，用自然語言控制音樂。試試說「播放一些舒緩的音樂」或「把爵士加入待播清單」。"
+          }
+        }
+      }
+    },
+    "Open tracklist": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la tracklist"
           }
         }
       }
@@ -45767,6 +45837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "鋼琴"
+          }
+        }
+      }
+    },
+    "Pick a release to start digging": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis une sortie pour commencer à digger"
           }
         }
       }
@@ -47369,6 +47449,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout lire"
+          }
+        }
+      }
+    },
+    "Play every release on this page, in the chosen order": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire toutes les sorties de cette page, dans l'ordre choisi"
           }
         }
       }
@@ -70707,6 +70797,16 @@
         }
       }
     },
+    "This track could not be played.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire ce morceau."
+          }
+        }
+      }
+    },
     "This video is playing in the pop-out player.": {
       "localizations": {
         "ar": {
@@ -70915,6 +71015,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "標題"
+          }
+        }
+      }
+    },
+    "Title A–Z": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titre A–Z"
+          }
+        }
+      }
+    },
+    "Title Z–A": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titre Z–A"
           }
         }
       }
@@ -76196,6 +76316,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vinyle"
+          }
+        }
+      }
+    },
+    "Vinyl only": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinyle uniquement"
+          }
+        }
+      }
+    },
+    "Vinyl releases only": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorties vinyle uniquement"
           }
         }
       }

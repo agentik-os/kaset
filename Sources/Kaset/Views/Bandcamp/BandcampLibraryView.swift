@@ -10,7 +10,7 @@ struct BandcampLibraryView: View {
     @State private var filter = ""
     @State private var showsSignIn = false
 
-    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18)]
+    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
 
     var body: some View {
         Group {

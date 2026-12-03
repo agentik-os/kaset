@@ -6,9 +6,10 @@ struct BandcampBandView: View {
     @State private var errorMessage: String?
     @State private var actionError: String?
     @State private var isWorking = false
+    @State private var queueBuilder = BandcampReleaseQueueBuilder()
     private let account = BandcampAccount.shared
 
-    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18)]
+    private static let columns = [GridItem(.adaptive(minimum: 170, maximum: 230), spacing: 18, alignment: .top)]
 
     var body: some View {
         Group {
@@ -55,6 +56,7 @@ struct BandcampBandView: View {
                                 }
                             }
                         }
+                        BandcampPlayAllBar(releases: band.releases, builder: self.queueBuilder)
                         LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 22) {
                             ForEach(band.releases) { item in
                                 NavigationLink(value: item.route) {
