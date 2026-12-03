@@ -56,6 +56,8 @@ struct YouTubeChannelView: View {
                     player: self.youtubePlayer
                 )
 
+                YouTubeSimilarChannelsShelf(channelId: detail.channel.channelId, videos: detail.videos, client: self.viewModel.client)
+
                 if detail.videos.isEmpty {
                     ContentUnavailableView {
                         Label(String(localized: "No videos"), systemImage: "play.rectangle")

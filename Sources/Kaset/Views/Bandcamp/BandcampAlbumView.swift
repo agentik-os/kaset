@@ -135,6 +135,8 @@ struct BandcampAlbumView: View {
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
+
+                BandcampAlbumRecommendations(album: album)
             }
             .padding(28)
         }

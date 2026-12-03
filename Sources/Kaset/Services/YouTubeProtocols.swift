@@ -59,6 +59,8 @@ protocol YouTubeClientProtocol: Sendable {
 
     func getVideoLikeCount(videoId: String) async throws -> Int?
 
+    func getFeaturedChannels(channelId: String) async throws -> [YouTubeChannelShelf]
+
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail
 
     func getDestinationFeed(_ destination: YouTubeDestination) async throws -> YouTubeFeed
@@ -113,5 +115,9 @@ extension YouTubeClientProtocol {
 
     func getVideoLikeCount(videoId _: String) async throws -> Int? {
         nil
+    }
+
+    func getFeaturedChannels(channelId _: String) async throws -> [YouTubeChannelShelf] {
+        []
     }
 }

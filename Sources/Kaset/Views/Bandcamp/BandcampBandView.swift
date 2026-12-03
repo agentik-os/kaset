@@ -65,6 +65,7 @@ struct BandcampBandView: View {
                                 .buttonStyle(.plain)
                             }
                         }
+                        BandcampBandRecommendations(band: band)
                     }
                     .padding(28)
                 }

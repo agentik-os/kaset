@@ -237,7 +237,7 @@ final class BandcampClient: Sendable {
         return components.url ?? url
     }
 
-    private func postJSON(_ urlString: String, body: [String: Any]) async throws -> [String: Any] {
+    func postJSON(_ urlString: String, body: [String: Any]) async throws -> [String: Any] {
         guard let url = URL(string: urlString) else { throw BandcampError.parse("URL") }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

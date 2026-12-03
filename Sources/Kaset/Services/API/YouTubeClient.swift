@@ -360,6 +360,15 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         return detail
     }
 
+    func getFeaturedChannels(channelId: String) async throws -> [YouTubeChannelShelf] {
+        let data = try await self.request(
+            "browse",
+            body: ["browseId": channelId],
+            ttl: APICache.TTL.artist
+        )
+        return ChannelRecommendationsParser.featuredShelves(from: data, excluding: channelId)
+    }
+
     func getChannelVideos(channelId: String) async throws -> YouTubeChannelVideosPage {
         self.logger.info("Fetching YouTube channel videos tab")
 

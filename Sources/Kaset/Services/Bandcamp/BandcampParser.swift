@@ -153,6 +153,7 @@ enum BandcampParser {
         album.itemType = (current["type"] as? String).flatMap(\.first).map(String.init)
             ?? ((tralbum["item_type"] as? String) == "track" ? "t" : "a")
         album.bandID = (current["band_id"] as? NSNumber)?.int64Value
+        album.recommendations = BandcampRecommendationsParser.recommendations(fromAlbumHTML: html)
         album.isPurchased = (tralbum["is_purchased"] as? Bool) == true
             || ((tralbum["is_purchased"] as? NSNumber)?.intValue ?? 0) > 0
         return album

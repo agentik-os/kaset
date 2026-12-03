@@ -7,6 +7,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case collection
     case wishlist
     case following
+    case forYou
 
     var id: String {
         self.rawValue
@@ -20,6 +21,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .collection: String(localized: "Purchases")
         case .wishlist: String(localized: "Wishlist")
         case .following: String(localized: "Following")
+        case .forYou: String(localized: "For you")
         }
     }
 
@@ -31,6 +33,7 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .collection: "bag"
         case .wishlist: "heart"
         case .following: "person.2"
+        case .forYou: "wand.and.stars"
         }
     }
 }
@@ -59,6 +62,7 @@ struct BandcampSidebar: View {
                 self.row(for: .vinyl)
             }
             Section(String(localized: "Your Bandcamp")) {
+                self.row(for: .forYou)
                 self.row(for: .collection)
                 self.row(for: .wishlist)
                 self.row(for: .following)
