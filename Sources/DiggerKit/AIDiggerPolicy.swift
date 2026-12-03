@@ -90,7 +90,7 @@ public struct AIDiggerQuotas: Codable, Sendable, Equatable {
     }
 }
 
-public struct AIDiggerSubject: Codable, Sendable, Equatable {
+public struct AIDiggerSubject: Codable, Sendable, Hashable {
     public var artists: [String]
     public var title: String?
     public var tags: [String]
@@ -178,7 +178,7 @@ public struct AIDiggerActionRequest: Codable, Sendable, Equatable {
     }
 }
 
-public enum AIDiggerDenial: Codable, Sendable, Equatable {
+public enum AIDiggerDenial: Codable, Sendable, Hashable {
     case forbidden(AIDiggerActionKind)
     case confirmationRequired
     case quotaExceeded(AIDiggerQuotaCategory, limit: Int)
@@ -188,6 +188,8 @@ public enum AIDiggerDenial: Codable, Sendable, Equatable {
     case blockedArtist(String)
     case blockedTag(String)
     case missingTarget
+    case paused
+    case userVetoed
 
     public var logLine: String {
         switch self {
@@ -200,6 +202,8 @@ public enum AIDiggerDenial: Codable, Sendable, Equatable {
         case let .blockedArtist(artist): "blocked artist \(artist)"
         case let .blockedTag(tag): "blocked tag \(tag)"
         case .missingTarget: "missing target"
+        case .paused: "AI Digger is paused"
+        case .userVetoed: "the user reverted this before, skipped"
         }
     }
 }
@@ -270,17 +274,37 @@ public struct AIDiggerPolicyConfiguration: Codable, Sendable, Equatable {
     public var quotas: AIDiggerQuotas
     public var blocklist: AIDiggerBlocklist
     public var timeZoneIdentifier: String
+    public var isPaused: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case autonomy
+        case quotas
+        case blocklist
+        case timeZoneIdentifier
+        case isPaused
+    }
 
     public init(
         autonomy: AIDiggerAutonomy = .auto,
         quotas: AIDiggerQuotas = .default,
         blocklist: AIDiggerBlocklist = .default,
-        timeZoneIdentifier: String = Self.defaultTimeZoneIdentifier
+        timeZoneIdentifier: String = Self.defaultTimeZoneIdentifier,
+        isPaused: Bool = false
     ) {
         self.autonomy = autonomy
         self.quotas = quotas
         self.blocklist = blocklist
         self.timeZoneIdentifier = timeZoneIdentifier
+        self.isPaused = isPaused
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.autonomy = try container.decodeIfPresent(AIDiggerAutonomy.self, forKey: .autonomy) ?? .auto
+        self.quotas = try container.decodeIfPresent(AIDiggerQuotas.self, forKey: .quotas) ?? .default
+        self.blocklist = try container.decodeIfPresent(AIDiggerBlocklist.self, forKey: .blocklist) ?? .default
+        self.timeZoneIdentifier = try container.decodeIfPresent(String.self, forKey: .timeZoneIdentifier) ?? Self.defaultTimeZoneIdentifier
+        self.isPaused = try container.decodeIfPresent(Bool.self, forKey: .isPaused) ?? false
     }
 
     public static let `default` = Self()
@@ -320,9 +344,17 @@ public struct AIDiggerPolicy: Sendable {
         return .allow
     }
 
-    public func evaluate(_ request: AIDiggerActionRequest, ledger: AIDiggerActionLedger, confirmedByUser: Bool = false) -> AIDiggerDecision {
+    public func evaluate(
+        _ request: AIDiggerActionRequest,
+        ledger: AIDiggerActionLedger,
+        vetoes: AIDiggerVetoList = AIDiggerVetoList(),
+        confirmedByUser: Bool = false
+    ) -> AIDiggerDecision {
         if request.kind.isAlwaysForbidden {
             return .deny(.forbidden(request.kind))
+        }
+        if self.configuration.isPaused {
+            return .deny(.paused)
         }
         if request.trimmedTarget.isEmpty {
             return .deny(.missingTarget)
@@ -332,6 +364,9 @@ public struct AIDiggerPolicy: Sendable {
         }
         if let denial = self.configuration.blocklist.denial(for: request.subject) {
             return .deny(denial)
+        }
+        if vetoes.vetoes(request) {
+            return .deny(.userVetoed)
         }
         let day = self.today
         if ledger.contains(request, on: day) {
@@ -358,8 +393,13 @@ public struct AIDiggerPolicy: Sendable {
         return .allow
     }
 
-    public func authorize(_ request: AIDiggerActionRequest, ledger: inout AIDiggerActionLedger, confirmedByUser: Bool = false) -> AIDiggerDecision {
-        let decision = self.evaluate(request, ledger: ledger, confirmedByUser: confirmedByUser)
+    public func authorize(
+        _ request: AIDiggerActionRequest,
+        ledger: inout AIDiggerActionLedger,
+        vetoes: AIDiggerVetoList = AIDiggerVetoList(),
+        confirmedByUser: Bool = false
+    ) -> AIDiggerDecision {
+        let decision = self.evaluate(request, ledger: ledger, vetoes: vetoes, confirmedByUser: confirmedByUser)
         if decision.isAllowed {
             ledger.record(request, on: self.today)
         }
