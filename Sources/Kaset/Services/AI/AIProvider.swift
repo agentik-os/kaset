@@ -56,6 +56,10 @@ enum AIProviderStatus: Equatable, Sendable {
         return false
     }
 
+    static var updateHelperMessage: String {
+        String(localized: "Update the DIGGER helper in Settings → DIGGER.")
+    }
+
     static func claude(helper: DiggerHelperStatus?) -> Self {
         guard let helper else {
             return .needsSetup(String(localized: "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."))
@@ -65,6 +69,9 @@ enum AIProviderStatus: Equatable, Sendable {
         }
         guard helper.subscription else {
             return .needsSetup(String(localized: "Claude Code isn't signed in with a subscription."))
+        }
+        guard helper.completionOnly else {
+            return .needsSetup(Self.updateHelperMessage)
         }
         return .ready([String(localized: "Signed in with a subscription"), helper.claudeVersion].compactMap(\.self).joined(separator: " · "))
     }
@@ -78,6 +85,9 @@ enum AIProviderStatus: Equatable, Sendable {
         }
         guard helper.codexSubscription else {
             return .needsSetup(String(localized: "Codex isn't signed in with a ChatGPT plan."))
+        }
+        guard helper.completionOnly else {
+            return .needsSetup(Self.updateHelperMessage)
         }
         return .ready([String(localized: "Signed in with ChatGPT"), helper.codexVersion].compactMap(\.self).joined(separator: " · "))
     }
@@ -150,6 +160,7 @@ final class AIProviderSettings {
     enum Keys {
         static let featureProvider = "aiFeatureProvider"
         static let featuresEnabled = "aiFeaturesEnabled"
+        static let legacyDisabled = "intelligence.disabled"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -180,7 +191,13 @@ final class AIProviderSettings {
         self.defaults = defaults
         self.digger = digger
         self.featureProvider = defaults.string(forKey: Keys.featureProvider).flatMap(AIFeatureProvider.init(rawValue:)) ?? .ollama
-        self.featuresEnabled = defaults.object(forKey: Keys.featuresEnabled) as? Bool ?? true
+        if let stored = defaults.object(forKey: Keys.featuresEnabled) as? Bool {
+            self.featuresEnabled = stored
+        } else {
+            let migrated = !(defaults.object(forKey: Keys.legacyDisabled) as? Bool ?? false)
+            self.featuresEnabled = migrated
+            defaults.set(migrated, forKey: Keys.featuresEnabled)
+        }
     }
 }
 
@@ -211,6 +228,8 @@ final class HelperAIBackend: AICompletionBackend {
 
     private let engine: DiggerHelperEngine
     private let startChat: ChatStarter
+    private let cancelChat: @MainActor (String) -> Void
+    private let helperStatus: @MainActor () async -> DiggerHelperStatus?
     private let claudeModel: @MainActor () -> DiggerHelperModel
     private let codexModel: @MainActor () -> String
     private let autonomy: DiggerAutonomy
@@ -218,6 +237,8 @@ final class HelperAIBackend: AICompletionBackend {
     init(
         engine: DiggerHelperEngine,
         startChat: @escaping ChatStarter = { DiggerHelperConnection.shared.chat($0) },
+        cancelChat: @escaping @MainActor (String) -> Void = { DiggerHelperConnection.shared.cancel(chatID: $0) },
+        helperStatus: @escaping @MainActor () async -> DiggerHelperStatus? = { try? await DiggerHelperConnection.shared.status() },
         claudeModel: @escaping @MainActor () -> DiggerHelperModel = { DiggerSettings.shared.claudeModel },
         codexModel: @escaping @MainActor () -> String = { DiggerSettings.shared.codexModel },
         autonomy: DiggerAutonomy = .shared
@@ -225,11 +246,23 @@ final class HelperAIBackend: AICompletionBackend {
         self.engine = engine
         self.autonomy = autonomy
         self.startChat = startChat
+        self.cancelChat = cancelChat
+        self.helperStatus = helperStatus
         self.claudeModel = claudeModel
         self.codexModel = codexModel
     }
 
+    private var provider: AIFeatureProvider {
+        switch self.engine {
+        case .claude: .claude
+        case .codex: .codex
+        }
+    }
+
     func complete(system: String, prompt: String) async throws -> String {
+        guard await self.helperStatus()?.completionOnly == true else {
+            throw AIProviderError.notReady(provider: self.provider, message: AIProviderStatus.updateHelperMessage)
+        }
         let codexModel = self.codexModel().trimmingCharacters(in: .whitespacesAndNewlines)
         let chat = DiggerHelperChat(
             id: UUID().uuidString,
@@ -257,7 +290,10 @@ final class HelperAIBackend: AICompletionBackend {
             case let .error(code, message):
                 guard code != DiggerHelperErrorCode.cancelled else { throw CancellationError() }
                 throw AIProviderError.failed(message)
-            case .started, .session, .toolCall, .toolResult, .permissionDenied:
+            case .toolCall, .toolResult, .permissionDenied:
+                self.cancelChat(chat.id)
+                throw AIProviderError.failed(String(localized: "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."))
+            case .started, .session:
                 break
             }
         }
@@ -278,6 +314,10 @@ final class AIProviderService {
     private(set) var ollamaState: OllamaSetupState?
     private(set) var isRefreshing = false
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    @ObservationIgnored private var ollamaTags: OllamaTags?
+    @ObservationIgnored private var lastRefresh: Date?
+    @ObservationIgnored var now: @MainActor () -> Date = { Date() }
+    static let freshness: TimeInterval = 5
 
     @ObservationIgnored var probeHelper: @MainActor () async -> DiggerHelperStatus? = {
         try? await DiggerHelperConnection.shared.status()
@@ -285,7 +325,7 @@ final class AIProviderService {
 
     @ObservationIgnored var probeOllama: @MainActor () async -> OllamaTags? = {
         let client = OllamaClient()
-        guard (try? await client.version()) != nil else { return nil }
+        guard await (try? client.version()) != nil else { return nil }
         return try? await client.tags()
     }
 
@@ -326,9 +366,26 @@ final class AIProviderService {
         self.isRefreshing = false
     }
 
+    func refreshIfStale() async {
+        if let lastRefresh = self.lastRefresh, self.now().timeIntervalSince(lastRefresh) < Self.freshness {
+            return
+        }
+        await self.refresh()
+    }
+
     private func probe() async {
         let helper = await self.probeHelper()
         let tags = await self.probeOllama()
+        var statuses = self.statuses
+        statuses[.claude] = .claude(helper: helper)
+        statuses[.codex] = .codex(helper: helper)
+        self.statuses = statuses
+        self.applyOllama(tags: tags)
+        self.lastRefresh = self.now()
+    }
+
+    private func applyOllama(tags: OllamaTags?) {
+        self.ollamaTags = tags
         let state = OllamaSetupState.resolve(
             reachable: tags != nil,
             appInstalled: self.ollamaAppInstalled(),
@@ -336,11 +393,11 @@ final class AIProviderService {
             selectedModel: self.settings.digger.ollamaModel
         )
         self.ollamaState = state
-        self.statuses = [
-            .claude: .claude(helper: helper),
-            .codex: .codex(helper: helper),
-            .ollama: .ollama(state),
-        ]
+        self.statuses[.ollama] = .ollama(state)
+    }
+
+    private func refreshOllama() async {
+        await self.applyOllama(tags: self.probeOllama())
     }
 
     func generate<T: Decodable>(_ type: T.Type, feature: AIFeature, instructions: String, prompt: String) async throws -> T {
@@ -351,7 +408,15 @@ final class AIProviderService {
         }
         let system = instructions + "\n\n" + AIJSON.instructions(for: feature)
         let backend = self.makeBackend(provider, self)
-        let text = try await backend.complete(system: system, prompt: prompt)
+        let text: String
+        do {
+            text = try await backend.complete(system: system, prompt: prompt)
+        } catch {
+            if provider == .ollama, !(error is CancellationError) {
+                await self.refreshOllama()
+            }
+            throw error
+        }
         do {
             return try AIJSON.decode(type, from: text)
         } catch {
@@ -360,7 +425,12 @@ final class AIProviderService {
     }
 
     func ollamaFeatureModel() async throws -> String {
-        await self.refresh()
+        if self.ollamaTags != nil {
+            self.applyOllama(tags: self.ollamaTags)
+        }
+        if self.ollamaState?.featureModel == nil {
+            await self.refreshOllama()
+        }
         guard let model = self.ollamaState?.featureModel else {
             throw AIProviderError.notReady(
                 provider: .ollama,

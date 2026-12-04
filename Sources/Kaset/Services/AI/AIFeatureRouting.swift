@@ -47,7 +47,7 @@ extension PlaylistChanges {
 extension CommandBarViewModel.AIClient {
     @MainActor
     static func provider() -> Self {
-        Self.provider(service: .shared)
+        self.provider(service: .shared)
     }
 
     @MainActor
@@ -55,7 +55,7 @@ extension CommandBarViewModel.AIClient {
         Self(
             refreshAvailability: {
                 Task { @MainActor in
-                    await service.refresh()
+                    await service.refreshIfStale()
                 }
             },
             isAvailable: {

@@ -37,6 +37,11 @@ struct AIProviderTests {
 
     private let scratch: ScratchDefaults
 
+    private static let capableHelper = DiggerHelperStatus(
+        id: "synthetic", claudePath: "/synthetic/claude", loggedIn: true, subscription: true,
+        codexPath: "/synthetic/codex", codexSubscription: true, completionOnly: true
+    )
+
     init() throws {
         self.scratch = try ScratchDefaults(prefix: "ai-provider")
     }
@@ -97,12 +102,14 @@ struct AIProviderTests {
         let none = DiggerHelperStatus(id: "s", loggedIn: false, subscription: false)
         #expect(AIProviderStatus.claude(helper: none).blocksFeatures)
         #expect(AIProviderStatus.codex(helper: none).blocksFeatures)
-        let signedIn = DiggerHelperStatus(
+        let outdated = DiggerHelperStatus(
             id: "s", claudePath: "/synthetic/claude", loggedIn: true, subscription: true,
             codexPath: "/synthetic/codex", codexSubscription: true
         )
-        #expect(AIProviderStatus.claude(helper: signedIn).isReady)
-        #expect(AIProviderStatus.codex(helper: signedIn).isReady)
+        #expect(AIProviderStatus.claude(helper: outdated) == .needsSetup(AIProviderStatus.updateHelperMessage))
+        #expect(AIProviderStatus.codex(helper: outdated) == .needsSetup(AIProviderStatus.updateHelperMessage))
+        #expect(AIProviderStatus.claude(helper: Self.capableHelper).isReady)
+        #expect(AIProviderStatus.codex(helper: Self.capableHelper).isReady)
         let notSubscribed = DiggerHelperStatus(id: "s", claudePath: "/synthetic/claude", loggedIn: true, subscription: false, codexPath: "/synthetic/codex")
         #expect(AIProviderStatus.claude(helper: notSubscribed).blocksFeatures)
         #expect(AIProviderStatus.codex(helper: notSubscribed).blocksFeatures)
@@ -251,6 +258,7 @@ struct AIProviderTests {
                     continuation.finish()
                 }
             },
+            helperStatus: { Self.capableHelper },
             claudeModel: { .default },
             codexModel: { " synthetic-model " }
         )
@@ -272,7 +280,7 @@ struct AIProviderTests {
                 continuation.yield(.error(code: "synthetic", message: "Synthetic failure"))
                 continuation.finish()
             }
-        })
+        }, helperStatus: { Self.capableHelper })
         await #expect(throws: AIProviderError.failed("Synthetic failure")) {
             _ = try await failing.complete(system: "", prompt: "")
         }
@@ -281,7 +289,7 @@ struct AIProviderTests {
                 continuation.yield(.done(isError: false, result: #"{"ok":true}"#))
                 continuation.finish()
             }
-        })
+        }, helperStatus: { Self.capableHelper })
         #expect(try await resultOnly.complete(system: "", prompt: "") == #"{"ok":true}"#)
     }
 
@@ -373,11 +381,122 @@ struct AIProviderTests {
                     continuation.finish()
                 }
             },
+            helperStatus: { Self.capableHelper },
             autonomy: autonomy
         )
         _ = try await backend.complete(system: "", prompt: "")
         #expect(reservedDuringChat == nil)
         #expect(autonomy.suspensions == 0)
         #expect(autonomy.reserve(.like) != nil)
+    }
+
+    @Test("A stored 'AI features off' choice from the old Intelligence tab carries over")
+    func legacyDisabledMigrates() {
+        self.scratch.defaults.set(true, forKey: AIProviderSettings.Keys.legacyDisabled)
+        let digger = DiggerSettings(defaults: self.scratch.defaults)
+        let settings = AIProviderSettings(defaults: self.scratch.defaults, digger: digger)
+        #expect(!settings.featuresEnabled)
+        #expect(self.scratch.defaults.object(forKey: AIProviderSettings.Keys.featuresEnabled) as? Bool == false)
+        self.scratch.defaults.set(false, forKey: AIProviderSettings.Keys.legacyDisabled)
+        let reloaded = AIProviderSettings(defaults: self.scratch.defaults, digger: digger)
+        #expect(!reloaded.featuresEnabled)
+    }
+
+    @Test("A helper without completion-only support gets no feature request")
+    func helperWithoutCapabilityIsRefused() async {
+        var started = 0
+        let autonomy = DiggerAutonomy(defaults: self.scratch.defaults)
+        let outdated = DiggerHelperStatus(id: "s", claudePath: "/synthetic/claude", loggedIn: true, subscription: true)
+        for status in [outdated, nil] {
+            let backend = HelperAIBackend(
+                engine: .claude,
+                startChat: { _ in
+                    started += 1
+                    return AsyncThrowingStream { $0.finish() }
+                },
+                helperStatus: { status },
+                autonomy: autonomy
+            )
+            await #expect(throws: AIProviderError.notReady(provider: .claude, message: AIProviderStatus.updateHelperMessage)) {
+                _ = try await backend.complete(system: "", prompt: "Synthetic lyrics")
+            }
+        }
+        #expect(started == 0)
+        #expect(autonomy.suspensions == 0)
+    }
+
+    @Test("A tool call during a feature request stops the chat and fails")
+    func toolCallCancelsChat() async {
+        for event in [
+            DiggerHelperEvent.toolCall(toolUseID: "t", command: "kasetctl now-playing"),
+            .toolResult(toolUseID: "t", output: "{}", isError: false),
+            .permissionDenied(toolUseID: "t", command: "kasetctl like"),
+        ] {
+            var cancelled: [String] = []
+            var sentID: String?
+            let backend = HelperAIBackend(
+                engine: .codex,
+                startChat: { chat in
+                    sentID = chat.id
+                    return AsyncThrowingStream { continuation in
+                        continuation.yield(.started)
+                        continuation.yield(event)
+                        continuation.yield(.text("{}"))
+                        continuation.yield(.done(isError: false, result: nil))
+                        continuation.finish()
+                    }
+                },
+                cancelChat: { cancelled.append($0) },
+                helperStatus: { Self.capableHelper }
+            )
+            await #expect(throws: AIProviderError.self) {
+                _ = try await backend.complete(system: "", prompt: "")
+            }
+            #expect(cancelled.count == 1)
+            #expect(cancelled.first == sentID)
+        }
+    }
+
+    @Test("Ollama requests reuse the cached state and skip the helper probe")
+    func ollamaUsesCachedState() async throws {
+        let harness = self.makeService(engine: .ollama)
+        let service = harness.service
+        var helperProbes = 0
+        var ollamaProbes = 0
+        service.probeHelper = {
+            helperProbes += 1
+            return nil
+        }
+        service.probeOllama = {
+            ollamaProbes += 1
+            return OllamaTags(models: [OllamaTags.Model(name: "qwen3.8:27b", capabilities: ["completion"])])
+        }
+        #expect(try await service.ollamaFeatureModel() == "qwen3.8:27b")
+        #expect(helperProbes == 0)
+        #expect(ollamaProbes == 1)
+        #expect(try await service.ollamaFeatureModel() == "qwen3.8:27b")
+        #expect(ollamaProbes == 1)
+        #expect(helperProbes == 0)
+    }
+
+    @Test("Availability refreshes are skipped while the last probe is fresh")
+    func refreshIfStaleThrottles() async {
+        let harness = self.makeService(engine: .ollama)
+        let service = harness.service
+        var clock = Date(timeIntervalSince1970: 1_000_000)
+        service.now = { clock }
+        var probes = 0
+        service.probeHelper = {
+            probes += 1
+            return nil
+        }
+        await service.refreshIfStale()
+        #expect(probes == 1)
+        clock += AIProviderService.freshness - 1
+        await service.refreshIfStale()
+        #expect(probes == 1)
+        clock += 2
+        await service.refreshIfStale()
+        #expect(probes == 2)
     }
 }
