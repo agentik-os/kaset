@@ -1,3 +1,4 @@
+import DiggerKit
 import FoundationModels
 import SwiftUI
 
@@ -451,69 +452,36 @@ struct LyricsView: View {
         let instructions = FoundationModelsPromptLibrary.lyricsExplanationInstructions(
             version: promptVersion
         )
-        self.logger.debug("Using Foundation Models lyrics prompt version \(promptVersion.logDescription)")
 
-        guard let session = FoundationModelsService.shared.createAnalysisSession(instructions: instructions) else {
-            self.logger.warning("On-device AI model not available for lyrics explanation")
-            self.explanationError = String(localized: "Choose an AI provider in Settings.")
-            self.isExplaining = false
-            return
-        }
-
-        var textToExplain: String
+        let textToExplain: String
         switch self.syncedLyricsService.currentLyrics {
         case let .synced(synced):
             textToExplain = synced.lines.map(\.text).joined(separator: "\n")
         case let .plain(plain):
             textToExplain = plain.text
         case .unavailable:
+            self.isExplaining = false
             return
-        }
-
-        textToExplain = await FoundationModelsService.shared.fittedPromptContent(
-            context: "lyrics explanation",
-            instructions: instructions,
-            content: textToExplain,
-            generationSchema: LyricsSummary.generationSchema
-        ) { fittedLyrics in
-            FoundationModelsPromptLibrary.lyricsExplanationPrompt(
-                trackTitle: track.title,
-                artistsDisplay: track.artistsDisplay,
-                lyrics: fittedLyrics,
-                version: promptVersion
-            )
         }
 
         let prompt = FoundationModelsPromptLibrary.lyricsExplanationPrompt(
             trackTitle: track.title,
             artistsDisplay: track.artistsDisplay,
-            lyrics: textToExplain,
+            lyrics: FoundationModelsPromptLibrary.middleTruncate(textToExplain, targetLength: AIFeatureLimits.lyricsCharacters),
             version: promptVersion
         )
 
         do {
-            let stream = session.streamResponse(
-                to: prompt,
-                generating: LyricsSummary.self
+            let json = try await AIProviderService.shared.generate(
+                AILyricsJSON.self,
+                feature: .lyricsExplanation,
+                instructions: instructions,
+                prompt: prompt
             )
-
-            for try await snapshot in stream {
-                self.partialSummary = snapshot.content
-            }
-
-            if let final = self.partialSummary,
-               let mood = final.mood,
-               let themes = final.themes,
-               let explanation = final.explanation
-            {
-                self.lyricsSummary = LyricsSummary(
-                    themes: themes,
-                    mood: mood,
-                    explanation: explanation
-                )
-                self.showExplanation = true
-                self.logger.info("Generated lyrics explanation: mood=\(mood), themes=\(themes.joined(separator: ", "))")
-            }
+            let summary = LyricsSummary(json: json)
+            self.lyricsSummary = summary
+            self.showExplanation = true
+            self.logger.info("Generated lyrics explanation: mood=\(summary.mood), themes=\(summary.themes.joined(separator: ", "))")
         } catch {
             if let message = AIErrorHandler.handleAndMessage(error, context: "lyrics explanation") {
                 self.explanationError = message

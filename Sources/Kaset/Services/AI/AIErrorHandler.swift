@@ -86,6 +86,17 @@ enum AIErrorHandler {
             return aiError
         }
 
+        if let providerError = error as? AIProviderError {
+            switch providerError {
+            case .featuresOff, .notReady:
+                return .notAvailable(reason: providerError.errorDescription ?? "")
+            case .invalidResponse:
+                return .decodingFailure
+            case .failed:
+                return .unknown(underlying: providerError)
+            }
+        }
+
         #if compiler(>=6.4)
             if #available(macOS 27.0, *) {
                 if let languageModelError = error as? LanguageModelError {

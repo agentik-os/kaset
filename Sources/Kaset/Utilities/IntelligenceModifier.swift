@@ -25,10 +25,10 @@ struct RequiresIntelligenceModifier: ViewModifier {
     let showSparkleOverlay: Bool
 
     private var gate: IntelligenceGate {
-        let service = FoundationModelsService.shared
+        let service = AIProviderService.shared
         return IntelligenceGate.resolve(
             isAvailable: service.isAvailable,
-            isDisabledByUser: service.isDisabledByUser,
+            isDisabledByUser: !service.settings.featuresEnabled,
             hideWhenUnavailable: self.hideWhenUnavailable
         )
     }
