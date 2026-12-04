@@ -11,6 +11,7 @@ final class BandcampAccount {
         case unknown
         case signedOut
         case signedIn(BandcampFan)
+        case unreachable(String)
     }
 
     private(set) var state: State = .unknown
@@ -18,6 +19,7 @@ final class BandcampAccount {
     private(set) var collectionKeys: Set<String> = []
     private(set) var followingKeys: Set<String> = []
     private(set) var libraryRevision = 0
+    private(set) var keysLoaded = false
 
     var fan: BandcampFan? {
         if case let .signedIn(fan) = self.state {
@@ -30,17 +32,30 @@ final class BandcampAccount {
         self.fan != nil
     }
 
-    @ObservationIgnored let dataStore: WKWebsiteDataStore
+    var dataStore: WKWebsiteDataStore {
+        if let storedDataStore {
+            return storedDataStore
+        }
+        let store = WKWebsiteDataStore(forIdentifier: Self.storeIdentifier)
+        self.storedDataStore = store
+        return store
+    }
+
+    @ObservationIgnored private var storedDataStore: WKWebsiteDataStore?
     @ObservationIgnored private let client: BandcampClient
+    @ObservationIgnored private let cookieSource: (@MainActor () async -> [HTTPCookie])?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
-    private let logger = DiagnosticsLogger.api
+    @ObservationIgnored private var keysTask: Task<Void, Never>?
+    @ObservationIgnored private var wishlistEditsDuringReload: [String: Bool] = [:]
+    @ObservationIgnored private var followingEditsDuringReload: [String: Bool] = [:]
+    @ObservationIgnored private let logger = DiagnosticsLogger.api
 
     private static let storeIdentifier = UUID(uuidString: "7B1C2D3E-4F50-4A61-8B72-C3D4E5F6A7B8") ?? UUID()
     static let sessionCookieNames: Set<String> = ["identity", "js_logged_in"]
 
-    init(client: BandcampClient = .shared) {
+    init(client: BandcampClient = .shared, cookieSource: (@MainActor () async -> [HTTPCookie])? = nil) {
         self.client = client
-        self.dataStore = WKWebsiteDataStore(forIdentifier: Self.storeIdentifier)
+        self.cookieSource = cookieSource
     }
 
     func restore() {
@@ -51,9 +66,20 @@ final class BandcampAccount {
         }
     }
 
+    func waitUntilReady() async {
+        if self.state == .unknown {
+            self.restore()
+        }
+        if let refreshTask {
+            await refreshTask.value
+        }
+        if let keysTask {
+            await keysTask.value
+        }
+    }
+
     func refresh() async {
-        let cookies = await self.dataStore.httpCookieStore.allCookies()
-            .filter { $0.domain.hasSuffix("bandcamp.com") }
+        let cookies = await self.bandcampCookies()
         guard cookies.contains(where: { Self.sessionCookieNames.contains($0.name) }) else {
             self.client.setCookieHeader(nil)
             self.state = .signedOut
@@ -72,8 +98,8 @@ final class BandcampAccount {
             await self.reloadKeys(for: fan)
         } catch {
             self.logger.error("Bandcamp: could not read the signed-in fan: \(error.localizedDescription)")
-            if self.state == .unknown {
-                self.state = .signedOut
+            if !self.isSignedIn {
+                self.state = .unreachable(error.localizedDescription)
             }
         }
     }
@@ -99,45 +125,122 @@ final class BandcampAccount {
     }
 
     func toggleWishlist(_ album: BandcampAlbum) async throws {
+        await self.waitUntilReady()
         guard let fan, let key = album.tralbumKey else { throw BandcampError.notSignedIn }
         let add = !self.wishlistKeys.contains(key)
-        try await self.client.setWishlisted(add, album: album, fanID: fan.id)
+        await self.syncCookies()
+        do {
+            try await self.client.setWishlisted(add, album: album, fanID: fan.id)
+        } catch BandcampError.signInAgain {
+            self.restore()
+            throw BandcampError.signInAgain
+        }
         if add {
             self.wishlistKeys.insert(key)
         } else {
             self.wishlistKeys.remove(key)
         }
+        if self.keysTask != nil {
+            self.wishlistEditsDuringReload[key] = add
+        }
         self.libraryRevision += 1
     }
 
     func toggleFollow(bandID: Int64, bandURL: URL) async throws {
+        await self.waitUntilReady()
         guard let fan else { throw BandcampError.notSignedIn }
         let key = "b\(bandID)"
         let follow = !self.followingKeys.contains(key)
-        try await self.client.setFollowing(follow, bandID: bandID, bandURL: bandURL, fanID: fan.id)
+        await self.syncCookies()
+        do {
+            try await self.client.setFollowing(follow, bandID: bandID, bandURL: bandURL, fanID: fan.id)
+        } catch BandcampError.signInAgain {
+            self.restore()
+            throw BandcampError.signInAgain
+        }
         if follow {
             self.followingKeys.insert(key)
         } else {
             self.followingKeys.remove(key)
         }
+        if self.keysTask != nil {
+            self.followingEditsDuringReload[key] = follow
+        }
         self.libraryRevision += 1
     }
 
+    private func bandcampCookies() async -> [HTTPCookie] {
+        let cookies: [HTTPCookie] = if let cookieSource {
+            await cookieSource()
+        } else {
+            await self.dataStore.httpCookieStore.allCookies()
+        }
+        return cookies.filter { $0.domain.hasSuffix("bandcamp.com") }
+    }
+
+    private func syncCookies() async {
+        let cookies = await self.bandcampCookies()
+        guard cookies.contains(where: { Self.sessionCookieNames.contains($0.name) }) else { return }
+        self.client.setCookieHeader(HTTPCookie.requestHeaderFields(with: cookies)["Cookie"])
+    }
+
     private func reloadKeys(for fan: BandcampFan) async {
-        async let wishlist = try? self.client.allKeys(.wishlist, fanID: fan.id)
-        async let collection = try? self.client.allKeys(.collection, fanID: fan.id)
-        async let following = try? self.client.allKeys(.following, fanID: fan.id)
-        let (wishlistKeys, collectionKeys, followingKeys) = await (wishlist, collection, following)
-        self.wishlistKeys = wishlistKeys ?? []
-        self.collectionKeys = collectionKeys ?? []
-        self.followingKeys = (followingKeys ?? []).filter { $0.hasPrefix("b") }
-        self.libraryRevision += 1
+        if let keysTask {
+            await keysTask.value
+            return
+        }
+        self.wishlistEditsDuringReload = [:]
+        self.followingEditsDuringReload = [:]
+        let client = self.client
+        let task = Task { @MainActor in
+            async let wishlist = try? client.allKeys(.wishlist, fanID: fan.id, limit: nil)
+            async let collection = try? client.allKeys(.collection, fanID: fan.id)
+            async let following = try? client.allKeys(.following, fanID: fan.id)
+            let (wishlistKeys, collectionKeys, followingKeys) = await (wishlist, collection, following)
+            guard self.fan?.id == fan.id else { return }
+            if var wishlistKeys {
+                for (key, added) in self.wishlistEditsDuringReload {
+                    if added {
+                        wishlistKeys.insert(key)
+                    } else {
+                        wishlistKeys.remove(key)
+                    }
+                }
+                self.wishlistKeys = wishlistKeys
+            } else {
+                self.logger.error("Bandcamp: could not reload the wishlist, keeping the previous one")
+            }
+            if let collectionKeys {
+                self.collectionKeys = collectionKeys
+            }
+            if let followingKeys {
+                var keys = followingKeys.filter { $0.hasPrefix("b") }
+                for (key, followed) in self.followingEditsDuringReload {
+                    if followed {
+                        keys.insert(key)
+                    } else {
+                        keys.remove(key)
+                    }
+                }
+                self.followingKeys = keys
+            }
+            if wishlistKeys != nil {
+                self.keysLoaded = true
+            }
+            self.libraryRevision += 1
+        }
+        self.keysTask = task
+        await task.value
+        self.keysTask = nil
+        self.wishlistEditsDuringReload = [:]
+        self.followingEditsDuringReload = [:]
     }
 
     private func clearLibrary() {
         self.wishlistKeys = []
         self.collectionKeys = []
         self.followingKeys = []
+        self.keysLoaded = false
         self.libraryRevision += 1
         BandcampForYouModel.shared.reset()
     }

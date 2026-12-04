@@ -10,6 +10,8 @@ struct DiggerToolboxTests {
         let log = DiggerActivityLog()
         let toolbox = DiggerToolbox(log: log)
         toolbox.isBandcampSignedIn = { false }
+        toolbox.waitForBandcampAccount = {}
+        toolbox.recordWishlistFind = { _ in }
         toolbox.confirmWishlist = { _, _, _ in
             Issue.record("The confirmation must not be shown")
             return false
@@ -95,6 +97,39 @@ struct DiggerToolboxTests {
         #expect(result["status"] == "added")
         #expect(asked == 1)
         #expect(added == [Self.album()])
+    }
+
+    @Test("A wishlist request waits for the account and records a liked find after the add")
+    func wishlistWaitsAndRecords() async throws {
+        let (toolbox, _) = self.makeToolbox()
+        var signedIn = false
+        var events: [String] = []
+        toolbox.waitForBandcampAccount = {
+            events.append("ready")
+            signedIn = true
+        }
+        toolbox.isBandcampSignedIn = { signedIn }
+        toolbox.fetchBandcampAlbum = { _ in Self.album() }
+        toolbox.confirmWishlist = { _, _, _ in true }
+        toolbox.addToBandcampWishlist = { _ in events.append("add") }
+        toolbox.recordWishlistFind = { album in events.append("find \(album.tralbumKey ?? "")") }
+        let result = try await self.wishlistAdd(toolbox)
+        #expect(result["status"] == "added")
+        #expect(events == ["ready", "add", "find a1"])
+    }
+
+    @Test("A failed wishlist add records no find")
+    func wishlistFailureRecordsNothing() async {
+        let (toolbox, _) = self.signedInToolbox()
+        toolbox.confirmWishlist = { _, _, _ in true }
+        toolbox.addToBandcampWishlist = { _ in throw BandcampError.rejected("synthetic refusal") }
+        toolbox.recordWishlistFind = { _ in Issue.record("No find for a failed add") }
+        let envelope = await toolbox.execute(
+            tool: "bandcamp_wishlist_add",
+            argumentsJSON: #"{"url":"https://x.bandcamp.com/album/y"}"#,
+            origin: .external(client: "claude")
+        )
+        #expect(!envelope.ok)
     }
 
     @Test("A release already on the wishlist skips the alert")

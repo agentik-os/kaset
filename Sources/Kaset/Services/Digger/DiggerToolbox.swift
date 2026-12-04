@@ -15,9 +15,15 @@ final class DiggerToolbox {
 
     var isBandcampSignedIn: @MainActor () -> Bool = { BandcampAccount.shared.isSignedIn }
 
+    var waitForBandcampAccount: @MainActor () async -> Void = { await BandcampAccount.shared.waitUntilReady() }
+
+    var recordWishlistFind: @MainActor (BandcampAlbum) -> Void = {
+        DiggingLikeController.shared.rememberBandcampWishlist($0, wishlisted: true)
+    }
+
     var openBandcampPage: @MainActor (URL) -> Bool = { BandcampNavigator.shared.open($0) }
 
-    var fetchBandcampAlbum: @MainActor (URL) async throws -> BandcampAlbum = { try await BandcampClient.shared.album(at: $0) }
+    var fetchBandcampAlbum: @MainActor (URL) async throws -> BandcampAlbum = { try await BandcampClient.shared.album(at: $0, interactive: true) }
 
     var isBandcampWishlisted: @MainActor (BandcampAlbum) -> Bool = { BandcampAccount.shared.isWishlisted($0) }
 
@@ -247,6 +253,7 @@ final class DiggerToolbox {
     }
 
     private func wishlistAdd(_ url: URL, origin: DiggerOrigin) async throws -> DiggerActionResult {
+        await self.waitForBandcampAccount()
         guard self.isBandcampSignedIn() else {
             return DiggerActionResult(
                 status: DiggerActionResult.WishlistStatus.notSignedIn,
@@ -281,6 +288,7 @@ final class DiggerToolbox {
             )
         }
         try await self.addToBandcampWishlist(album)
+        self.recordWishlistFind(album)
         return DiggerActionResult(
             status: DiggerActionResult.WishlistStatus.added,
             title: album.title,
