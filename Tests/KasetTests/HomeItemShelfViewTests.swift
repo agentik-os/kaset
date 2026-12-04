@@ -30,6 +30,55 @@ struct HomeItemShelfViewTests {
         #expect(cell.accessibilityCustomActions()?.first?.name == String(localized: "Like"))
     }
 
+    @Test("Undo after an album cover heart clears the cell's liked state")
+    func albumHeartUndo() async throws {
+        let store = DiggingMemoryStore(
+            fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("shelf-like-tests-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("digging-memory.json"),
+            persists: false
+        )
+        let toasts = UndoToastCenter()
+        let controller = DiggingLikeController(store: store, toasts: toasts)
+        let album = Album(id: "MPREb_synthetic-shelf", title: "Synthetic Album", artists: nil, thumbnailURL: nil, year: nil, trackCount: nil)
+        let shelf = HomeItemShelfView(contentInset: 20, likeController: controller)
+        defer { shelf.removeObservers() }
+        shelf.apply(Self.configuration(items: [.album(album)]))
+        let cell = try #require(Self.cells(in: shelf).first)
+        #expect(cell.accessibilityCustomActions()?.first?.name == String(localized: "Like"))
+
+        cell.likeAction?()
+        #expect(cell.accessibilityCustomActions()?.first?.name == String(localized: "Unlike"))
+
+        let toast = try #require(toasts.current)
+        toasts.performUndo(toast.id)
+        for _ in 0 ..< 100 where cell.accessibilityCustomActions()?.first?.name != String(localized: "Like") {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(cell.accessibilityCustomActions()?.first?.name == String(localized: "Like"))
+    }
+
+    @Test("A like made elsewhere reaches an album-only shelf")
+    func albumHeartExternalLike() async throws {
+        let store = DiggingMemoryStore(
+            fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("shelf-like-tests-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("digging-memory.json"),
+            persists: false
+        )
+        let controller = DiggingLikeController(store: store, toasts: UndoToastCenter())
+        let album = Album(id: "MPREb_synthetic-shelf2", title: "Synthetic Album", artists: nil, thumbnailURL: nil, year: nil, trackCount: nil)
+        let shelf = HomeItemShelfView(contentInset: 20, likeController: controller)
+        defer { shelf.removeObservers() }
+        shelf.apply(Self.configuration(items: [.album(album)]))
+        let cell = try #require(Self.cells(in: shelf).first)
+        controller.toggleMusicItem(.album(album), hasPersonalAccount: false)
+        for _ in 0 ..< 100 where cell.accessibilityCustomActions()?.first?.name != String(localized: "Unlike") {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(cell.accessibilityCustomActions()?.first?.name == String(localized: "Unlike"))
+    }
+
     @Test("RTL shelves start at their leading edge with items in reading order")
     func rightToLeftInitialLayout() throws {
         let shelf = Self.shelf(width: 320, layoutDirection: .rightToLeft)
