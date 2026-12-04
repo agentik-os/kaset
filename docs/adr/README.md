@@ -114,5 +114,6 @@ The fork (`agentik-os/kaset`) numbers its own ADRs after upstream's. Upstream fi
 | [0070](0070-bandcamp-source.md) | Bandcamp as a third source, was fork 0043 | Accepted |
 | 0071 | AI Digger (branch `ai-digger-wp1`, was its 0064) | Reserved |
 | [0072](0072-no-siri-no-apple-intelligence-on-screen.md) | No Siri and no Apple Intelligence on screen | Accepted |
+| [0073](0073-control-registry.md) | Control registry and the single-writer lock | Accepted |
 
-The next free fork number is 0073.
+The next free fork number is 0074.

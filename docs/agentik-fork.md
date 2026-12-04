@@ -23,7 +23,7 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 4. with `--push` only, pushes `main` to `agentik-os/kaset` and publishes a fork release;
 5. with `--install` only, packages the debug build and installs it into `/Applications/Kaset.app`. If Kaset is running, the build is staged and installed on the next run with `--install`, unless `--install-now` is given, which quits Kaset first.
 
-`--merge` refuses to start unless the writer lock (`~/.agentik/kaset-writer.lock`, plan item P0-4) names the running session in `KASET_WRITER_SESSION`. Even with `--merge` the script pushes nothing and installs nothing unless asked. `--dry-run` reports how many official commits are new; it adds no remote and moves no ref.
+`--merge` refuses to start unless the writer lock (`~/.agentik/kaset-writer.lock`, plan item P0-4, ADR-0073) names the running session in `KASET_WRITER_SESSION`. Take it with `Scripts/agentik-writer-lock.sh acquire --session <id>`, see who holds it with `status`, and give it back with `release`; a lock older than 12 hours can be taken over only with `--force`. Even with `--merge` the script pushes nothing and installs nothing unless asked. `--dry-run` reports how many official commits are new; it adds no remote and moves no ref.
 
 The weekly LaunchAgent (`~/Library/LaunchAgents/com.agentik.kaset-sync.plist`, Mondays at 10:00, log in `~/Library/Logs/kaset-sync.log`) is unloaded and disabled while the takeover plan runs (plan item A6): the plist is kept, and upstream merges are done by hand until the release pipeline (plan item E4) replaces it. Disabled means a login does not load it again; if it ran anyway, the default run does nothing. Run the script by hand with:
 
