@@ -35,7 +35,8 @@ enum BandcampCatalogParser {
             roster: roster,
             entries: BandcampFollowParser.discography(json),
             merchFormats: Self.merchFormats(json["merch"] as? [[String: Any]] ?? []),
-            fetchedAt: now
+            fetchedAt: now,
+            shows: BandcampShowsParser.shows(json: json)
         )
     }
 

@@ -52,6 +52,10 @@ struct BandcampContentView: View {
                     DiggingDestinationView(destination: .finds, host: .bandcamp)
                 case .diggingCrates:
                     DiggingDestinationView(destination: .crates, host: .bandcamp)
+                case .diggingNights:
+                    DiggingDestinationView(destination: .nights, host: .bandcamp)
+                case .diggingScenes:
+                    DiggingDestinationView(destination: .scenes, host: .bandcamp)
                 case .communityPurchases:
                     BandcampCommunityView(kind: .purchases)
                 case .communityWishlist:
@@ -75,6 +79,11 @@ struct BandcampContentView: View {
                 }
                 .bandcampPlayerBarInset(onOpenAlbum: self.openAlbum)
             }
+            .navigationDestination(for: SceneRoute.self) { route in
+                SceneRouteView(route: route, host: .bandcamp)
+                    .bandcampPlayerBarInset(onOpenAlbum: self.openAlbum)
+            }
+            .environment(\.sceneHost, .bandcamp)
         }
     }
 }

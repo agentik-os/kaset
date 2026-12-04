@@ -12,6 +12,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case watchlist
     case diggingFinds
     case diggingCrates
+    case diggingNights
+    case diggingScenes
     case communityPurchases
     case communityWishlist
 
@@ -32,6 +34,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .watchlist: String(localized: "Watch list")
         case .diggingFinds: DiggingDestination.finds.displayName
         case .diggingCrates: DiggingDestination.crates.displayName
+        case .diggingNights: DiggingDestination.nights.displayName
+        case .diggingScenes: DiggingDestination.scenes.displayName
         case .communityPurchases: String(localized: "Community purchases")
         case .communityWishlist: String(localized: "Community wishlist")
         }
@@ -50,6 +54,8 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .watchlist: "binoculars"
         case .diggingFinds: DiggingDestination.finds.icon
         case .diggingCrates: DiggingDestination.crates.icon
+        case .diggingNights: DiggingDestination.nights.icon
+        case .diggingScenes: DiggingDestination.scenes.icon
         case .communityPurchases: "person.3"
         case .communityWishlist: "heart.circle"
         }
@@ -61,6 +67,8 @@ extension BandcampSection {
         switch destination {
         case .finds: self = .diggingFinds
         case .crates: self = .diggingCrates
+        case .nights: self = .diggingNights
+        case .scenes: self = .diggingScenes
         }
     }
 }

@@ -252,6 +252,8 @@ extension NavigationItem {
         switch destination {
         case .finds: self = .diggingFinds
         case .crates: self = .diggingCrates
+        case .nights: self = .diggingNights
+        case .scenes: self = .diggingScenes
         }
     }
 }

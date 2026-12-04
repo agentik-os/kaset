@@ -185,6 +185,7 @@ struct BandcampBandRecommendations: View {
             if !outside.isEmpty {
                 BandcampReleaseRow(title: String(localized: "Fans also bought"), recommendations: Array(outside.prefix(24)))
             }
+            BandcampSceneSection(band: self.band, recommendations: self.recommendations, isLoadingRecommendations: self.isLoading)
         }
         .task(id: self.band.url) {
             self.isLoading = true

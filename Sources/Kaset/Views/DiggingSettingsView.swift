@@ -74,6 +74,8 @@ struct DiggingSettingsView: View {
             }
 
             DiggingMemorySettingsSection()
+
+            SceneSettingsSection()
         }
         .formStyle(.grouped)
         .task {

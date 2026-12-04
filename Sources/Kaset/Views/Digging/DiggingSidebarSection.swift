@@ -3,6 +3,8 @@ import SwiftUI
 enum DiggingDestination: String, CaseIterable, Hashable, Identifiable {
     case finds
     case crates
+    case nights
+    case scenes
 
     var id: String {
         self.rawValue
@@ -12,6 +14,8 @@ enum DiggingDestination: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .finds: String(localized: "Finds")
         case .crates: String(localized: "Crates")
+        case .nights: String(localized: "Next nights")
+        case .scenes: String(localized: "Scenes")
         }
     }
 
@@ -19,6 +23,8 @@ enum DiggingDestination: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .finds: "tray.full"
         case .crates: "square.stack.3d.up"
+        case .nights: "calendar"
+        case .scenes: "point.3.connected.trianglepath.dotted"
         }
     }
 }
@@ -88,6 +94,20 @@ struct DiggingDestinationView: View {
             DiggingFindsView(host: self.host)
         case .crates:
             DiggingCratesView(host: self.host)
+        case .nights:
+            if self.host == .bandcamp {
+                NextNightsView(host: self.host)
+            } else {
+                NextNightsView(host: self.host)
+                    .sceneNavigationDestinations(host: self.host)
+            }
+        case .scenes:
+            if self.host == .bandcamp {
+                ScenesHomeView(host: self.host)
+            } else {
+                ScenesHomeView(host: self.host)
+                    .sceneNavigationDestinations(host: self.host)
+            }
         }
     }
 }
