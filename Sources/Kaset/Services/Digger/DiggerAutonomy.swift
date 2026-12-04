@@ -10,6 +10,8 @@ final class DiggerAutonomy {
         case follow
         case playlist
 
+        static let offeredInSettings: [Self] = [.like, .wishlist, .follow]
+
         var id: String {
             self.rawValue
         }

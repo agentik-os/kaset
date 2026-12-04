@@ -1686,9 +1686,11 @@
 "Playlists per day" = "Playlists per day";
 "On its own, within daily limits" = "On its own, within daily limits";
 "Ask first" = "Ask first";
-"When DIGGER wants to like, wishlist, follow or make a playlist" = "When DIGGER wants to like, wishlist, follow or make a playlist";
-"On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything." = "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything.";
 "DIGGER liked “%@”" = "DIGGER liked “%@”";
 "The track changed, so Kaset can't undo this like here. Remove it from your likes instead." = "The track changed, so Kaset can't undo this like here. Remove it from your likes instead.";
 "Undone" = "Undone";
 "Kaset couldn't remove the like. Try Undo again." = "Kaset couldn't remove the like. Try Undo again.";
+"When DIGGER wants to like, wishlist or follow" = "When DIGGER wants to like, wishlist or follow";
+"On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything." = "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything.";
+"Update the DIGGER helper in Settings → DIGGER." = "Update the DIGGER helper in Settings → DIGGER.";
+"The AI provider tried to use a tool during a completion-only request, so Kaset stopped it." = "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it.";

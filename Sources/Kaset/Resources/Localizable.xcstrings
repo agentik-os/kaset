@@ -102942,108 +102942,108 @@
         }
       }
     },
-    "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything.": {
+    "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activé par défaut : DIGGER aime, ajoute à votre wishlist Bandcamp et suit seul dans ces limites quotidiennes (30 j’aime, 15 ajouts à la wishlist, 10 abonnements, 3 playlists). Chaque action affiche un toast Annuler et un bouton Annuler dans le journal d’activité. Abaissez une limite à 0 ou choisissez Demander d’abord pour confirmer chaque action. Au-delà d’une limite, et pour les appels kasetctl ou AppleScript, Kaset demande toujours. DIGGER n’achète jamais rien."
+            "value": "Activé par défaut : DIGGER aime, ajoute à votre wishlist Bandcamp et suit seul dans ces limites quotidiennes. Chaque action que DIGGER fait seul affiche un toast Annuler et un bouton Annuler dans le journal d’activité. Abaissez une limite à 0 ou choisissez Demander d’abord pour confirmer chaque action. Au-delà d’une limite, et pour les appels kasetctl ou AppleScript, Kaset demande toujours. DIGGER n’achète jamais rien."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits (30 likes, 15 wishlist adds, 10 follows, 3 playlists). Every action shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
           }
         }
       }
@@ -154920,6 +154920,112 @@
         }
       }
     },
+    "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fournisseur d’IA a tenté d’utiliser un outil pendant une requête de texte seul, Kaset l’a donc arrêté."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        }
+      }
+    },
     "The Codex CLI isn't installed.": {
       "localizations": {
         "fr": {
@@ -166554,6 +166660,112 @@
         }
       }
     },
+    "Update the DIGGER helper in Settings → DIGGER.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettez à jour l’assistant DIGGER dans Réglages → DIGGER."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        }
+      }
+    },
     "Update this extension?": {
       "localizations": {
         "ar": {
@@ -173264,108 +173476,108 @@
         }
       }
     },
-    "When DIGGER wants to like, wishlist, follow or make a playlist": {
+    "When DIGGER wants to like, wishlist or follow": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand DIGGER veut aimer, ajouter à la wishlist, suivre ou créer une playlist"
+            "value": "Quand DIGGER veut aimer, ajouter à la wishlist ou suivre"
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "When DIGGER wants to like, wishlist, follow or make a playlist"
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         }
       }
