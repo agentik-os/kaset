@@ -1317,3 +1317,12 @@
 "Full Screen Player" = "Lecteur plein écran";
 "Hide Up Next" = "Masquer À suivre";
 "Nothing else in the queue." = "Rien d'autre dans la file.";
+"Adding…" = "Ajout…";
+"Removing…" = "Retrait…";
+"Bandcamp asked Kaset to slow down (HTTP %lld). Try again in a minute." = "Bandcamp demande à Kaset de ralentir (HTTP %lld). Réessayez dans une minute.";
+"Bandcamp asked you to sign in again." = "Bandcamp vous demande de vous reconnecter.";
+"Bandcamp unreachable" = "Bandcamp injoignable";
+"Click to retry" = "Cliquez pour réessayer";
+"Couldn't reach Bandcamp." = "Impossible de joindre Bandcamp.";
+"Like on YouTube and save to Finds" = "J’aime sur YouTube et enregistrer dans Trouvailles";
+"Like on YouTube Music and save to Finds" = "J’aime sur YouTube Music et enregistrer dans Trouvailles";
