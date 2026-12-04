@@ -298,12 +298,7 @@ struct KasetApp: App {
                     self.accountService?.authenticationIdentityDidChange()
                     await self.accountService?.fetchAccounts()
 
-                    if self.settings.appExperience.includesMusic,
-                       !self.settings.useLegacyMacOS15UI, #available(macOS 26.0, *),
-                       !FoundationModelsService.shared.isWarmedUp
-                    {
-                        await FoundationModelsService.shared.warmup()
-                    }
+                    await AIProviderService.shared.refresh()
                 }
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
                 .onChange(of: self.playerService.isPlaying) { _, isPlaying in
@@ -891,14 +886,12 @@ struct SettingsView: View {
                     .tabItem {
                         Label(String(localized: "Scrobbling"), systemImage: "music.note.list")
                     }
-
-                if !self.settings.useLegacyMacOS15UI, #available(macOS 26.0, *) {
-                    IntelligenceSettingsView()
-                        .tabItem {
-                            Label(String(localized: "Intelligence"), systemImage: "sparkles")
-                        }
-                }
             }
+
+            AISettingsView()
+                .tabItem {
+                    Label(String(localized: "AI"), systemImage: "sparkles")
+                }
 
             DiggingSettingsView()
                 .tabItem {
