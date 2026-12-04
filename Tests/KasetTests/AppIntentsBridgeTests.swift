@@ -114,6 +114,65 @@ struct AppIntentsBridgeTests {
         #expect(environment.transportPayloads == [.togglePlayPause, .trackNavigation(direction: .forward)])
     }
 
+    enum TransportIntent: String, CaseIterable, Sendable {
+        case playOrPause
+        case pause
+        case resume
+        case next
+        case previous
+
+        var payload: RemoteMusicCommandPayload {
+            switch self {
+            case .playOrPause: .togglePlayPause
+            case .pause: .pause
+            case .resume: .play
+            case .next: .trackNavigation(direction: .forward)
+            case .previous: .trackNavigation(direction: .backward)
+            }
+        }
+
+        @MainActor
+        func perform() async throws {
+            switch self {
+            case .playOrPause: _ = try await TogglePlaybackIntent().perform()
+            case .pause: _ = try await PausePlaybackIntent().perform()
+            case .resume: _ = try await ResumePlaybackIntent().perform()
+            case .next: _ = try await NextTrackIntent().perform()
+            case .previous: _ = try await PreviousTrackIntent().perform()
+            }
+        }
+    }
+
+    @Test("Each transport App Intent sends its own command to the media-key handler", arguments: TransportIntent.allCases)
+    func transportIntentReachesHandler(_ intent: TransportIntent) async throws {
+        let environment = Environment()
+        let shared = AppIntentsBridge.shared
+        shared.configure(
+            playerService: PlayerService(),
+            client: MockYTMusicClient(),
+            isAuthInitializing: { false },
+            hasPersonalAccount: { false },
+            transportHandler: { payload in
+                environment.transportPayloads.append(payload)
+                return true
+            }
+        )
+        shared.markStartupComplete()
+        defer {
+            shared.configure(
+                playerService: PlayerService(),
+                client: MockYTMusicClient(),
+                isAuthInitializing: { true },
+                hasPersonalAccount: { false },
+                transportHandler: { _ in false }
+            )
+        }
+
+        try await intent.perform()
+
+        #expect(environment.transportPayloads == [intent.payload])
+    }
+
     @Test("A transport handler that cannot route reports nothing playing")
     func transportHandlerRejects() {
         let environment = Environment()

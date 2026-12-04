@@ -139,6 +139,47 @@ struct SidebarPinnedItemsManagerTests {
         #expect(self.manager.items.map(\.contentId) == ["VL-second", "MPRE-third", "VL-first"])
     }
 
+    enum PinMove: String, CaseIterable, Sendable {
+        case drag
+        case up
+        case down
+        case top
+        case end
+
+        var expected: [String] {
+            switch self {
+            case .drag: ["VL-second", "MPRE-third", "VL-first"]
+            case .up: ["VL-second", "VL-first", "MPRE-third"]
+            case .down: ["VL-first", "MPRE-third", "VL-second"]
+            case .top: ["VL-second", "VL-first", "MPRE-third"]
+            case .end: ["VL-first", "MPRE-third", "VL-second"]
+            }
+        }
+
+        @MainActor
+        func apply(to manager: SidebarPinnedItemsManager) {
+            switch self {
+            case .drag: manager.move(from: IndexSet(integer: 0), to: 3)
+            case .up: manager.moveUp(contentId: "VL-second")
+            case .down: manager.moveDown(contentId: "VL-second")
+            case .top: manager.moveToTop(contentId: "VL-second")
+            case .end: manager.moveToEnd(contentId: "VL-second")
+            }
+        }
+    }
+
+    @Test("Each way of moving a pin reorders the sidebar", arguments: PinMove.allCases)
+    func movesPin(_ move: PinMove) {
+        let first = SidebarPinnedItem.from(TestFixtures.makePlaylist(id: "VL-first", title: "First"))
+        let second = SidebarPinnedItem.from(TestFixtures.makePlaylist(id: "VL-second", title: "Second"))
+        let third = SidebarPinnedItem.from(TestFixtures.makeAlbum(id: "MPRE-third", title: "Third"))
+        self.manager.reset(with: [first, second, third])
+
+        move.apply(to: self.manager)
+
+        #expect(self.manager.items.map(\.contentId) == move.expected)
+    }
+
     @Test("Classifies one-track albums as singles")
     func classifiesSingles() {
         let singleAlbum = Album(
