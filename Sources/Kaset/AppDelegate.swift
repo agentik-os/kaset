@@ -19,6 +19,7 @@ enum AppActivationWindowPolicy {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var playerService: PlayerService?
     weak var scrobblingCoordinator: ScrobblingCoordinator?
+    var likeController: DiggingLikeController = .shared
 
     private var pendingOpenURLs: [URL] = []
 
@@ -180,15 +181,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let canMutateAccount = self.playerService?.canPerformAccountMutation == true
-        let isLiked = canMutateAccount && self.playerService?.currentTrackLikeStatus == .like
+        let isLiked: Bool
+        let canLike: Bool
+        if let source = self.likeController.nowPlayingSource {
+            isLiked = self.likeController.isNowPlayingLiked(source)
+            canLike = true
+        } else {
+            let canMutateAccount = self.playerService?.canPerformAccountMutation == true
+            isLiked = canMutateAccount && self.playerService?.currentTrackLikeStatus == .like
+            canLike = self.playerService?.currentTrack != nil && canMutateAccount
+        }
         let likeItem = NSMenuItem(
             title: isLiked ? String(localized: "Unlike") : String(localized: "Like"),
             action: #selector(self.dockMenuToggleLike),
             keyEquivalent: ""
         )
         likeItem.target = self
-        likeItem.isEnabled = self.playerService?.currentTrack != nil && canMutateAccount
+        likeItem.isEnabled = canLike
         menu.addItem(likeItem)
 
         return menu
@@ -225,7 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func dockMenuToggleLike() {
-        let controller = DiggingLikeController.shared
+        let controller = self.likeController
         if controller.nowPlayingSource != nil {
             controller.toggleNowPlaying()
         } else if let playerService = self.playerService {

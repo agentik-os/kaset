@@ -140,4 +140,82 @@ struct AppDelegateDockMenuTests {
             #expect(item?.isEnabled == true, "\(title) should remain enabled under autoenablesItems = false")
         }
     }
+    private static let syntheticAlbumURL = URL(string: "https://synthetic-artist.bandcamp.com/album/synthetic-release") ?? URL(fileURLWithPath: "/")
+
+    private static let syntheticTrack = BandcampTrack(
+        id: "synthetic-t1", title: "Synthetic Track", artist: "Synthetic Artist", trackNumber: 1, duration: 200,
+        streamURL: nil, albumTitle: "Synthetic Release", albumURL: syntheticAlbumURL, artURL: nil
+    )
+
+    private func syntheticController() -> (DiggingLikeController, DiggingMemoryStore) {
+        let store = DiggingMemoryStore(
+            fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("dock-like-tests-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("digging-memory.json"),
+            persists: false
+        )
+        var album = BandcampAlbum(
+            title: "Synthetic Release", artist: "Synthetic Artist", url: Self.syntheticAlbumURL, artURL: nil, releaseDate: nil,
+            about: nil, tags: [], tracks: [], packages: [], bandURL: nil, digitalPriceText: nil
+        )
+        album.itemID = 7
+        album.itemType = "a"
+        let controller = DiggingLikeController(
+            store: store,
+            toasts: UndoToastCenter(),
+            bandcamp: FakeBandcampWishlist(album: album)
+        )
+        controller.bandcampNowPlaying = { nil }
+        return (controller, store)
+    }
+
+    @Test("While Bandcamp plays with no music track, the item is enabled and follows the Bandcamp heart")
+    func bandcampPlaying() async {
+        let delegate = AppDelegate()
+        let player = PlayerService()
+        delegate.playerService = player
+        let (controller, _) = self.syntheticController()
+        controller.bandcampNowPlaying = { (Self.syntheticTrack, 5) }
+        delegate.likeController = controller
+
+        let item = self.likeItem(delegate)
+        #expect(item?.isEnabled == true)
+        #expect(item?.title == "Like")
+
+        guard let action = item?.action else {
+            Issue.record("Like item has no action wired")
+            return
+        }
+        _ = delegate.perform(action)
+        await self.waitUntil { controller.isNowPlayingLiked(.bandcamp) }
+        #expect(controller.isNowPlayingLiked(.bandcamp))
+        #expect(self.likeItem(delegate)?.title == "Unlike")
+    }
+
+    @Test("While a YouTube video plays with no music track, the item is enabled and likes the video")
+    func videoPlaying() async {
+        let delegate = AppDelegate()
+        let player = PlayerService()
+        delegate.playerService = player
+        let youtube = YouTubePlayerService(playbackController: MockYouTubeWatchPlaybackController())
+        youtube.play(video: MockYouTubeClient.makeVideo(videoId: "synthetic-video"))
+        let arbiter = PlaybackArbiter(playerService: player, youtubePlayerService: youtube)
+        let (controller, store) = self.syntheticController()
+        controller.configureNowPlaying(playerService: player, youtubePlayer: youtube, arbiter: arbiter)
+        delegate.likeController = controller
+        #expect(controller.nowPlayingSource == .video)
+
+        let item = self.likeItem(delegate)
+        #expect(item?.isEnabled == true)
+        #expect(item?.title == "Like")
+
+        guard let action = item?.action else {
+            Issue.record("Like item has no action wired")
+            return
+        }
+        _ = delegate.perform(action)
+        await self.waitUntil { store.finds.contains { $0.liked } }
+        #expect(controller.isNowPlayingLiked(.video))
+        #expect(self.likeItem(delegate)?.title == "Unlike")
+    }
 }
