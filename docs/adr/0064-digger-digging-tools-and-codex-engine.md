@@ -10,7 +10,7 @@ ADR-0057 gave DIGGER one tool set and three engines (Grok Bot, Claude through th
 
 - DIGGER may read all app data, Bandcamp data and the digging memory included, but not the private "why" notes unless the user allows it.
 - DIGGER may act on its own (play, open, sort, like or wishlist) under the confirmation rules of ADR-0057. It never buys, never deletes without confirmation and never posts as the user.
-- Later the same day the user reversed the confirmation rule: DIGGER may like, follow and wishlist **on its own within daily quotas, with Undo**, and never buys. The user also answered (15:59) that AI may process Bandcamp data ("open source project, we do what we want"), which removes the "no Bandcamp data to any AI engine" restriction of ADR-0059 and ADR-0061.
+- Full write autonomy (DIGGER likes, follows and wishlists on its own within daily quotas, with Undo, never buying) is open question Q6 of the master plan. No written answer from the user is recorded yet, so it ships switched off and the ADR-0057 alert stays the default (see below). The user did answer (15:59) that AI may process Bandcamp data ("open source project, we do what we want"), which removes the "no Bandcamp data to any AI engine" restriction of ADR-0059 and ADR-0061.
 - A fourth engine: OpenAI through the Codex CLI and the user's ChatGPT plan, never an API key.
 - Data chores (ranking, dedup, tagging, summaries) should be able to run on the local model.
 
@@ -48,14 +48,15 @@ The scene tools pass every request through the scenes explorer's caches, TTLs an
 
 `kasetctl tools` and the MCP tool list publish `writes` and `confirmation`. `DiggerToolSchemaTests` pins the exact sets, so a new account write cannot appear without a test change. The forbidden-verb test bans buy, pay, order, unfollow, unlike, remove, delete, edit and post; "follow" left that list with the user's decision.
 
-### Autonomy within daily quotas (reverses ADR-0057's confirmation rule)
+### Autonomy within daily quotas (opt-in until Q6 is answered)
 
-ADR-0057 said there is no way to skip the wishlist alert. On 2026-12-03 the user decided that DIGGER may like, follow and wishlist on its own within daily quotas, with Undo, and never buys. `DiggerAutonomy` implements it:
+ADR-0057 said there is no way to skip the wishlist alert. Plan C4 step 4 keeps that alert until the user answers Q6 (full write autonomy). `DiggerAutonomy` builds the quota path so it is ready, but leaves the ADR-0057 behaviour as the default:
 
-- One switch, "Let DIGGER like, wishlist and follow on its own" (Settings → DIGGER → Act on its own), on by default because the user asked for it, and three daily quotas: 30 likes, 15 wishlist adds and 10 follows, each editable from 0 to 200. Counters are per local calendar day and stored in UserDefaults; they reset at midnight.
+- One switch, "Let DIGGER like, wishlist and follow on its own" (Settings → DIGGER → Act on its own), **off by default** until the user answers Q6 in writing, and three daily quotas: 30 likes, 15 wishlist adds and 10 follows, each editable from 0 to 200. Counters are per calendar day in Europe/Madrid (requirement MCP-18), whatever the Mac's time zone, and stored in UserDefaults; they reset at Madrid midnight.
+- Autonomy belongs to DIGGER, not to every local process. Only callers with an engine name skip the alert: the panel engines and the `claude`, `codex` and `grok` clients of `kasetctl`/MCP. A plain `kasetctl` call, an AppleScript `digger tool` call (origin `script`) or any unnamed external caller always gets the ADR-0057 alert, even with the switch on and quota left, and uses no quota.
 - Each account write first tries to reserve one unit of its quota. Within the quota the write happens without an alert and Kaset shows an Undo toast in the shared toast host: likes reuse the player bar ♥ path, which already shows its Undo toast; a wishlist add offers Undo that removes the release; a follow offers Undo that unfollows. The tool's answer carries a `message` saying it acted on its own and how much of today's quota is used, so the agent can tell the user.
 - Past the quota, or with the switch off, the ADR-0057 alert is shown, with Cancel as the default button. A declined alert still answers `declined`.
-- A reserved unit is given back when nothing changed: the track changed, the item was already liked, wishlisted or followed, or the request failed.
+- A reserved unit is given back when nothing changed: the track changed, the item was already liked, wishlisted or followed, or the request failed. The refund names the day it was charged to, so a write reserved before midnight and refunded after it leaves the new day's counter alone.
 - There is still no tool to buy, unfollow, unlike, remove from a wishlist, delete or post. Undo stays a user action in Kaset.
 
 ### Data chores on the local model

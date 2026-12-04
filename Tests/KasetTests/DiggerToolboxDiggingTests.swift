@@ -6,6 +6,12 @@ import Testing
 @Suite("DIGGER digging tools", .serialized, .tags(.service))
 @MainActor
 struct DiggerToolboxDiggingTests {
+    private let scratch: ScratchDefaults
+
+    init() throws {
+        self.scratch = try ScratchDefaults(prefix: "digger-autonomy")
+    }
+
     private final class LikeState {
         var liked = false
         var asked = 0
@@ -27,7 +33,7 @@ struct DiggerToolboxDiggingTests {
         let toolbox = DiggerToolbox(log: DiggerActivityLog())
         toolbox.memoryStore = store
         toolbox.memoryAccess = { access }
-        let autonomy = DiggerAutonomy(defaults: UserDefaults(suiteName: "digger-autonomy-\(UUID().uuidString)") ?? .standard)
+        let autonomy = DiggerAutonomy(defaults: self.scratch.defaults)
         autonomy.isEnabled = false
         toolbox.autonomy = autonomy
         toolbox.fetchBandcampAlbum = { _ in

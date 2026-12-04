@@ -348,7 +348,7 @@ extension DiggerToolbox {
         if self.isBandcampFollowing(bandID) {
             return DiggerActionResult(status: DiggerFollowStatus.alreadyFollowing, title: band.name, url: band.url.absoluteString)
         }
-        let approval = await self.autonomy.approve(.follow) {
+        let approval = await self.autonomy.approve(.follow, origin: origin) {
             await self.confirmFollow(band.name, origin)
         }
         guard approval != .declined else {
@@ -365,7 +365,7 @@ extension DiggerToolbox {
             self.refund(approval, .follow)
             throw error
         }
-        if approval == .autonomous {
+        if approval.isAutonomous {
             self.showUndo(String(localized: "DIGGER followed \(band.name) on Bandcamp")) {
                 try await setFollowing(bandID, band.url, false)
             }
@@ -379,12 +379,12 @@ extension DiggerToolbox {
     }
 
     func refund(_ approval: DiggerAutonomy.Approval, _ action: DiggerAutonomy.Action) {
-        guard approval == .autonomous else { return }
-        self.autonomy.release(action)
+        guard let day = approval.reservedDay else { return }
+        self.autonomy.release(action, day: day)
     }
 
     func autonomyNote(_ approval: DiggerAutonomy.Approval, _ action: DiggerAutonomy.Action) -> String? {
-        guard approval == .autonomous else { return nil }
+        guard approval.isAutonomous else { return nil }
         return "Done on its own within today's quota (\(self.autonomy.used(action)) of \(self.autonomy.quota(action))). The user can undo it from the toast in Kaset."
     }
 

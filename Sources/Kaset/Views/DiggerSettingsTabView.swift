@@ -57,7 +57,7 @@ struct DiggerSettingsTabView: View {
                 .disabled(!self.autonomy.isEnabled)
                 .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.quota(action))
             }
-            Text(String(localized: "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."))
+            Text(String(localized: "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         } header: {

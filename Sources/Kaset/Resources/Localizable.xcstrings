@@ -98172,6 +98172,112 @@
         }
       }
     },
+    "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé par défaut : Kaset demande avant chaque j’aime, ajout à la liste d’envies et abonnement. Une fois activé, DIGGER agit sans demander dans ces limites quotidiennes et Kaset affiche une notification Annuler. Au-delà d’une limite, et pour les appels kasetctl ou AppleScript, Kaset demande toujours. DIGGER n’achète jamais rien."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        }
+      }
+    },
     "Offer “Add to Discogs wantlist”": {
       "localizations": {
         "ar": {
@@ -168708,112 +168814,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Wishlisted by %@"
-          }
-        }
-      }
-    },
-    "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans ces limites quotidiennes, DIGGER agit sans demander et Kaset affiche une notification Annuler. Au-delà d’une limite, ou si l’interrupteur est désactivé, Kaset demande d’abord. DIGGER n’achète jamais rien."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."
           }
         }
       }

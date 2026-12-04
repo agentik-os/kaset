@@ -139,7 +139,7 @@ extension DiggerToolbox {
         if target.isLiked() {
             return DiggerActionResult(status: DiggerLikeStatus.alreadyLiked, title: target.title, artist: target.artist)
         }
-        let approval = await self.autonomy.approve(.like) {
+        let approval = await self.autonomy.approve(.like, origin: origin) {
             await self.confirmLike(target, origin)
         }
         guard approval != .declined else {

@@ -22,8 +22,10 @@ struct DiggerAutonomyTests {
         var undoMessage: String?
     }
 
-    private static func defaults() -> UserDefaults {
-        UserDefaults(suiteName: "digger-autonomy-\(UUID().uuidString)") ?? .standard
+    private let scratch: ScratchDefaults
+
+    init() throws {
+        self.scratch = try ScratchDefaults(prefix: "digger-autonomy")
     }
 
     private static func calendar() -> Calendar {
@@ -32,8 +34,10 @@ struct DiggerAutonomyTests {
         return calendar
     }
 
-    private func autonomy(clock: Clock = Clock()) -> DiggerAutonomy {
-        DiggerAutonomy(defaults: Self.defaults(), calendar: Self.calendar(), now: { clock.date })
+    private func autonomy(clock: Clock = Clock(), enabled: Bool = true) -> DiggerAutonomy {
+        let autonomy = DiggerAutonomy(defaults: self.scratch.defaults, calendar: Self.calendar(), now: { clock.date })
+        autonomy.isEnabled = enabled
+        return autonomy
     }
 
     private static func album() -> BandcampAlbum {
@@ -109,12 +113,17 @@ struct DiggerAutonomyTests {
         return toolbox
     }
 
-    private func call(_ toolbox: DiggerToolbox, _ tool: DiggerTool, _ arguments: DiggerJSON = [:]) async -> DiggerToolEnvelope {
-        await toolbox.execute(tool: tool.rawValue, arguments: arguments, origin: .external(client: "codex"))
+    private func call(
+        _ toolbox: DiggerToolbox,
+        _ tool: DiggerTool,
+        _ arguments: DiggerJSON = [:],
+        origin: DiggerOrigin = .external(client: "codex")
+    ) async -> DiggerToolEnvelope {
+        await toolbox.execute(tool: tool.rawValue, arguments: arguments, origin: origin)
     }
 
     @Test("Quotas count per day, refill the next day and can be turned off")
-    func quotas() {
+    func quotas() throws {
         let clock = Clock()
         let autonomy = self.autonomy(clock: clock)
         #expect(autonomy.isEnabled)
@@ -122,16 +131,16 @@ struct DiggerAutonomyTests {
         #expect(autonomy.quota(.wishlist) == 15)
         #expect(autonomy.quota(.follow) == 10)
         autonomy.setQuota(2, for: .follow)
-        #expect(autonomy.reserve(.follow))
-        #expect(autonomy.reserve(.follow))
-        #expect(!autonomy.reserve(.follow))
+        let day = try #require(autonomy.reserve(.follow))
+        #expect(autonomy.reserve(.follow) == day)
+        #expect(autonomy.reserve(.follow) == nil)
         #expect(autonomy.used(.follow) == 2)
-        autonomy.release(.follow)
+        autonomy.release(.follow, day: day)
         #expect(autonomy.remaining(.follow) == 1)
         clock.date = clock.date.addingTimeInterval(86400)
         #expect(autonomy.used(.follow) == 0)
         autonomy.isEnabled = false
-        #expect(!autonomy.reserve(.like))
+        #expect(autonomy.reserve(.like) == nil)
         autonomy.setQuota(999, for: .like)
         #expect(autonomy.quota(.like) == DiggerAutonomy.quotaRange.upperBound)
         autonomy.setQuota(-3, for: .like)
@@ -140,9 +149,10 @@ struct DiggerAutonomyTests {
 
     @Test("Quotas and the switch survive a relaunch")
     func persistence() {
-        let defaults = Self.defaults()
+        let defaults = self.scratch.defaults
         let clock = Clock()
         let first = DiggerAutonomy(defaults: defaults, calendar: Self.calendar(), now: { clock.date })
+        first.isEnabled = true
         first.setQuota(3, for: .wishlist)
         _ = first.reserve(.wishlist)
         first.isEnabled = false
@@ -208,8 +218,7 @@ struct DiggerAutonomyTests {
     @Test("With autonomy off, the wishlist asks first and shows no Undo toast")
     func wishlistAsksWhenOff() async throws {
         let state = State()
-        let autonomy = self.autonomy()
-        autonomy.isEnabled = false
+        let autonomy = self.autonomy(enabled: false)
         let toolbox = self.toolbox(state, autonomy: autonomy)
         let envelope = await self.call(toolbox, .bandcampWishlistAdd, ["url": "https://x.bandcamp.com/album/y"])
         #expect(try #require(envelope.result)["status"] == .string(DiggerActionResult.WishlistStatus.added))
@@ -266,6 +275,72 @@ struct DiggerAutonomyTests {
         toolbox.isBandcampSignedIn = { false }
         let signedOut = await self.call(toolbox, .bandcampFollow, ["url": "https://x.bandcamp.com"])
         #expect(try #require(signedOut.result)["status"] == .string(DiggerFollowStatus.notSignedIn))
+    }
+
+    @Test("Autonomy is off until the user turns it on, and quota days follow Europe/Madrid")
+    func defaultsOff() throws {
+        let fresh = try ScratchDefaults(prefix: "digger-autonomy")
+        let autonomy = DiggerAutonomy(defaults: fresh.defaults)
+        #expect(!autonomy.isEnabled)
+        #expect(autonomy.reserve(.like) == nil)
+        #expect(DiggerAutonomy.quotaCalendar.timeZone.identifier == "Europe/Madrid")
+    }
+
+    @Test("A refund after midnight does not touch the new day's quota")
+    func refundAcrossMidnight() throws {
+        let clock = Clock()
+        let autonomy = self.autonomy(clock: clock)
+        let day = try #require(autonomy.reserve(.wishlist))
+        clock.date = clock.date.addingTimeInterval(86400)
+        let next = try #require(autonomy.reserve(.wishlist))
+        #expect(next != day)
+        autonomy.release(.wishlist, day: day)
+        #expect(autonomy.used(.wishlist) == 1)
+        autonomy.release(.wishlist, day: next)
+        #expect(autonomy.used(.wishlist) == 0)
+    }
+
+    @Test("kasetctl and AppleScript callers still get the alert while autonomy is on", arguments: ["kasetctl", "script"])
+    func nonEngineOriginsAsk(client: String) async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        let origin = DiggerOrigin.external(client: client)
+        #expect(origin.engineName == nil)
+        state.answer = false
+
+        let wishlist = await self.call(toolbox, .bandcampWishlistAdd, ["url": "https://x.bandcamp.com/album/y"], origin: origin)
+        #expect(try #require(wishlist.result)["status"] == .string(DiggerActionResult.WishlistStatus.declined))
+        let like = await self.call(toolbox, .likeCurrent, origin: origin)
+        #expect(try #require(like.result)["status"] == .string(DiggerLikeStatus.declined))
+        let follow = await self.call(toolbox, .bandcampFollow, ["url": "https://x.bandcamp.com"], origin: origin)
+        #expect(try #require(follow.result)["status"] == .string(DiggerFollowStatus.declined))
+
+        #expect(state.alerts == 3)
+        #expect(!state.wishlisted && !state.liked && state.follows.isEmpty)
+        #expect(state.undo == nil)
+        for action in DiggerAutonomy.Action.allCases {
+            #expect(autonomy.used(action) == 0)
+            #expect(autonomy.remaining(action) > 0)
+        }
+    }
+
+    @Test("Panel engines and the plain external origin follow the engine rule")
+    func originRule() async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        let panel = await self.call(toolbox, .likeCurrent, origin: .panel(.grok))
+        #expect(try #require(panel.result)["status"] == .string(DiggerLikeStatus.liked))
+        #expect(state.alerts == 0)
+        #expect(autonomy.used(.like) == 1)
+
+        state.liked = false
+        state.answer = true
+        let unnamed = await self.call(toolbox, .likeCurrent, origin: .external)
+        #expect(try #require(unnamed.result)["status"] == .string(DiggerLikeStatus.liked))
+        #expect(state.alerts == 1)
+        #expect(autonomy.used(.like) == 1)
     }
 
     @Test("version_check without a Discogs token sends nothing and says so")

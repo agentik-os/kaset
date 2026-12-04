@@ -323,7 +323,7 @@ final class DiggerToolbox {
                 url: album.url.absoluteString
             )
         }
-        let approval = await self.autonomy.approve(.wishlist) {
+        let approval = await self.autonomy.approve(.wishlist, origin: origin) {
             await self.confirmWishlist(album.title, album.artist, origin)
         }
         guard approval != .declined else {
@@ -350,7 +350,7 @@ final class DiggerToolbox {
             self.refund(approval, .wishlist)
             throw error
         }
-        if approval == .autonomous {
+        if approval.isAutonomous {
             let remove = self.removeFromBandcampWishlist
             self.showUndo(String(localized: "DIGGER added “\(album.title)” to your Bandcamp wishlist")) {
                 try await remove(album)

@@ -6,10 +6,16 @@ import Testing
 @Suite("DIGGER toolbox", .serialized, .tags(.service))
 @MainActor
 struct DiggerToolboxTests {
+    private let scratch: ScratchDefaults
+
+    init() throws {
+        self.scratch = try ScratchDefaults(prefix: "digger-autonomy")
+    }
+
     private func makeToolbox() -> (DiggerToolbox, DiggerActivityLog) {
         let log = DiggerActivityLog()
         let toolbox = DiggerToolbox(log: log)
-        let autonomy = DiggerAutonomy(defaults: UserDefaults(suiteName: "digger-autonomy-\(UUID().uuidString)") ?? .standard)
+        let autonomy = DiggerAutonomy(defaults: self.scratch.defaults)
         autonomy.isEnabled = false
         toolbox.autonomy = autonomy
         toolbox.isBandcampSignedIn = { false }

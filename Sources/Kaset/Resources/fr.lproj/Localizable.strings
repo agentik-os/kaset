@@ -1632,5 +1632,5 @@
 "Already following on Bandcamp" = "Déjà abonné sur Bandcamp";
 "Let DIGGER like, wishlist and follow on its own" = "Laisser DIGGER aimer, ajouter à la wishlist et s’abonner tout seul";
 "%lld of %lld today" = "%lld sur %lld aujourd’hui";
-"Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything." = "Dans ces limites quotidiennes, DIGGER agit sans demander et Kaset affiche une notification Annuler. Au-delà d’une limite, ou si l’interrupteur est désactivé, Kaset demande d’abord. DIGGER n’achète jamais rien.";
 "Act on its own" = "Agir tout seul";
+"Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything." = "Désactivé par défaut : Kaset demande avant chaque j’aime, ajout à la liste d’envies et abonnement. Une fois activé, DIGGER agit sans demander dans ces limites quotidiennes et Kaset affiche une notification Annuler. Au-delà d’une limite, et pour les appels kasetctl ou AppleScript, Kaset demande toujours. DIGGER n’achète jamais rien.";

@@ -31,13 +31,30 @@ final class DiggerAutonomy {
     }
 
     enum Approval: Equatable, Sendable {
-        case autonomous
+        case autonomous(day: String)
         case confirmed
         case declined
+
+        var isAutonomous: Bool {
+            self.reservedDay != nil
+        }
+
+        var reservedDay: String? {
+            if case let .autonomous(day) = self {
+                return day
+            }
+            return nil
+        }
     }
 
     static let shared = DiggerAutonomy()
     static let quotaRange = 0 ... 200
+
+    static let quotaCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Madrid") ?? .current
+        return calendar
+    }()
 
     enum Keys {
         static let enabled = "diggerAutonomyEnabled"
@@ -69,11 +86,11 @@ final class DiggerAutonomy {
     private var counts: [Action: Int]
     private var days: [Action: String]
 
-    init(defaults: UserDefaults = .standard, calendar: Calendar = .current, now: @escaping @MainActor () -> Date = { Date() }) {
+    init(defaults: UserDefaults = .standard, calendar: Calendar = DiggerAutonomy.quotaCalendar, now: @escaping @MainActor () -> Date = { Date() }) {
         self.defaults = defaults
         self.calendar = calendar
         self.now = now
-        self.isEnabled = defaults.object(forKey: Keys.enabled) as? Bool ?? true
+        self.isEnabled = defaults.object(forKey: Keys.enabled) as? Bool ?? false
         var quotas: [Action: Int] = [:]
         var counts: [Action: Int] = [:]
         var days: [Action: String] = [:]
@@ -107,21 +124,23 @@ final class DiggerAutonomy {
         max(self.quota(action) - self.used(action), 0)
     }
 
-    func reserve(_ action: Action) -> Bool {
-        guard self.isEnabled, self.remaining(action) > 0 else { return false }
+    func reserve(_ action: Action) -> String? {
+        guard self.isEnabled, self.remaining(action) > 0 else { return nil }
+        let day = self.today
         self.store(self.used(action) + 1, for: action)
-        return true
+        return day
     }
 
-    func release(_ action: Action) {
+    func release(_ action: Action, day: String) {
+        guard day == self.today else { return }
         let used = self.used(action)
         guard used > 0 else { return }
         self.store(used - 1, for: action)
     }
 
-    func approve(_ action: Action, confirm: @MainActor () async -> Bool) async -> Approval {
-        if self.reserve(action) {
-            return .autonomous
+    func approve(_ action: Action, origin: DiggerOrigin, confirm: @MainActor () async -> Bool) async -> Approval {
+        if origin.engineName != nil, let day = self.reserve(action) {
+            return .autonomous(day: day)
         }
         return await confirm() ? .confirmed : .declined
     }
