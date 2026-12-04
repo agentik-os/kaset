@@ -340,7 +340,6 @@ final class GetPlayerInfoCommand: NSScriptCommand {
 @objc(KasetLikeTrackCommand)
 final class LikeTrackCommand: NSScriptCommand {
     @MainActor static var likeController: () -> DiggingLikeController = { .shared }
-    @MainActor private(set) static var lastTask: Task<Void, Never>?
 
     override func performDefaultImplementation() -> Any? {
         let failure: String? = MainActor.assumeIsolated {
@@ -350,7 +349,7 @@ final class LikeTrackCommand: NSScriptCommand {
                 return unavailablePlayerMessage()
             }
             logger.info("Executing likeTrack command")
-            Self.lastTask = controller.toggleActiveSource(fallback: playerService)
+            controller.toggleActiveSource(fallback: playerService)
             return nil
         }
         if let failure {

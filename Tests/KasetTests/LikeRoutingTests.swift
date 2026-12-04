@@ -63,7 +63,9 @@ struct LikeRoutingTests {
             let command = LikeTrackCommand()
             _ = command.performDefaultImplementation()
             #expect(command.scriptErrorNumber == 0)
-            await LikeTrackCommand.lastTask?.value
+            for _ in 0 ..< 40 where wishlist.toggles == 0 || !controller.isNowPlayingLiked(.bandcamp) {
+                try? await Task.sleep(for: .milliseconds(25))
+            }
         }
         #expect(wishlist.toggles == 1)
         #expect(controller.isNowPlayingLiked(.bandcamp))
@@ -81,7 +83,6 @@ struct LikeRoutingTests {
             let command = LikeTrackCommand()
             _ = command.performDefaultImplementation()
             #expect(command.scriptErrorNumber == 0)
-            #expect(LikeTrackCommand.lastTask != nil)
             for _ in 0 ..< 40 where player.currentTrackLikeStatus != .like {
                 try? await Task.sleep(for: .milliseconds(25))
             }
