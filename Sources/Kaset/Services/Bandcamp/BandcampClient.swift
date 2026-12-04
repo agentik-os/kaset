@@ -7,6 +7,7 @@ enum BandcampError: LocalizedError {
     case notSignedIn
     case rejected(String)
     case signInAgain
+    case wishlistUnavailable
 
     var errorDescription: String? {
         switch self {
@@ -17,6 +18,7 @@ enum BandcampError: LocalizedError {
         case .notSignedIn: String(localized: "Sign in to Bandcamp first.")
         case let .rejected(message): message
         case .signInAgain: String(localized: "Bandcamp asked you to sign in again.")
+        case .wishlistUnavailable: String(localized: "Couldn't load your Bandcamp wishlist.")
         }
     }
 }
@@ -134,14 +136,28 @@ final class BandcampClient: Sendable {
         ])
     }
 
+    static func isBandcampHost(_ url: URL) -> Bool {
+        guard let host = url.host?.lowercased() else { return false }
+        return host == "bandcamp.com" || host.hasSuffix(".bandcamp.com")
+    }
+
+    static func actionRoot(page: URL) -> URL {
+        if self.isBandcampHost(page) {
+            return self.bandRoot(of: page)
+        }
+        return URL(string: "https://bandcamp.com") ?? self.bandRoot(of: page)
+    }
+
     static func actionURL(_ endpoint: String, page: URL) -> URL {
-        self.bandRoot(of: page).appendingPathComponent(endpoint)
+        self.actionRoot(page: page).appendingPathComponent(endpoint)
     }
 
     private func postAction(_ endpoint: String, page: URL, crumb initialCrumb: String?, fields: [String: String]) async throws {
-        let url = Self.actionURL(endpoint, page: page)
-        let origin = Self.bandRoot(of: page).absoluteString
-        let referer = Self.stripTracking(page).absoluteString
+        let root = Self.actionRoot(page: page)
+        let url = root.appendingPathComponent(endpoint)
+        guard Self.isBandcampHost(url) else { throw BandcampError.parse("URL") }
+        let origin = root.absoluteString
+        let referer = Self.isBandcampHost(page) ? Self.stripTracking(page).absoluteString : origin + "/"
         var crumb = initialCrumb
         for _ in 0 ..< 3 {
             guard let cookies = self.cookieHeader.withLock({ $0 }) else { throw BandcampError.notSignedIn }
@@ -322,7 +338,7 @@ final class BandcampClient: Sendable {
     }
 
     private func attachCookies(to request: inout URLRequest) {
-        guard request.url?.host?.hasSuffix("bandcamp.com") == true,
+        guard let url = request.url, Self.isBandcampHost(url),
               let cookies = self.cookieHeader.withLock({ $0 })
         else { return }
         request.setValue(cookies, forHTTPHeaderField: "Cookie")

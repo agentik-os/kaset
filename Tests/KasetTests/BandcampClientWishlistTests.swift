@@ -129,14 +129,49 @@ struct BandcampClientWishlistTests {
         #expect(recorder.recorded.last?.form["crumb"] == "synthetic-fresh-crumb")
     }
 
-    @Test("A custom-domain album posts to its own origin")
+    @Test("A custom-domain album never sends the session cookie to its own host")
     func customDomain() async throws {
         let recorder = BandcampRequestRecorder([(200, #"{"ok":true}"#)])
         let album = Self.syntheticAlbum(url: "https://music.synthetic-label.example/album/synthetic-release")
         try await Self.client(recorder).setWishlisted(true, album: album, fanID: 3003)
+        #expect(recorder.recorded.count == 1)
+        #expect(recorder.recorded.allSatisfy { $0.url?.host == "bandcamp.com" })
+        #expect(!recorder.recorded.contains { $0.url?.host == "music.synthetic-label.example" && $0.headers["Cookie"] != nil })
         let request = try #require(recorder.recorded.first)
-        #expect(request.url?.absoluteString == "https://music.synthetic-label.example/collect_item_cb")
-        #expect(request.headers["Origin"] == "https://music.synthetic-label.example")
+        #expect(request.url?.absoluteString == "https://bandcamp.com/collect_item_cb")
+        #expect(request.headers["Origin"] == "https://bandcamp.com")
+        #expect(request.headers["Referer"]?.contains("synthetic-label") == false)
+    }
+
+    @Test("A lookalike host is treated as a third party")
+    func lookalikeHost() async throws {
+        let recorder = BandcampRequestRecorder([(200, #"{"ok":true}"#)])
+        let album = Self.syntheticAlbum(url: "https://syntheticbandcamp.com/album/synthetic-release")
+        try await Self.client(recorder).setWishlisted(true, album: album, fanID: 3003)
+        #expect(recorder.recorded.first?.url?.absoluteString == "https://bandcamp.com/collect_item_cb")
+    }
+
+    @Test("Following a custom-domain band never sends the session cookie to its host")
+    func customDomainFollow() async throws {
+        let recorder = BandcampRequestRecorder([(200, #"{"ok":true}"#)])
+        let bandURL = try #require(URL(string: "https://music.synthetic-label.example/"))
+        try await Self.client(recorder).setFollowing(true, bandID: 2002, bandURL: bandURL, fanID: 3003)
+        #expect(recorder.recorded.count == 1)
+        #expect(!recorder.recorded.contains { $0.url?.host == "music.synthetic-label.example" && $0.headers["Cookie"] != nil })
+        let request = try #require(recorder.recorded.first)
+        #expect(request.url?.absoluteString == "https://bandcamp.com/fan_follow_band_cb")
+        #expect(request.headers["Origin"] == "https://bandcamp.com")
+    }
+
+    @Test("Following a Bandcamp band posts to the band origin with the cookie")
+    func bandcampFollow() async throws {
+        let recorder = BandcampRequestRecorder([(200, #"{"ok":true}"#)])
+        let bandURL = try #require(URL(string: "https://synthetic-artist.bandcamp.com/music"))
+        try await Self.client(recorder).setFollowing(false, bandID: 2002, bandURL: bandURL, fanID: 3003)
+        let request = try #require(recorder.recorded.first)
+        #expect(request.url?.absoluteString == "https://synthetic-artist.bandcamp.com/fan_follow_band_cb")
+        #expect(request.headers["Cookie"] == "identity=test-cookie")
+        #expect(request.form["action"] == "unfollow")
     }
 
     @Test("A 429 is reported at once with a slow-down reason")
