@@ -3,6 +3,13 @@ import SwiftUI
 enum DiggingDestination: String, CaseIterable, Hashable, Identifiable {
     case finds
     case crates
+    case nights
+    case scenes
+    case versions
+    case influence
+    case watchList
+    case communityPurchases
+    case communityWishlist
 
     var id: String {
         self.rawValue
@@ -12,6 +19,13 @@ enum DiggingDestination: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .finds: String(localized: "Finds")
         case .crates: String(localized: "Crates")
+        case .nights: String(localized: "Next nights")
+        case .scenes: String(localized: "Scenes")
+        case .versions: String(localized: "Versions")
+        case .influence: String(localized: "Influence")
+        case .watchList: String(localized: "Watch list")
+        case .communityPurchases: String(localized: "Community purchases")
+        case .communityWishlist: String(localized: "Community wishlist")
         }
     }
 
@@ -19,43 +33,54 @@ enum DiggingDestination: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .finds: "tray.full"
         case .crates: "square.stack.3d.up"
+        case .nights: "calendar"
+        case .scenes: "point.3.connected.trianglepath.dotted"
+        case .versions: "opticaldisc"
+        case .influence: "dot.radiowaves.up.forward"
+        case .watchList: "binoculars"
+        case .communityPurchases: "person.3"
+        case .communityWishlist: "heart.circle"
         }
+    }
+
+    var bandcampSection: BandcampSection? {
+        switch self {
+        case .influence: .influence
+        case .communityPurchases: .communityPurchases
+        case .communityWishlist: .communityWishlist
+        case .finds, .crates, .nights, .scenes, .versions, .watchList: nil
+        }
+    }
+
+    static func rows(for host: DiggingHost, bandcampReachable: Bool) -> [DiggingDestination] {
+        guard host != .bandcamp, !bandcampReachable else { return allCases }
+        return allCases.filter { $0.bandcampSection == nil }
+    }
+
+    func registersSceneRoutes(in host: DiggingHost) -> Bool {
+        host != .bandcamp && (self == .nights || self == .scenes)
     }
 }
 
-enum DiggingHost: Hashable {
+enum DiggingHost: Hashable, CaseIterable {
     case music
     case youtube
     case bandcamp
 }
 
-struct DiggingSidebarSection<Leading: View, Trailing: View>: View {
+struct DiggingSidebarSection: View {
+    let host: DiggingHost
     let isSelected: (DiggingDestination) -> Bool
     let select: (DiggingDestination) -> Void
-    @ViewBuilder let leading: () -> Leading
-    @ViewBuilder let trailing: () -> Trailing
 
     @State private var store = DiggingMemoryStore.shared
-
-    init(
-        isSelected: @escaping (DiggingDestination) -> Bool,
-        select: @escaping (DiggingDestination) -> Void,
-        @ViewBuilder leading: @escaping () -> Leading = { EmptyView() },
-        @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }
-    ) {
-        self.isSelected = isSelected
-        self.select = select
-        self.leading = leading
-        self.trailing = trailing
-    }
+    @State private var settings = SettingsManager.shared
 
     var body: some View {
         Section(String(localized: "Digging")) {
-            self.leading()
-            ForEach(DiggingDestination.allCases) { destination in
+            ForEach(DiggingDestination.rows(for: self.host, bandcampReachable: BandcampNavigator.canOpenBandcamp(self.settings))) { destination in
                 self.row(for: destination)
             }
-            self.trailing()
         }
     }
 
@@ -66,7 +91,12 @@ struct DiggingSidebarSection<Leading: View, Trailing: View>: View {
             systemImage: destination.icon,
             isSelected: self.isSelected(destination)
         ) {
-            self.select(destination)
+            if self.host != .bandcamp, let section = destination.bandcampSection {
+                BandcampNavigator.shared.openSection(section)
+                HapticService.navigation()
+            } else {
+                self.select(destination)
+            }
         }
         .accessibilityIdentifier(AccessibilityID.Digging.sidebarItem(destination))
 
@@ -83,11 +113,35 @@ struct DiggingDestinationView: View {
     let host: DiggingHost
 
     var body: some View {
+        if self.destination.registersSceneRoutes(in: self.host) {
+            self.page
+                .sceneNavigationDestinations(host: self.host)
+        } else {
+            self.page
+        }
+    }
+
+    @ViewBuilder
+    private var page: some View {
         switch self.destination {
         case .finds:
             DiggingFindsView(host: self.host)
         case .crates:
             DiggingCratesView(host: self.host)
+        case .nights:
+            NextNightsView(host: self.host)
+        case .scenes:
+            ScenesHomeView(host: self.host)
+        case .versions:
+            DiggingVersionsView()
+        case .influence:
+            BandcampInfluenceView()
+        case .watchList:
+            VinylWatchListView()
+        case .communityPurchases:
+            BandcampCommunityView(kind: .purchases)
+        case .communityWishlist:
+            BandcampCommunityView(kind: .wishlist)
         }
     }
 }
@@ -99,6 +153,7 @@ extension AccessibilityID {
         static let findsList = "digging.finds.list"
         static let inspector = "digging.finds.inspector"
         static let cratesGrid = "digging.crates.grid"
+        static let versionsList = "digging.versions.list"
         static let likeButton = "digging.likeButton"
 
         static func sidebarItem(_ destination: DiggingDestination) -> String {

@@ -1,0 +1,81 @@
+{
+  "artists": [
+    {
+      "anv": "",
+      "id": 3057,
+      "join": "",
+      "name": "Ricardo Villalobos",
+      "role": "",
+      "tracks": ""
+    }
+  ],
+  "country": "Germany",
+  "data_quality": "Needs Vote",
+  "extraartists": [
+    {
+      "anv": "",
+      "id": 3057,
+      "join": "",
+      "name": "Ricardo Villalobos",
+      "role": "Producer, Written-By",
+      "tracks": ""
+    }
+  ],
+  "format_quantity": 1,
+  "formats": [
+    {
+      "descriptions": [
+        "12\"",
+        "33 ⅓ RPM",
+        "White Label"
+      ],
+      "name": "Vinyl",
+      "qty": "1"
+    }
+  ],
+  "id": 2771028,
+  "identifiers": [],
+  "labels": [
+    {
+      "catno": "Lo-Fi Stereo-005",
+      "id": 372,
+      "name": "Lo-Fi Stereo"
+    }
+  ],
+  "master_id": 194211,
+  "notes": "Release info taken from release sticker, release sheet and retail version.\r\n",
+  "released": "1998",
+  "title": "Heike",
+  "tracklist": [
+    {
+      "duration": "",
+      "extraartists": [
+        {
+          "anv": "",
+          "id": 32529,
+          "join": "",
+          "name": "Nelson Machado",
+          "role": "Remix",
+          "tracks": ""
+        }
+      ],
+      "position": "A1",
+      "title": "Heike (Nelson Machado Mix)",
+      "type_": "track"
+    },
+    {
+      "duration": "",
+      "position": "A2",
+      "title": "Heike (Original Mix)",
+      "type_": "track"
+    },
+    {
+      "duration": "",
+      "position": "B",
+      "title": "Heike (Villalobos Mood Mix)",
+      "type_": "track"
+    }
+  ],
+  "uri": "https://www.discogs.com/release/2771028-Ricardo-Villalobos-Heike",
+  "year": 1998
+}

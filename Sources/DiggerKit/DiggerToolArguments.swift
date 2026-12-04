@@ -45,6 +45,19 @@ public enum DiggerToolCall: Hashable, Sendable {
     case playback(action: DiggerPlaybackAction)
     case openWhereToBuy(artist: String?, title: String?)
     case bandcampWishlistAdd(url: URL)
+    case memorySearch(DiggerMemoryQuery)
+    case memorySave(DiggerMemorySave)
+    case crateSuggest(DiggerCrateSuggestion)
+    case likeCurrent
+    case influenceList(DiggerInfluenceQuery)
+    case foryouList(limit: Int, refresh: Bool)
+    case dataChores(DiggerChoreRequest)
+    case versionCheck(DiggerVersionQuery)
+    case sceneSearch(query: String, limit: Int)
+    case sceneArtist(DiggerSceneSubject)
+    case sceneLabel(DiggerSceneSubject)
+    case sceneNextNights(limit: Int, refresh: Bool)
+    case bandcampFollow(url: URL)
 
     public var tool: DiggerTool {
         switch self {
@@ -64,6 +77,19 @@ public enum DiggerToolCall: Hashable, Sendable {
         case .playback: .playback
         case .openWhereToBuy: .openWhereToBuy
         case .bandcampWishlistAdd: .bandcampWishlistAdd
+        case .memorySearch: .memorySearch
+        case .memorySave: .memorySave
+        case .crateSuggest: .crateSuggest
+        case .likeCurrent: .likeCurrent
+        case .influenceList: .influenceList
+        case .foryouList: .foryouList
+        case .dataChores: .dataChores
+        case .versionCheck: .versionCheck
+        case .sceneSearch: .sceneSearch
+        case .sceneArtist: .sceneArtist
+        case .sceneLabel: .sceneLabel
+        case .sceneNextNights: .sceneNextNights
+        case .bandcampFollow: .bandcampFollow
         }
     }
 
@@ -73,6 +99,12 @@ public enum DiggerToolCall: Hashable, Sendable {
         }
         let reader = try ArgumentReader(arguments)
         if let call = try Self.parseBandcamp(tool, reader) {
+            return call
+        }
+        if let call = try Self.parseDigging(tool, reader) {
+            return call
+        }
+        if let call = try Self.parseScenes(tool, reader) {
             return call
         }
         return try Self.parseOther(tool, reader)
@@ -183,7 +215,7 @@ public enum DiggerVideoID {
     }
 }
 
-private struct ArgumentReader {
+struct ArgumentReader {
     let values: [String: DiggerJSON]
 
     init(_ arguments: DiggerJSON) throws(DiggerToolError) {
@@ -224,9 +256,9 @@ private struct ArgumentReader {
         throw .invalidArgument(key, "expected an integer.")
     }
 
-    func limit(default defaultValue: Int) throws(DiggerToolError) -> Int {
+    func limit(default defaultValue: Int, maximum: Int = DiggerTool.maxResults) throws(DiggerToolError) -> Int {
         guard let value = try self.int("limit") else { return defaultValue }
-        return min(max(value, 1), DiggerTool.maxResults)
+        return min(max(value, 1), maximum)
     }
 
     func optionalPositiveInt(_ key: String) throws(DiggerToolError) -> Int? {

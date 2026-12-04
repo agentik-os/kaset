@@ -27,6 +27,7 @@ struct OllamaWireTests {
         #expect(toolMessage["tool_name"] == "bandcamp_search")
         #expect(toolMessage["tool_call_id"] == "call_1")
         #expect(json["messages"]?[0]?["tool_calls"] == nil)
+        #expect(json["format"] == nil)
     }
 
     @Test("Decodes the verified tool-call response")

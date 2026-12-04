@@ -6,6 +6,7 @@ struct DiggingSettingsView: View {
     @State private var status: String?
     @State private var isChecking = false
     @AppStorage(VinylSettings.currencyKey) private var currency = VinylSettings.defaultCurrency
+    @AppStorage(DiscogsWantlistSettings.enabledKey) private var wantlistEnabled = false
 
     var body: some View {
         Form {
@@ -50,10 +51,18 @@ struct DiggingSettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                Toggle(String(localized: "Offer “Add to Discogs wantlist”"), isOn: self.$wantlistEnabled)
+                Text(String(localized: "Adds an action to the ♥ menu, to Where to buy and to Finds. Kaset adds a record only when you choose it, shows what was added and lets you undo."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             } header: {
                 Text("Discogs")
             } footer: {
-                Text(String(localized: "The token stays on this Mac. Kaset only reads the Discogs catalogue and marketplace; it never buys or lists anything."))
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(String(localized: "The token stays on this Mac. Kaset reads the Discogs catalogue and marketplace, and adds records to your wantlist only when you ask. It never buys or lists anything."))
+                    Text(verbatim: "This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.")
+                        .foregroundStyle(.tertiary)
+                }
             }
 
             Section(String(localized: "Prices")) {
@@ -65,6 +74,8 @@ struct DiggingSettingsView: View {
             }
 
             DiggingMemorySettingsSection()
+
+            SceneSettingsSection()
         }
         .formStyle(.grouped)
         .task {

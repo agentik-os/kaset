@@ -7,19 +7,19 @@ struct BandcampContentView: View {
     var body: some View {
         self.navigation
             .tint(BandcampStyle.accent)
-        .onChange(of: self.section) { _, _ in
-            self.path = NavigationPath()
-        }
-        .onChange(of: BandcampNavigator.shared.requestID) { _, _ in
-            if let route = BandcampNavigator.shared.consume() {
-                self.path.append(route)
+            .onChange(of: self.section) { _, _ in
+                self.path = NavigationPath()
             }
-        }
-        .task {
-            if let route = BandcampNavigator.shared.consume() {
-                self.path.append(route)
+            .onChange(of: BandcampNavigator.shared.requestID) { _, _ in
+                if let route = BandcampNavigator.shared.consume() {
+                    self.path.append(route)
+                }
             }
-        }
+            .task {
+                if let route = BandcampNavigator.shared.consume() {
+                    self.path.append(route)
+                }
+            }
     }
 
     private func openAlbum(_ albumURL: URL) {
@@ -52,6 +52,12 @@ struct BandcampContentView: View {
                     DiggingDestinationView(destination: .finds, host: .bandcamp)
                 case .diggingCrates:
                     DiggingDestinationView(destination: .crates, host: .bandcamp)
+                case .diggingNights:
+                    DiggingDestinationView(destination: .nights, host: .bandcamp)
+                case .diggingScenes:
+                    DiggingDestinationView(destination: .scenes, host: .bandcamp)
+                case .diggingVersions:
+                    DiggingDestinationView(destination: .versions, host: .bandcamp)
                 case .communityPurchases:
                     BandcampCommunityView(kind: .purchases)
                 case .communityWishlist:
@@ -75,6 +81,11 @@ struct BandcampContentView: View {
                 }
                 .bandcampPlayerBarInset(onOpenAlbum: self.openAlbum)
             }
+            .navigationDestination(for: SceneRoute.self) { route in
+                SceneRouteView(route: route, host: .bandcamp)
+                    .bandcampPlayerBarInset(onOpenAlbum: self.openAlbum)
+            }
+            .environment(\.sceneHost, .bandcamp)
         }
     }
 }

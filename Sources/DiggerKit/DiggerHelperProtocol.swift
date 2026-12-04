@@ -6,6 +6,7 @@ public enum DiggerHelperProtocol {
     public static let directoryName = "Kaset DIGGER"
     public static let endpointFileName = "helper.json"
     public static let claudeDirectoryName = "claude"
+    public static let codexDirectoryName = "codex"
 
     public static func directory(home: URL) -> URL {
         home.appendingPathComponent("Library", isDirectory: true)
@@ -43,6 +44,9 @@ public enum DiggerHelperErrorCode {
     public static let claudeNotFound = "claude_not_found"
     public static let claudeNotSubscription = "claude_not_subscription"
     public static let claudeFailed = "claude_failed"
+    public static let codexNotFound = "codex_not_found"
+    public static let codexNotSubscription = "codex_not_subscription"
+    public static let codexFailed = "codex_failed"
     public static let cancelled = "cancelled"
     public static let badRequest = "bad_request"
     public static let helperUnavailable = "helper_unavailable"
@@ -61,6 +65,11 @@ public enum DiggerHelperModel: String, Codable, CaseIterable, Hashable, Sendable
     case haiku
 }
 
+public enum DiggerHelperEngine: String, Codable, CaseIterable, Hashable, Sendable {
+    case claude
+    case codex
+}
+
 public struct DiggerHelperChat: Codable, Hashable, Sendable {
     public var id: String
     public var sessionID: String
@@ -68,14 +77,27 @@ public struct DiggerHelperChat: Codable, Hashable, Sendable {
     public var prompt: String
     public var context: String?
     public var model: DiggerHelperModel?
+    public var engine: DiggerHelperEngine
+    public var codexModel: String?
 
-    public init(id: String, sessionID: String, resume: Bool, prompt: String, context: String? = nil, model: DiggerHelperModel? = nil) {
+    public init(
+        id: String,
+        sessionID: String,
+        resume: Bool,
+        prompt: String,
+        context: String? = nil,
+        model: DiggerHelperModel? = nil,
+        engine: DiggerHelperEngine = .claude,
+        codexModel: String? = nil
+    ) {
         self.id = id
         self.sessionID = sessionID
         self.resume = resume
         self.prompt = prompt
         self.context = context
         self.model = model
+        self.engine = engine
+        self.codexModel = codexModel
     }
 }
 
@@ -95,6 +117,8 @@ public enum DiggerHelperClientMessage: Codable, Hashable, Sendable {
         case prompt
         case context
         case model
+        case engine
+        case codexModel
     }
 
     public init(from decoder: any Decoder) throws {
@@ -114,7 +138,9 @@ public enum DiggerHelperClientMessage: Codable, Hashable, Sendable {
                 resume: container.decodeIfPresent(Bool.self, forKey: .resume) ?? false,
                 prompt: container.decode(String.self, forKey: .prompt),
                 context: container.decodeIfPresent(String.self, forKey: .context),
-                model: container.decodeIfPresent(DiggerHelperModel.self, forKey: .model)
+                model: container.decodeIfPresent(DiggerHelperModel.self, forKey: .model),
+                engine: container.decodeIfPresent(DiggerHelperEngine.self, forKey: .engine) ?? .claude,
+                codexModel: container.decodeIfPresent(String.self, forKey: .codexModel)
             ))
         case "cancel":
             self = try .cancel(id: container.decode(String.self, forKey: .id))
@@ -141,6 +167,8 @@ public enum DiggerHelperClientMessage: Codable, Hashable, Sendable {
             try container.encode(chat.prompt, forKey: .prompt)
             try container.encodeIfPresent(chat.context, forKey: .context)
             try container.encodeIfPresent(chat.model, forKey: .model)
+            try container.encode(chat.engine, forKey: .engine)
+            try container.encodeIfPresent(chat.codexModel, forKey: .codexModel)
         case let .cancel(id):
             try container.encode("cancel", forKey: .type)
             try container.encode(id, forKey: .id)
@@ -157,6 +185,9 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
     public var subscriptionType: String?
     public var kasetctlPath: String?
     public var bundleID: String?
+    public var codexPath: String?
+    public var codexVersion: String?
+    public var codexSubscription: Bool
 
     public init(
         id: String,
@@ -166,7 +197,10 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
         subscription: Bool,
         subscriptionType: String? = nil,
         kasetctlPath: String? = nil,
-        bundleID: String? = nil
+        bundleID: String? = nil,
+        codexPath: String? = nil,
+        codexVersion: String? = nil,
+        codexSubscription: Bool = false
     ) {
         self.id = id
         self.claudePath = claudePath
@@ -176,11 +210,15 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
         self.subscriptionType = subscriptionType
         self.kasetctlPath = kasetctlPath
         self.bundleID = bundleID
+        self.codexPath = codexPath
+        self.codexVersion = codexVersion
+        self.codexSubscription = codexSubscription
     }
 }
 
 public enum DiggerHelperEvent: Codable, Hashable, Sendable {
     case started
+    case session(String)
     case text(String)
     case toolCall(toolUseID: String, command: String)
     case toolResult(toolUseID: String, output: String, isError: Bool)
@@ -198,6 +236,7 @@ public enum DiggerHelperEvent: Codable, Hashable, Sendable {
         case result
         case code
         case message
+        case sessionID
     }
 
     public init(from decoder: any Decoder) throws {
@@ -206,6 +245,8 @@ public enum DiggerHelperEvent: Codable, Hashable, Sendable {
         switch kind {
         case "started":
             self = .started
+        case "session":
+            self = try .session(container.decode(String.self, forKey: .sessionID))
         case "text":
             self = try .text(container.decode(String.self, forKey: .text))
         case "tool_call":
@@ -244,6 +285,9 @@ public enum DiggerHelperEvent: Codable, Hashable, Sendable {
         switch self {
         case .started:
             try container.encode("started", forKey: .kind)
+        case let .session(id):
+            try container.encode("session", forKey: .kind)
+            try container.encode(id, forKey: .sessionID)
         case let .text(text):
             try container.encode("text", forKey: .kind)
             try container.encode(text, forKey: .text)
@@ -301,6 +345,9 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
         case subscriptionType
         case kasetctlPath
         case bundleID
+        case codexPath
+        case codexVersion
+        case codexSubscription
     }
 
     public init(from decoder: any Decoder) throws {
@@ -328,7 +375,10 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
                 subscription: container.decodeIfPresent(Bool.self, forKey: .subscription) ?? false,
                 subscriptionType: container.decodeIfPresent(String.self, forKey: .subscriptionType),
                 kasetctlPath: container.decodeIfPresent(String.self, forKey: .kasetctlPath),
-                bundleID: container.decodeIfPresent(String.self, forKey: .bundleID)
+                bundleID: container.decodeIfPresent(String.self, forKey: .bundleID),
+                codexPath: container.decodeIfPresent(String.self, forKey: .codexPath),
+                codexVersion: container.decodeIfPresent(String.self, forKey: .codexVersion),
+                codexSubscription: container.decodeIfPresent(Bool.self, forKey: .codexSubscription) ?? false
             ))
         case "event":
             self = try .event(
@@ -362,6 +412,9 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
             try container.encodeIfPresent(status.subscriptionType, forKey: .subscriptionType)
             try container.encodeIfPresent(status.kasetctlPath, forKey: .kasetctlPath)
             try container.encodeIfPresent(status.bundleID, forKey: .bundleID)
+            try container.encodeIfPresent(status.codexPath, forKey: .codexPath)
+            try container.encodeIfPresent(status.codexVersion, forKey: .codexVersion)
+            try container.encode(status.codexSubscription, forKey: .codexSubscription)
         case let .event(id, event):
             try container.encode("event", forKey: .type)
             try container.encode(id, forKey: .id)

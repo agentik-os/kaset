@@ -65,6 +65,11 @@ nesting:
   type_level: 3
   function_level: 3
 
+inclusive_language:
+  override_allowed_terms:
+    - mastercard
+    - master
+
 custom_rules:
   no_navigation_view:
     name: "No NavigationView"

@@ -1,0 +1,66 @@
+{
+  "artists": [
+    {
+      "anv": "",
+      "id": 789,
+      "join": "",
+      "name": "Lil' Louis",
+      "role": "",
+      "tracks": ""
+    }
+  ],
+  "country": "UK",
+  "data_quality": "Correct",
+  "extraartists": [
+    {
+      "anv": "",
+      "id": 1182,
+      "join": "",
+      "name": "Ed Rush & Optical",
+      "role": "Remix",
+      "tracks": ""
+    }
+  ],
+  "format_quantity": 1,
+  "formats": [
+    {
+      "descriptions": [
+        "12\"",
+        "45 RPM",
+        "Single Sided",
+        "Unofficial Release",
+        "White Label"
+      ],
+      "name": "Vinyl",
+      "qty": "1"
+    }
+  ],
+  "id": 144106,
+  "identifiers": [
+    {
+      "description": "Side A Runout Etching",
+      "type": "Matrix / Runout",
+      "value": "FKU001₁"
+    }
+  ],
+  "labels": [
+    {
+      "catno": "FKU001",
+      "id": 145587,
+      "name": "Not On Label (Lil' Louis)"
+    }
+  ],
+  "master_id": 9593,
+  "released": "2002",
+  "title": "French Kiss (Ed Rush & Optical Remix)",
+  "tracklist": [
+    {
+      "duration": "6:09",
+      "position": "A",
+      "title": "French Kiss (Ed Rush & Optical Remix)",
+      "type_": "track"
+    }
+  ],
+  "uri": "https://www.discogs.com/release/144106-Lil-Louis-French-Kiss-Ed-Rush-Optical-Remix",
+  "year": 2002
+}

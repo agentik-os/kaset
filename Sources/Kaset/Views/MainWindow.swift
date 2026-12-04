@@ -61,6 +61,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     @State private var showLoginSheet = false
     @State private var vinylFinder = VinylFinderPresenter.shared
+    @State private var versionCheck = VersionCheckPresenter.shared
     @State private var diggingCapture = DiggingCaptureController.shared
     @State private var immersivePlayer = ImmersivePlayerPresenter.shared
     @State private var diggerPanel = DiggerPanelState.shared
@@ -246,6 +247,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
         .sheet(item: self.$vinylFinder.query) { query in
             VinylFinderView(query: query)
+        }
+        .sheet(item: self.$versionCheck.session) { session in
+            VersionCheckView(model: session.model)
         }
         .sheet(item: self.$diggingCapture.editing) { request in
             DigQuickEditSheet(findID: request.id)
@@ -791,13 +795,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 } else if let vm = historyViewModel {
                     HistoryView(viewModel: vm)
                 }
-            case .diggingFinds:
-                NavigationStack {
-                    DiggingDestinationView(destination: .finds, host: .music)
-                }
-            case .diggingCrates:
-                NavigationStack {
-                    DiggingDestinationView(destination: .crates, host: .music)
+            case .diggingFinds, .diggingCrates, .diggingNights, .diggingScenes, .diggingVersions, .diggingWatchList:
+                if let destination = item.diggingDestination {
+                    NavigationStack {
+                        DiggingDestinationView(destination: destination, host: .music)
+                    }
                 }
             }
         }
@@ -1141,6 +1143,10 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
     case history = "History"
     case diggingFinds = "Digging Finds"
     case diggingCrates = "Digging Crates"
+    case diggingNights = "Digging Next Nights"
+    case diggingScenes = "Digging Scenes"
+    case diggingVersions = "Digging Versions"
+    case diggingWatchList = "Digging Watch List"
 
     var id: String {
         rawValue
@@ -1172,6 +1178,14 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.finds.displayName
         case .diggingCrates:
             DiggingDestination.crates.displayName
+        case .diggingNights:
+            DiggingDestination.nights.displayName
+        case .diggingScenes:
+            DiggingDestination.scenes.displayName
+        case .diggingVersions:
+            DiggingDestination.versions.displayName
+        case .diggingWatchList:
+            DiggingDestination.watchList.displayName
         }
     }
 
@@ -1201,12 +1215,21 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.finds.icon
         case .diggingCrates:
             DiggingDestination.crates.icon
+        case .diggingNights:
+            DiggingDestination.nights.icon
+        case .diggingScenes:
+            DiggingDestination.scenes.icon
+        case .diggingVersions:
+            DiggingDestination.versions.icon
+        case .diggingWatchList:
+            DiggingDestination.watchList.icon
         }
     }
 
     var requiresSignIn: Bool {
         switch self {
-        case .home, .explore, .search, .charts, .moodsAndGenres, .newReleases, .podcasts, .diggingFinds, .diggingCrates:
+        case .home, .explore, .search, .charts, .moodsAndGenres, .newReleases, .podcasts, .diggingFinds, .diggingCrates,
+             .diggingNights, .diggingScenes, .diggingVersions, .diggingWatchList:
             false
         case .likedMusic, .library, .history:
             true

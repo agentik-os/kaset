@@ -70,7 +70,7 @@ The "supported by … fans" line follows `Accept-Language`, and URLSession sends
 
 ### Data and AI policy
 
-For you never writes to the account: it sends no wishlist, follow or purchase request ("Where to buy" and "Open" only open pages). Its reasons are computed on the device. For you sends no Bandcamp data to any AI engine; what DIGGER may read is governed by ADR-0057 and the digging decisions.
+For you never writes to the account: it sends no wishlist, follow or purchase request ("Where to buy" and "Open" only open pages). Its reasons are computed on the device. For you itself calls no AI engine. Since the user's answer of 2026-12-03 15:59, AI may process Bandcamp data: DIGGER reads For you through `foryou_list` and `data_chores` (ADR-0064), and cloud engines may receive those picks. Chores run on the local model by default.
 
 ## Consequences
 

@@ -45,6 +45,10 @@ public struct DiggerToolError: Error, Codable, Hashable, Sendable {
         public static let timeout = "timeout"
         public static let badReply = "bad_reply"
         public static let usage = "usage"
+        public static let memoryDisabled = "memory_disabled"
+        public static let suggestionsDisabled = "suggestions_disabled"
+        public static let readOnly = "read_only"
+        public static let notSignedIn = "not_signed_in"
     }
 }
 
@@ -501,6 +505,16 @@ public enum DiggerToolPayload: Hashable, Sendable {
     case nowPlaying(DiggerNowPlaying)
     case page(DiggerPage)
     case action(DiggerActionResult)
+    case memory(DiggerMemoryResults)
+    case memoryWrite(DiggerMemoryWrite)
+    case influence(DiggerInfluenceList)
+    case forYou(DiggerForYouList)
+    case chores(DiggerChoreResult)
+    case versions(DiggerVersionCheck)
+    case sceneSearch(DiggerSceneSearch)
+    case sceneArtist(DiggerSceneArtistPage)
+    case sceneLabel(DiggerSceneLabelPage)
+    case sceneNights(DiggerSceneNights)
 
     public init?(tool: DiggerTool, result: DiggerJSON) {
         do {
@@ -521,11 +535,35 @@ public enum DiggerToolPayload: Hashable, Sendable {
                 self = try .nowPlaying(result.decode(DiggerNowPlaying.self))
             case .currentPage:
                 self = try .page(result.decode(DiggerPage.self))
-            case .playBandcamp, .openBandcamp, .playMusic, .queueMusic, .playback, .openWhereToBuy, .bandcampWishlistAdd:
+            case .playBandcamp, .openBandcamp, .playMusic, .queueMusic, .playback, .openWhereToBuy, .bandcampWishlistAdd, .likeCurrent, .bandcampFollow:
                 self = try .action(result.decode(DiggerActionResult.self))
+            case .memorySearch, .memorySave, .crateSuggest, .influenceList, .foryouList, .dataChores:
+                self = try Self.digging(tool: tool, result: result)
+            case .versionCheck, .sceneSearch, .sceneArtist, .sceneLabel, .sceneNextNights:
+                self = try Self.scene(tool: tool, result: result)
             }
         } catch {
             return nil
+        }
+    }
+
+    private static func digging(tool: DiggerTool, result: DiggerJSON) throws -> DiggerToolPayload {
+        switch tool {
+        case .memorySearch: try .memory(result.decode(DiggerMemoryResults.self))
+        case .memorySave, .crateSuggest: try .memoryWrite(result.decode(DiggerMemoryWrite.self))
+        case .influenceList: try .influence(result.decode(DiggerInfluenceList.self))
+        case .foryouList: try .forYou(result.decode(DiggerForYouList.self))
+        default: try .chores(result.decode(DiggerChoreResult.self))
+        }
+    }
+
+    private static func scene(tool: DiggerTool, result: DiggerJSON) throws -> DiggerToolPayload {
+        switch tool {
+        case .versionCheck: try .versions(result.decode(DiggerVersionCheck.self))
+        case .sceneSearch: try .sceneSearch(result.decode(DiggerSceneSearch.self))
+        case .sceneArtist: try .sceneArtist(result.decode(DiggerSceneArtistPage.self))
+        case .sceneLabel: try .sceneLabel(result.decode(DiggerSceneLabelPage.self))
+        default: try .sceneNights(result.decode(DiggerSceneNights.self))
         }
     }
 }

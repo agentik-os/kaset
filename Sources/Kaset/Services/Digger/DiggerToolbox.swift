@@ -26,6 +26,56 @@ final class DiggerToolbox {
         try await BandcampAccount.shared.toggleWishlist(album)
     }
 
+    var removeFromBandcampWishlist: @MainActor (BandcampAlbum) async throws -> Void = { album in
+        guard BandcampAccount.shared.isWishlisted(album) else { return }
+        try await BandcampAccount.shared.toggleWishlist(album)
+    }
+
+    var fetchBandcampBand: @MainActor (URL) async throws -> BandcampBand = { url in
+        try await BandcampClient.shared.band(at: BandcampClient.bandRoot(of: url))
+    }
+
+    var isBandcampFollowing: @MainActor (Int64) -> Bool = { BandcampAccount.shared.isFollowing(bandID: $0) }
+
+    var setBandcampFollowing: @MainActor (Int64, URL, Bool) async throws -> Void = { bandID, url, follow in
+        guard BandcampAccount.shared.isFollowing(bandID: bandID) != follow else { return }
+        try await BandcampAccount.shared.toggleFollow(bandID: bandID, bandURL: url)
+    }
+
+    var confirmFollow: @MainActor (String, DiggerOrigin) async -> Bool = { name, origin in
+        await DiggerConfirmation.confirmFollow(name: name, origin: origin)
+    }
+
+    var showUndo: @MainActor (String, @escaping @MainActor () async throws -> Void) -> Void = { message, undo in
+        DiggerToolbox.liveShowUndo(message, undo: undo)
+    }
+
+    var autonomy: DiggerAutonomy = .shared
+
+    var makeVersionCheck: @MainActor (VersionCheckRequest) -> VersionCheckModel = { VersionCheckModel(request: $0) }
+
+    var versionCandidate: @MainActor (DiggerToolbox) -> DigCaptureCandidate? = { $0.nowPlayingCandidate() }
+
+    var sceneRepository: SceneRepository = .shared
+
+    var nextNights: NextNightsModel = .shared
+
+    var memoryStore: DiggingMemoryStore = .shared
+
+    var memoryAccess: @MainActor () -> DiggingMemorySettings.AgentAccess = { .current() }
+
+    var likeTarget: @MainActor (DiggerContextProvider) -> DiggerLikeTarget? = { DiggerToolbox.liveLikeTarget($0) }
+
+    var confirmLike: @MainActor (DiggerLikeTarget, DiggerOrigin) async -> Bool = { target, origin in
+        await DiggerConfirmation.confirmLike(target, origin: origin)
+    }
+
+    var choresOnOllama: @MainActor () -> Bool = { DiggerSettings.shared.choresOnOllama }
+
+    var choreModel: @MainActor () async -> String? = { await DiggerToolbox.liveChoreModel() }
+
+    var runChore: @MainActor (OllamaChatRequest) async throws -> String = { try await DiggerToolbox.liveRunChore($0) }
+
     private let logger = DiagnosticsLogger.scripting
 
     init(log: DiggerActivityLog = .shared) {
@@ -105,6 +155,16 @@ final class DiggerToolbox {
             return try await .success(tool: tool, payload: self.findVinyl(artist: artist, title: title))
         case let .musicSearch(query, limit):
             return try await .success(tool: tool, payload: self.musicSearch(query, limit: limit))
+        case .versionCheck, .sceneSearch, .sceneArtist, .sceneLabel, .sceneNextNights, .bandcampFollow:
+            guard let envelope = try await self.runScenes(call, origin: origin) else {
+                throw DiggerToolError.unknownTool(tool)
+            }
+            return envelope
+        case .memorySearch, .memorySave, .crateSuggest, .likeCurrent, .influenceList, .foryouList, .dataChores:
+            guard let envelope = try await self.runDigging(call, origin: origin) else {
+                throw DiggerToolError.unknownTool(tool)
+            }
+            return envelope
         default:
             return try await .success(tool: tool, payload: self.runAction(call, origin: origin))
         }
@@ -263,7 +323,10 @@ final class DiggerToolbox {
                 url: album.url.absoluteString
             )
         }
-        guard await self.confirmWishlist(album.title, album.artist, origin) else {
+        let approval = await self.autonomy.approve(.wishlist, origin: origin) {
+            await self.confirmWishlist(album.title, album.artist, origin)
+        }
+        guard approval != .declined else {
             return DiggerActionResult(
                 status: DiggerActionResult.WishlistStatus.declined,
                 message: "The user said no.",
@@ -273,6 +336,7 @@ final class DiggerToolbox {
             )
         }
         guard !self.isBandcampWishlisted(album) else {
+            self.refund(approval, .wishlist)
             return DiggerActionResult(
                 status: DiggerActionResult.WishlistStatus.alreadyWishlisted,
                 title: album.title,
@@ -280,9 +344,21 @@ final class DiggerToolbox {
                 url: album.url.absoluteString
             )
         }
-        try await self.addToBandcampWishlist(album)
+        do {
+            try await self.addToBandcampWishlist(album)
+        } catch {
+            self.refund(approval, .wishlist)
+            throw error
+        }
+        if approval.isAutonomous {
+            let remove = self.removeFromBandcampWishlist
+            self.showUndo(String(localized: "DIGGER added “\(album.title)” to your Bandcamp wishlist")) {
+                try await remove(album)
+            }
+        }
         return DiggerActionResult(
             status: DiggerActionResult.WishlistStatus.added,
+            message: self.autonomyNote(approval, .wishlist),
             title: album.title,
             artist: album.artist,
             url: album.url.absoluteString

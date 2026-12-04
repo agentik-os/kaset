@@ -559,6 +559,9 @@ final class DiggingMemoryStore { // swiftlint:disable:this type_body_length
         find.revisitAfter = find.revisitAfter ?? other.revisitAfter
         find.bpm = find.bpm ?? other.bpm
         find.musicalKey = find.musicalKey ?? other.musicalKey
+        if find.pinnedRelease == nil, let pinned = other.pinnedRelease {
+            find.pin(pinned)
+        }
         return find
     }
 

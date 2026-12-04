@@ -5,6 +5,7 @@ import Observation
 enum DiggerEngineKind: String, CaseIterable, Identifiable, Hashable, Sendable {
     case grok
     case claude
+    case codex
     case ollama
 
     var id: String {
@@ -15,6 +16,7 @@ enum DiggerEngineKind: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .grok: String(localized: "Grok Bot + DIGGER")
         case .claude: String(localized: "Claude (Anthropic subscription)")
+        case .codex: String(localized: "OpenAI (Codex CLI, subscription)")
         case .ollama: String(localized: "Ollama (local)")
         }
     }
@@ -23,8 +25,13 @@ enum DiggerEngineKind: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .grok: "Grok"
         case .claude: "Claude"
+        case .codex: "OpenAI"
         case .ollama: "Ollama"
         }
+    }
+
+    var engineName: String {
+        self.rawValue
     }
 }
 
@@ -41,9 +48,22 @@ enum DiggerOrigin: Hashable, Sendable {
         case let .external(client):
             switch client {
             case "claude": "DIGGER via Claude"
+            case "codex": "DIGGER via OpenAI"
             case "grok": "DIGGER via Grok"
             case "script": "AppleScript"
             default: "kasetctl"
+            }
+        }
+    }
+
+    var engineName: String? {
+        switch self {
+        case let .panel(engine):
+            engine.engineName
+        case let .external(client):
+            switch client {
+            case "claude", "codex", "grok": client
+            default: nil
             }
         }
     }
@@ -66,6 +86,8 @@ final class DiggerSettings {
         static let ollamaModel = "diggerOllamaModel"
         static let claudeModel = "diggerClaudeModel"
         static let grokAgentID = "diggerGrokAgentID"
+        static let codexModel = "diggerCodexModel"
+        static let choresOnOllama = "diggerChoresOnOllama"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -94,6 +116,18 @@ final class DiggerSettings {
         }
     }
 
+    var codexModel: String {
+        didSet {
+            self.defaults.set(self.codexModel, forKey: Keys.codexModel)
+        }
+    }
+
+    var choresOnOllama: Bool {
+        didSet {
+            self.defaults.set(self.choresOnOllama, forKey: Keys.choresOnOllama)
+        }
+    }
+
     var effectiveGrokAgentID: String {
         let trimmed = self.grokAgentID.trimmingCharacters(in: .whitespacesAndNewlines)
         return GrokHandoff.isValidAgentID(trimmed) ? trimmed : GrokHandoff.defaultAgentID
@@ -105,5 +139,7 @@ final class DiggerSettings {
         self.ollamaModel = defaults.string(forKey: Keys.ollamaModel).flatMap { $0.isEmpty ? nil : $0 }
         self.claudeModel = defaults.string(forKey: Keys.claudeModel).flatMap(DiggerHelperModel.init(rawValue:)) ?? .default
         self.grokAgentID = defaults.string(forKey: Keys.grokAgentID) ?? GrokHandoff.defaultAgentID
+        self.codexModel = defaults.string(forKey: Keys.codexModel) ?? ""
+        self.choresOnOllama = defaults.object(forKey: Keys.choresOnOllama) as? Bool ?? true
     }
 }

@@ -114,14 +114,16 @@ public struct OllamaChatRequest: Codable, Hashable, Sendable {
     public var stream: Bool
     public var think: Bool
     public var keepAlive: String
+    public var format: String?
 
-    public init(model: String, messages: [OllamaMessage], tools: [OllamaTool] = OllamaWire.toolDefinitions()) {
+    public init(model: String, messages: [OllamaMessage], tools: [OllamaTool] = OllamaWire.toolDefinitions(), format: String? = nil) {
         self.model = model
         self.messages = messages
         self.tools = tools
         self.stream = false
         self.think = false
         self.keepAlive = "10m"
+        self.format = format
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -131,6 +133,7 @@ public struct OllamaChatRequest: Codable, Hashable, Sendable {
         case stream
         case think
         case keepAlive = "keep_alive"
+        case format
     }
 }
 

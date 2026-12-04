@@ -12,6 +12,9 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
     case watchlist
     case diggingFinds
     case diggingCrates
+    case diggingNights
+    case diggingScenes
+    case diggingVersions
     case communityPurchases
     case communityWishlist
 
@@ -32,6 +35,9 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .watchlist: String(localized: "Watch list")
         case .diggingFinds: DiggingDestination.finds.displayName
         case .diggingCrates: DiggingDestination.crates.displayName
+        case .diggingNights: DiggingDestination.nights.displayName
+        case .diggingScenes: DiggingDestination.scenes.displayName
+        case .diggingVersions: DiggingDestination.versions.displayName
         case .communityPurchases: String(localized: "Community purchases")
         case .communityWishlist: String(localized: "Community wishlist")
         }
@@ -50,6 +56,9 @@ enum BandcampSection: String, CaseIterable, Identifiable, Hashable {
         case .watchlist: "binoculars"
         case .diggingFinds: DiggingDestination.finds.icon
         case .diggingCrates: DiggingDestination.crates.icon
+        case .diggingNights: DiggingDestination.nights.icon
+        case .diggingScenes: DiggingDestination.scenes.icon
+        case .diggingVersions: DiggingDestination.versions.icon
         case .communityPurchases: "person.3"
         case .communityWishlist: "heart.circle"
         }
@@ -61,7 +70,18 @@ extension BandcampSection {
         switch destination {
         case .finds: self = .diggingFinds
         case .crates: self = .diggingCrates
+        case .nights: self = .diggingNights
+        case .scenes: self = .diggingScenes
+        case .versions: self = .diggingVersions
+        case .influence: self = .influence
+        case .watchList: self = .watchlist
+        case .communityPurchases: self = .communityPurchases
+        case .communityWishlist: self = .communityWishlist
         }
+    }
+
+    var diggingDestination: DiggingDestination? {
+        DiggingDestination.allCases.first { BandcampSection(digging: $0) == self }
     }
 }
 
@@ -85,18 +105,11 @@ struct BandcampSidebar: View {
                 self.row(for: .search)
             }
             DiggingSidebarSection(
+                host: .bandcamp,
                 isSelected: { self.selection == BandcampSection(digging: $0) },
                 select: { destination in
                     self.selection = BandcampSection(digging: destination)
                     HapticService.navigation()
-                },
-                leading: {
-                    self.row(for: .influence)
-                    self.row(for: .communityPurchases)
-                    self.row(for: .communityWishlist)
-                },
-                trailing: {
-                    self.row(for: .watchlist)
                 }
             )
             Section(String(localized: "Dig")) {
@@ -116,6 +129,16 @@ struct BandcampSidebar: View {
             SidebarFooterView(account: .bandcamp)
         }
         .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 300)
+        .onAppear {
+            if let section = BandcampNavigator.shared.consumeSection() {
+                self.selection = section
+            }
+        }
+        .onChange(of: BandcampNavigator.shared.sectionRequestID) { _, _ in
+            if let section = BandcampNavigator.shared.consumeSection() {
+                self.selection = section
+            }
+        }
         .task {
             BandcampAccount.shared.restore()
             BandcampListeningLog.shared.startAutoHeard()

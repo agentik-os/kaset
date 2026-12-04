@@ -11,6 +11,7 @@ struct DiggerSettingsTabView: View {
     }
 
     @State private var settings = DiggerSettings.shared
+    @State private var autonomy = DiggerAutonomy.shared
     @State private var helperService = DiggerHelperService.shared
     @State private var helperStatus: DiggerHelperStatus?
     @State private var helperReachable = false
@@ -30,13 +31,45 @@ struct DiggerSettingsTabView: View {
                 .pickerStyle(.radioGroup)
             }
 
+            self.autonomySection
             self.grokSection
             self.claudeSection
+            self.codexSection
             self.ollamaSection
         }
         .formStyle(.grouped)
         .task {
             await self.refresh()
+        }
+    }
+
+    private var autonomySection: some View {
+        Section {
+            Toggle(String(localized: "Let DIGGER like, wishlist and follow on its own"), isOn: self.$autonomy.isEnabled)
+                .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.autonomyToggle)
+            ForEach(DiggerAutonomy.Action.allCases) { action in
+                Stepper(value: self.quotaBinding(action), in: DiggerAutonomy.quotaRange) {
+                    LabeledContent(action.settingsLabel) {
+                        Text(String(localized: "\(self.autonomy.used(action)) of \(self.autonomy.quota(action)) today"))
+                            .monospacedDigit()
+                    }
+                }
+                .disabled(!self.autonomy.isEnabled)
+                .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.quota(action))
+            }
+            Text(String(localized: "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        } header: {
+            Text(String(localized: "Act on its own"))
+        }
+    }
+
+    private func quotaBinding(_ action: DiggerAutonomy.Action) -> Binding<Int> {
+        Binding {
+            self.autonomy.quota(action)
+        } set: { value in
+            self.autonomy.setQuota(value, for: action)
         }
     }
 
@@ -162,6 +195,36 @@ struct DiggerSettingsTabView: View {
         }
     }
 
+    private var codexSection: some View {
+        Section {
+            if let status = self.helperStatus {
+                if status.codexPath == nil {
+                    Text(String(localized: "The Codex CLI isn't installed."))
+                        .foregroundStyle(.orange)
+                } else if status.codexSubscription {
+                    Label(
+                        [String(localized: "Signed in with ChatGPT"), status.codexVersion].compactMap(\.self).joined(separator: " · "),
+                        systemImage: "person.crop.circle.badge.checkmark"
+                    )
+                    .foregroundStyle(.green)
+                } else {
+                    Text(String(localized: "Codex isn't signed in with a ChatGPT plan."))
+                        .foregroundStyle(.orange)
+                }
+            } else {
+                Text(String(localized: "Install the helper above to use Codex."))
+                    .foregroundStyle(.secondary)
+            }
+            TextField(String(localized: "Model"), text: self.$settings.codexModel, prompt: Text(String(localized: "Default")))
+                .font(.system(.body, design: .monospaced))
+            Text(String(localized: "Uses your ChatGPT plan through the Codex CLI. Kaset turns off Codex's shell, web search, connectors and plugins, and stops a chat that reaches for any other tool. Kaset never uses an API key."))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        } header: {
+            Text(verbatim: "OpenAI (Codex)")
+        }
+    }
+
     private var ollamaSection: some View {
         Section {
             if let version = self.ollamaVersion {
@@ -183,6 +246,10 @@ struct DiggerSettingsTabView: View {
                     .controlSize(.small)
             }
             Text(String(localized: "Local models run on your Mac and stay private, but smaller models often pick the wrong tool or make things up. A 20B+ model with tool support works best."))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            Toggle(String(localized: "Run data chores on Ollama"), isOn: self.$settings.choresOnOllama)
+            Text(String(localized: "Ranking, duplicate checks, tag and list summaries run on the local model for every engine. When Ollama isn't running, Kaset uses simple built-in rules."))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         } header: {
@@ -212,5 +279,15 @@ struct DiggerSettingsTabView: View {
         self.ollamaVersion = try? await client.version()
         self.ollamaModels = await (try? client.tags().models) ?? []
         self.ollamaChecked = true
+    }
+}
+
+extension AccessibilityID {
+    enum DiggerAutonomySettings {
+        static let autonomyToggle = "diggerSettings.autonomy.toggle"
+
+        static func quota(_ action: DiggerAutonomy.Action) -> String {
+            "diggerSettings.autonomy.quota.\(action.rawValue)"
+        }
     }
 }

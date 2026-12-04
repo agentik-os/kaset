@@ -336,6 +336,11 @@ struct DiggingFindsView: View {
                 Button(String(localized: "Edit…")) {
                     DiggingCaptureController.shared.openEditor(id)
                 }
+                if find.subject.supportsVersionCheck {
+                    Button(String(localized: "Which record?")) {
+                        VersionCheckPresenter.shared.present(VersionCheckRequest(find: find))
+                    }
+                }
                 Divider()
             }
             Button(String(localized: "Mark kept")) {
@@ -421,6 +426,9 @@ struct DigFindRow: View {
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                }
+                if let pin = self.find.pinnedRelease {
+                    PinnedReleaseBadge(pin: pin, compact: true)
                 }
             }
             .frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)

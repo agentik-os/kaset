@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Agentik fork)
+Accepted (Agentik fork). The confirmation rule for account writes below is superseded by ADR-0064 (user decision of 2026-12-03: DIGGER may like, follow and wishlist on its own within daily quotas, with Undo; it never buys).
 
 ## Context
 

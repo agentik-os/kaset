@@ -32,10 +32,16 @@ final class VinylFinderModel {
     private(set) var searchedQuery: VinylQuery?
 
     @ObservationIgnored private var runID = 0
+    @ObservationIgnored let origin: VinylQuery
 
     init(query: VinylQuery) {
         self.artist = query.artist
         self.title = query.title
+        self.origin = query
+    }
+
+    func versionCheckRequest(pinnedCandidateID: Int? = nil) -> VersionCheckRequest {
+        VersionCheckRequest(vinylQuery: self.origin, editedArtist: self.artist, editedTitle: self.title, pinnedCandidateID: pinnedCandidateID)
     }
 
     var query: VinylQuery {

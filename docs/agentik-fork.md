@@ -8,6 +8,9 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 - YouTube player bar previous/next buttons.
 - Watch page links to every channel of a collaboration video; the player bar's channel name falls back to the watch page's channel.
 - No Siri phrases and no Siri or Apple Intelligence copy on screen; when the on-device model is unavailable, Explain lyrics and Refine show disabled with "Choose an AI provider in Settings." until the AI tab lands, and stay hidden when the user turned AI features off ([ADR-0072](adr/0072-no-siri-no-apple-intelligence-on-screen.md)).
+- **Which record?** version check and an optional Discogs wantlist action ([ADR-0062](adr/0062-version-check-and-discogs-wantlist.md)).
+- **Next nights** and **Scenes** in the Digging section, with similar labels and artists ([ADR-0063](adr/0063-events-and-scenes.md)).
+- **DIGGER** digging tools (memory, Influence, For you, versions, scenes, follow), data chores on Ollama, the Codex engine, and likes, wishlist adds and follows on its own within daily quotas with Undo ([ADR-0064](adr/0064-digger-digging-tools-and-codex-engine.md)).
 
 ## Following official updates
 
