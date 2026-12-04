@@ -3,7 +3,7 @@
 # Kaset → Digger: merged backlog (takeover, 2026-12-03)
 
 Repo: `~/Projects/kaset-upstream-ref` (fork `agentik-os/kaset`, upstream `sozercan/kaset`).
-Sources merged: 4 session audits (main session 67623fcf turns 0-32, AI Digger session fb3ae634, wave-2 decision/spec files, peer session x-bf via files), the outside check (Grok Bot / DIGGER, Cursor, Codex), and today's new user requests.
+Sources merged: 4 session audits (main session previous main session turns 0-32, AI Digger session fb3ae634, wave-2 decision/spec files, peer session x-bf via files), the outside check (Grok Bot / DIGGER, Cursor, Codex), and today's new user requests.
 
 ## 0. Git spot-check (read-only, done by the lead)
 
@@ -95,7 +95,7 @@ Size: S < half day, M ≈ 1 day, L ≈ 2-4 days, XL > 1 week.
 5. Waveform for YouTube/YTM: allowed to fetch audio for analysis, or Bandcamp-only real waveform?
 6. Apple Developer ID / Development certificate for signing, notarisation and widget buttons.
 7. Discogs token entry (Settings → Digging) so the Vinyl finder can be tested live.
-8. Install the same build on the Studio (AGK)?
+8. Install the same build on the second Mac?
 9. Mastering project location for Kaset Studio.
 10. Event sources and defaults (Bandsintown, Skiddle, cities, 60 days ahead).
 11. The ChatGPT digging conversation: lost with the deleted account, or can it be re-pasted?

@@ -4,7 +4,7 @@
 
 Author: lead engineer (takeover session), 2026-12-03, about 23:40 CET.
 Repo: `~/Projects/kaset-upstream-ref` (fork `agentik-os/kaset`, upstream `sozercan/kaset`).
-Inputs: `.build/takeover-backlog-20261203.md`, the two coverage-gap audits, the control inventory (5 areas, about 475 entries, 409 rows after merging duplicates), the wishlist diagnosis, the control-verification test strategy, `.build/wave2-decisions.md`, `.build/kaset-studio-{prompt,decisions}.md`, the approved design canvas (artifact `TowRLgjtieVYJYftcKjwMW`, local copy `<local scratchpad, not in git>/digger-canvas/project/*.dc.html`: boards Main, Solid, Immersive, Appearance, Updates, Sync, Everywhere, Identity, Logos) and the logo workflow output (`.../scratchpad/digger-logos/`: crate-pull, glass-d, spade-stylus, digger-character, groove-radar, sound-strata).
+Inputs: `.build/takeover-backlog-20261203.md`, the two coverage-gap audits, the control inventory (5 areas, about 475 entries, 409 rows after merging duplicates), the wishlist diagnosis, the control-verification test strategy, `.build/wave2-decisions.md`, `.build/kaset-studio-{prompt,decisions}.md`, the approved design canvas (artifact `<design canvas artifact>`, local copy `<local scratchpad, not in git>/digger-canvas/project/*.dc.html`: boards Main, Solid, Immersive, Appearance, Updates, Sync, Everywhere, Identity, Logos) and the logo workflow output (`.../scratchpad/digger-logos/`: crate-pull, glass-d, spade-stylus, digger-character, groove-radar, sound-strata).
 
 This file replaces section 3 of the backlog as the plan of record. The backlog stays as history.
 
@@ -49,7 +49,7 @@ Consequence: **Phase 0 (one writer) comes before any code.** Without it every la
 An item is **done** only when every line holds and the evidence is linked in the item's status note:
 
 1. Merged on `main` and **pushed** to `origin/main` (commit hash quoted).
-2. **Installed**: the build from that commit (or later) is the one in `/Applications` on the MacBook, and on the Studio (AGK) once E3 is done. `CFBundleVersion` matches the commit count.
+2. **Installed**: the build from that commit (or later) is the one in `/Applications` on the MacBook, and on the second Mac once E3 is done. `CFBundleVersion` matches the commit count.
 3. **Clicked through** on the installed build: a `cu` transcript with window PNGs per step (`.build/control-report/<run>/`), or the user's own confirmation.
 4. **Registry green**: every row of `Tests/ControlRegistry/controls.json` that the item touches has a passing `asserts: effect` proof from this commit, and `ControlRegistryTests` passes (complete, no orphans, unique shortcuts, localization lint, no expired waiver).
 5. **17 locales**: every new or changed string exists in `Localizable.xcstrings` and all 17 `.lproj` mirrors (fr translated, others `needs_review`, not `en.lproj`), and `AppLocalizationTests` plus `LocalizationCatalogParityTests` pass.
@@ -77,7 +77,7 @@ P0 (one writer) ──> A (repo) ──> T (test baseline) ──> B (P0 bugs) �
                                                      └─> B5 (no Siri, can run with B)
 C ──> D0 (identity decision) ──> D1 (rename) ──> D2 (redesign) ──> D3 (appearance) ──> D4 (waveform)
                                                                 └─> D5 (menus and icons)
-D1 + D2 + E1 ──> E2 (signing, versioning) ──> E3 (first release, AGK) ──> E4 (sync pipeline)
+D1 + D2 + E1 ──> E2 (signing, versioning) ──> E3 (first release, second Mac) ──> E4 (sync pipeline)
 C3/C4 ──> F1 (AI provider)
 E3 ──> G0 (proposal) ──> G1 (sync) ──> G2 (web), G3 (iPhone + iPad)
 H items after E3, in the order of section 2.9.
@@ -88,8 +88,8 @@ H items after E3, in the order of section 2.9.
 #### P0-1 Inventory and stop every other writer (S)
 - **Goal:** Know every live session, workflow and worktree that can touch the repo or `/Applications/Kaset.app`, prove each one has stopped, and leave the lead as the only writer.
 - **From:** Takeover request 1 ("only one session drives Kaset; wait for the others, verify they really finished"). Today's evidence: `59de58f` pushed and the app reinstalled at 23:19 to 23:27 by a session other than the takeover.
-- **Files / ADRs:** none in the repo. Status goes in `.build/session-inventory-20261203.md` (untracked working file, not a report for the user). Sessions to check: main session `67623fcf`, peer `x-bf`, `bandcamp-wishlist-signin`, AI Digger session `fb3ae634`, workflows `wf_1bb9fc11-4ba`, `wf_5813a1f4-4d2`, `wf_659a1a9f-aa8`, `wf_18776ffe-9ba` (logos), `wf_30586a25-b74` (takeover audit), and the AGK sessions `kaset`, `mbc`, `vidops`, `claude-x-134048` named in `WP1.md`.
-- **Acceptance:** For each: last activity time, last commit or install it made, state (running / idle / finished), proof (process list, `rmux` session list, git reflog). No commit, push or install by anyone but the lead for 2 hours. The weekly LaunchAgent `com.agentik.kaset-sync` is unloaded until E4 (see A6).
+- **Files / ADRs:** none in the repo. Status goes in `.build/session-inventory-20261203.md` (untracked working file, not a report for the user). Sessions to check: the previous main session, peer `x-bf`, `bandcamp-wishlist-signin`, AI Digger session `fb3ae634`, workflows `wf_1bb9fc11-4ba`, `wf_5813a1f4-4d2`, `wf_659a1a9f-aa8`, `wf_18776ffe-9ba` (logos), `wf_30586a25-b74` (takeover audit), and the second Mac's sessions `kaset`, `mbc`, `vidops`, `claude-x-134048` named in `WP1.md`.
+- **Acceptance:** For each: last activity time, last commit or install it made, state (running / idle / finished), proof (process list, terminal session list, git reflog). No commit, push or install by anyone but the lead for 2 hours. The weekly LaunchAgent `com.agentik.kaset-sync` is unloaded until E4 (see A6).
 - **Tests:** none (process check). Re-run `git reflog -20 main` and `stat /Applications/Kaset.app` at the start of every work block.
 - **Depends on:** nothing. Needs the user's OK to stop other sessions (question Q1).
 - **Size:** S.
@@ -101,10 +101,10 @@ H items after E3, in the order of section 2.9.
 - **Acceptance:** Each relayed question names its source session and turn. Questions already answered by the user (Discogs wantlist, AI may process Bandcamp data) are closed with the quote, not asked again.
 - **Tests:** none. **Depends on:** P0-1. **Size:** S.
 
-#### P0-3 Close unused AGK-TUI sessions (S)
-- **Goal:** Close idle AGK-TUI sessions that belong to Kaset work, after checking nobody uses them.
+#### P0-3 Close unused terminal-multiplexer sessions (S)
+- **Goal:** Close idle terminal-multiplexer sessions that belong to Kaset work, after checking nobody uses them.
 - **From:** Request 1.
-- **Files / ADRs:** none. Use `agk` on the right host (`ssh agk-shell` for the Studio). Never `rmux kill-server`.
+- **Files / ADRs:** none. Use `agk` on the right host (a remote shell for the second Mac). Never kill the terminal multiplexer server.
 - **Acceptance:** List before and after. Only sessions that are idle, finished and Kaset-related are closed. Titles of kept sessions unchanged.
 - **Tests:** none. **Depends on:** P0-1. **Size:** S.
 
@@ -117,10 +117,10 @@ H items after E3, in the order of section 2.9.
 - **Depends on:** P0-1. **Size:** S.
 
 #### P0-5 Finish re-reading every prompt (M)
-- **Goal:** Close the audit hole: main session `67623fcf` turns 33 to 62, the `x-bf` session's own prompts (it was read only through files), and the AGK `kaset` session.
+- **Goal:** Close the audit hole: the previous main session turns 33 to 62, the `x-bf` session's own prompts (it was read only through files), and the the second Mac's `kaset` session session.
 - **From:** Request 9 ("re-read every prompt in the other sessions and challenge the work"); coverage audit 2.
 - **Files / ADRs:** append findings to section 6 and to the relevant items here (amend in place, mark `[re-read]`).
-- **Acceptance:** A table turn → request → item id, covering all 63 user turns of `67623fcf` plus `x-bf` and AGK `kaset`. Every request lands in an item or an open question.
+- **Acceptance:** A table turn → request → item id, covering all 63 user turns of the previous main session plus `x-bf` and the second Mac's `kaset` session. Every request lands in an item or an open question.
 - **Tests:** none. **Depends on:** P0-1. **Size:** M.
 
 #### P0-6 Talk to Grok Bot DIGGER and record it (S)
@@ -251,7 +251,7 @@ H items after E3, in the order of section 2.9.
 #### T9 Test machine and live accounts (M)
 - **Goal:** GUI and live phases run unattended without touching the owner's session.
 - **From:** Test strategy §6; AGENTS.md ("ask before UI tests").
-- **Files / ADRs:** `Scripts/verify/run-all.sh`, nightly LaunchAgent in a dedicated macOS user on the Studio (or a VM), live scripts `Scripts/verify/live/*.sh` (do/verify/undo with sentinel names, cleanup sweep).
+- **Files / ADRs:** `Scripts/verify/run-all.sh`, nightly LaunchAgent in a dedicated macOS user on the second Mac (or a VM), live scripts `Scripts/verify/live/*.sh` (do/verify/undo with sentinel names, cleanup sweep).
 - **Acceptance:** Nightly report posted (matrix summary). Needs test accounts (Q10).
 - **Tests:** these. **Depends on:** T7, T8, Q10. **Size:** M.
 
@@ -291,7 +291,7 @@ H items after E3, in the order of section 2.9.
 
 #### B4 Heart next to Play on every cover (M)
 - **Goal:** Like without opening the item, on YouTube Music and YouTube covers too.
-- **From:** User 67623fcf turn 32 (20:59) and 22:12; wave2-decisions "Card ♥"; coverage audit 1 and 2 (no owner today).
+- **From:** User previous main session turn 32 (20:59) and 22:12; wave2-decisions "Card ♥"; coverage audit 1 and 2 (no owner today).
 - **Files / ADRs:** `Views/SharedViews/HomeItemCell.swift` (AppKit, mirror `quickPlayFrame` / `.playControl` hit target), `HomeSectionItemCard.swift`, YouTube card views (`YouTubeHomeView`, `YouTubeSubscriptionsView`, `YouTubeChannelView`, playlist cards), per-item variants in `DiggingLikeController`. ADR-0060 amendment.
 - **Acceptance:** Hovering any song, video, album or playlist cover in the three sources shows ♥ next to ▶. YTM/YouTube ♥ = like on the service + Find; Bandcamp ♥ = wishlist + Find (B1). Keyboard reachable. The heart stays visible while liked.
 - **Tests:** `HomeItemCellTests` (heart hit target, state), `YouTubeCardLikeTests`, UI tests per source.
@@ -449,13 +449,13 @@ Every merge: rebase onto current main, renumber ADR (A3), run the full gate, cli
 - **Goal:** Digger 1.0 published; a real update from N to N+1 proven; MacBook and Studio on the same build.
 - **From:** User (first GitHub release); memory two-host rule (MacBook and Studio run the identical build); backlog E2; first release needs the user's OK (memory).
 - **Files / ADRs:** release notes, appcast, `docs/agentik-fork.md`.
-- **Acceptance:** Release N installed on the MacBook and on the Studio (`ssh agk-shell`), release N+1 published, both Macs update by themselves within the check interval, signature verified, data intact. Release gate (section 4.3) attached to the release.
+- **Acceptance:** Release N installed on the MacBook and on the second Mac, release N+1 published, both Macs update by themselves within the check interval, signature verified, data intact. Release gate (section 4.3) attached to the release.
 - **Tests:** the full gate; C-tier "Check for Updates shows the fork appcast"; L-tier update N → N+1 on a clean user.
 - **Depends on:** E1, E2, user OK (Q4). **Size:** M.
 
 #### E4 Upstream sync becomes a release pipeline (M)
 - **Goal:** Keep receiving official Kaset updates with the fork's features, without two update paths fighting.
-- **From:** User 12-02 14:55 (keep official updates and the fork features); 67623fcf 20:26 (LaunchAgent vs Sparkle conflict); coverage audit 2.
+- **From:** User 12-02 14:55 (keep official updates and the fork features); previous main session 20:26 (LaunchAgent vs Sparkle conflict); coverage audit 2.
 - **Files / ADRs:** `Scripts/agentik-sync-upstream.sh`: merge `upstream/main` on a branch, run the full gate (unit, UI, registry), open a PR, and on the lead's approval cut a release through `agentik-release.sh`; it never installs locally any more (Sparkle does it). LaunchAgent re-enabled with the new behaviour. Conflict report when the rename layer is touched.
 - **Acceptance:** A simulated upstream release flows to a fork release with no manual step except approval; no local install by the script; `CFBundleVersion` ordering always above the installed build.
 - **Tests:** script test on a fixture repo.
@@ -523,7 +523,7 @@ Every merge: rebase onto current main, renumber ADR (A3), run the full gate, cli
 
 #### H6 Try before buying, and mastering (decision first)
 - **Goal:** The user's need: try records in DJ sets before buying (Downie-style downloads of any album, track or followed artist in the best MP3), with an option to master the downloads with the earlier Claude Code mastering project.
-- **From:** 67623fcf queued message 2026-12-03 13:30.
+- **From:** previous main session queued message 2026-12-03 13:30.
 - **Position:** Downloading releases the user has not bought from Bandcamp or YouTube breaks those services' terms and the artists' rights, and a previous session already declined it. This plan does not build a downloader for unpurchased audio. It offers instead (Q5): (1) offline in-app caching of streams for listening only (no export); (2) one-click "buy and download" for Bandcamp (purchase downloads already exist, ADR-0065) plus free / name-your-price releases the artist offers as downloads; (3) a "Test crate" that sends a Bandcamp preview list to the DJ's prep flow as links; (4) "Master this file" for files the user owns (purchases, own productions), using the mastering project ("connect your AI agent") inside Digger Studio (H2).
 - **Depends on:** user answer Q5, H2 for mastering. **Size:** M to L once decided.
 
@@ -1096,13 +1096,13 @@ A build ships only when every line holds:
 8. M items signed with a date: trackpad swipe, AI provider outputs, Grok Bot, Claude, Ollama and Codex engines, Equalizer permission prompt.
 9. `known-gap` list reviewed: nothing new compared with the previous release. Known gaps today: Bandcamp menu routing (until B2/B8), YouTube channel loadMore (until B7), DIGGER memory toggles and crate suggestions (until C3), URL-scheme playlist/album/artist stubs, nested Bandcamp menus (until B7), Now Playing notifications for YouTube and Bandcamp.
 10. Every string in 17 locales; SwiftLint and SwiftFormat clean; ADRs for every decision in the release; `docs/agentik-fork.md` and release notes updated.
-11. Same build installed on the MacBook and on the Studio (AGK) after release.
+11. Same build installed on the MacBook and on the second Mac after release.
 12. The user has given the OK for this release (first public release explicitly; later ones per Q4 answer).
 
 ---
 ## 5. Appendix: every coverage gap and where it went
 
-### 5.1 Audit 1 (user prompts in session 67623fcf): missing requests
+### 5.1 Audit 1 (user prompts in session previous main session): missing requests
 
 | # | Gap | Went to |
 |---|---|---|
@@ -1131,7 +1131,7 @@ A build ships only when every line holds:
 
 | # | Gap | Went to |
 |---|---|---|
-| 2-1 | One session drives Kaset; verify others finished; relay questions; close AGK-TUI sessions; single-writer rule | **P0-1, P0-2, P0-3, P0-4**, A6 |
+| 2-1 | One session drives Kaset; verify others finished; relay questions; close terminal-multiplexer sessions; single-writer rule | **P0-1, P0-2, P0-3, P0-4**, A6 |
 | 2-2 | Backlog git snapshot stale | **Section 0** of this plan (re-checked; immersive now merged, version-check and scenes committed, WP1 fixes committed) |
 | 2-3 | Build the approved redesign itself (tokens, presets, no side accent bars); honest answer on "were icons and redesign built?" | **D2** (+ principle 4; honest answer in D2 "From") |
 | 2-4 | Appearance at Agentik-Hub quality (appearance.ts, AppearanceTab.tsx), main pane glass slider | **D3** |
@@ -1146,7 +1146,7 @@ A build ships only when every line holds:
 | 2-13 | Sync design proposal artifact + feasibility of web and mobile; iPad missing; open in Dia, account owner | **G0** (iPad included), G3 |
 | 2-14 | Logo exploration for Mac, iPad, iPhone; "a person who researches"; all 7 candidates in a visual page in Dia | **D0** |
 | 2-15 | Keep the SoundCloud-like waveform in every bar; fallback where real peaks are impossible; fit without dropping controls | **D4**, Q8 |
-| 2-16 | Re-read every prompt (turns 33-62, x-bf prompts, AGK kaset session) | **P0-5** |
+| 2-16 | Re-read every prompt (turns 33-62, x-bf prompts, the second Mac's kaset session) | **P0-5** |
 | 2-17 | Talk to Grok Bot and DIGGER; record answers; WP2..WP11 missing from disk | **P0-6, P0-7** |
 | 2-18 | Menu and button polish: align menus, cleaner buttons, consistent icon sizes, fat Community icon | **D5** |
 | 2-19 | Immersive extras (blurred backdrop, track info, ⌘⇧F, double-click artwork, recommendations, shared background renderer) | **C5**, D3 |
@@ -1198,7 +1198,7 @@ Closed without asking again (already answered): "Discord" meant the **Discogs wa
 7. **No Siri, scope.** Remove the Siri phrases and the Apple Intelligence link (yes, per your decision). Should the **Shortcuts-app actions** (Play, Pause, Next, Like… usable without Siri) stay? Plan: keep them.
 8. **Waveform on YouTube and YouTube Music.** Real peaks need the audio, which the app cannot read without extracting it (ruled out). Choose: a neutral bar with chapter and mix markers, clearly not a waveform, or the old progress lane on those sources?
 9. **"Follows feed" row.** The rename landed as a heading inside Influence and the row disappeared. Bring back a short "Follows feed" sidebar row (opens Influence at the timeline)?
-10. **Test accounts and test machine.** Can we create dedicated test accounts (YouTube Music / YouTube Google account, Bandcamp, Discogs, Last.fm) and a separate macOS user on the Studio for nightly UI and live tests? Without them, live checks of writes (wishlist, follow, comments) can only run on your real accounts, which I will not do unattended.
+10. **Test accounts and test machine.** Can we create dedicated test accounts (YouTube Music / YouTube Google account, Bandcamp, Discogs, Last.fm) and a separate macOS user on the second Mac for nightly UI and live tests? Without them, live checks of writes (wishlist, follow, comments) can only run on your real accounts, which I will not do unattended.
 11. **Bandcamp "Home".** The Main board shows Home first in Listen. What should Bandcamp Home show: Influence highlights + For you top picks + Next nights, or should Bandcamp keep no Home?
 12. **"Want" semantics.** The boards put Want next to Like everywhere. Proposal: Want = Discogs wantlist when a token is set, plus the local "want to buy" flag; on Bandcamp, Like already fills the wishlist. OK?
 13. **Clerk + Cloudflare.** Which Cloudflare account and Clerk instance (the Agentik OS ones?), free tier only, and a domain such as `digger.agentik-os.com`?
@@ -1208,7 +1208,7 @@ Closed without asking again (already answered): "Discord" meant the **Discogs wa
 17. **Discogs token.** Can you enter a Discogs personal token in Settings → Digging (or a test account's) so the Vinyl finder and watch list are checked live?
 18. **Record-shop arrivals.** Which shops matter most (Juno, Deejay.de, HHV, Decks, Hard Wax, Phonica, Rush Hour, Clone), and is polite scraping acceptable where a shop has no feed?
 19. **Missing texts.** The full "AI Digger dans Kaset – audit et plan" (WP0..WP11) and the ChatGPT digging conversation: can you paste them again if DIGGER does not have them?
-20. **Studio install timing.** Install the current build on the Studio now, or wait for release 1.0 and let it update itself from then on?
+20. **Second Mac install timing.** Install the current build on the second Mac now, or wait for release 1.0 and let it update itself from then on?
 21. **URL scheme.** `kaset://playlist|album|artist` are parsed but ignored. Implement them (with `digger://`) or leave them as known gaps?
 22. **Default AI engine.** wave2-decisions says Grok Bot DIGGER; WP0 says Ollama `qwen3.8:27b`. Which is the default for DIGGER and for the app's AI features?
 23. **iPad and iPhone order.** After sync: iPhone first, iPad first, or one universal app?
