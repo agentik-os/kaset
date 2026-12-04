@@ -36,12 +36,11 @@ struct VersionCheckModelTests {
 
     private nonisolated static func handler(
         recorder: Recorder,
-        rateLimitAfter: Int? = nil,
+        rateLimitExcept: Set<Int>? = nil,
         searchRateLimits: Int = 0,
         emptyVersions: Bool = false,
         searchOnly: Int? = nil
     ) -> MockURLProtocol.RequestHandler {
-        let releaseCount = Mutex(0)
         let searchCount = Mutex(0)
         return { request in
             recorder.record(request.url)
@@ -72,11 +71,7 @@ struct VersionCheckModelTests {
                 return try (Self.response(request.url), DiscogsFixtures.data("discogs_master_194211_versions"))
             }
             if path.hasPrefix("/releases/"), let id = Int(path.dropFirst("/releases/".count)) {
-                let count = releaseCount.withLock { value -> Int in
-                    value += 1
-                    return value
-                }
-                if let limit = rateLimitAfter, count > limit {
+                if let allowed = rateLimitExcept, !allowed.contains(id) {
                     return (Self.response(request.url, status: 429), Data())
                 }
                 let name = "discogs_release_\(id)"
@@ -140,7 +135,7 @@ struct VersionCheckModelTests {
     @Test("A 429 keeps partial results and reports what is left")
     func rateLimited() async {
         let recorder = Recorder()
-        let session = MockURLProtocol.makeMockSession(handler: Self.handler(recorder: recorder, rateLimitAfter: 2))
+        let session = MockURLProtocol.makeMockSession(handler: Self.handler(recorder: recorder, rateLimitExcept: [2_771_028, 105_494]))
         let model = VersionCheckModel(
             request: Self.request(),
             client: DiscogsClient(session: session),
@@ -160,7 +155,7 @@ struct VersionCheckModelTests {
         store: DiggingMemoryStore = VersionCheckModelTests.store()
     ) -> VersionCheckModel {
         VersionCheckModel(
-            request: Self.request(title),
+            request: self.request(title),
             client: DiscogsClient(session: MockURLProtocol.makeMockSession(handler: handler)),
             tokenProvider: { "mock-token" },
             cache: nil,
