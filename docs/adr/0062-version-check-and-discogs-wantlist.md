@@ -84,4 +84,5 @@ Verified facts (read-only requests with the debug token, never printed; `swift r
 - Where to buy and the sheet share the 60-per-minute budget; opening both quickly can hit it, which shows partial results and "Try again".
 - Version stubs stay unchecked until fetched, and ungrouped releases come only from search.
 - The pin travels with the find, so the manual JSON export and import between the MacBook and the Studio carry it.
-- DIGGER tools for the version check are left to the DIGGER digging-tools work (ADR-0064).
+- DIGGER reads the version check through the `version_check` tool (ADR-0064). The tool never pins and never touches the Discogs wantlist.
+- "Master" is Discogs's own name for the release group (`/masters/{id}`, `master_id`), so the code keeps it (`masterID`, `DiscogsMaster`). SwiftLint's `inclusive_language` rule flags it; `.swiftlint.yml` lists `master` in `override_allowed_terms` next to the default `mastercard`. A per-line `swiftlint:disable` would have been narrower, but ADR-0042 bans new linter-suppression comments and the comment ratchet rejects them.
