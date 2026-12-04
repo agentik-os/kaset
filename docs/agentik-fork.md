@@ -49,6 +49,8 @@ Installed copies check `agentik-appcast.xml` every 6 hours and update themselves
 ./Scripts/agentik-release.sh --dry-run  # build and sign only
 ```
 
+`agentik-release.sh` (but not `--dry-run`) refuses to run unless this session holds the writer lock (`KASET_WRITER_SESSION`, ADR-0073), and its refusal names the owner.
+
 The sync script runs it after a successful push with `--push`. The signing key is in the login Keychain (account `agentik-kaset`); see ADR-0067.
 
 ## Plans
