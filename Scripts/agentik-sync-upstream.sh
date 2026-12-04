@@ -14,8 +14,9 @@ changes nothing. Upstream merges are done by the lead by hand.
 
 With --merge it merges official Kaset (upstream/main) into the local main branch,
 builds it and runs the fork's tests. It pushes nothing and installs nothing unless
-asked. --merge needs the writer lock (~/.agentik/kaset-writer.lock, override with
-KASET_WRITER_LOCK) to name this session (KASET_WRITER_SESSION).
+asked. --merge needs the writer lock (Scripts/agentik-writer-lock.sh acquire;
+~/.agentik/kaset-writer.lock, override with KASET_WRITER_LOCK) to name this
+session (KASET_WRITER_SESSION).
 
   --merge         merge, build and test on the local main branch
   --push          push main to agentik-os/kaset and publish a fork release
@@ -110,11 +111,9 @@ if [[ "$MERGE" -eq 0 ]]; then
   exit 0
 fi
 
-WRITER_LOCK=${KASET_WRITER_LOCK:-$HOME/.agentik/kaset-writer.lock}
-[[ -f "$WRITER_LOCK" ]] || fail "No writer lock at $WRITER_LOCK; only the session holding it may merge."
-LOCK_OWNER=$(head -n 1 "$WRITER_LOCK" | tr -d '[:space:]')
-[[ -n "${KASET_WRITER_SESSION:-}" && "$LOCK_OWNER" == "$KASET_WRITER_SESSION" ]] \
-  || fail "Writer lock belongs to '$LOCK_OWNER', not this session ('${KASET_WRITER_SESSION:-unset}'); nothing changed."
+[[ -x "$ROOT/Scripts/agentik-writer-lock.sh" ]] || fail "Scripts/agentik-writer-lock.sh is missing; nothing changed."
+LOCK_MESSAGE=$(KASET_WRITER_SESSION=${KASET_WRITER_SESSION:-unset} "$ROOT/Scripts/agentik-writer-lock.sh" check 2>&1) \
+  || fail "$LOCK_MESSAGE Nothing changed."
 
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream "$UPSTREAM_URL"
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Local changes in $ROOT; commit them first."

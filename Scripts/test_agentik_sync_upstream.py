@@ -7,6 +7,7 @@ import unittest
 
 
 SCRIPT = Path(__file__).with_name("agentik-sync-upstream.sh").resolve()
+LOCK_SCRIPT = Path(__file__).with_name("agentik-writer-lock.sh").resolve()
 
 
 def run(*args):
@@ -72,6 +73,7 @@ class SyncUpstreamTempRepoTests(unittest.TestCase):
         git(self.repo, "checkout", "-q", "-b", "feature")
         (self.repo / "Scripts").mkdir()
         shutil.copy(SCRIPT, self.repo / "Scripts" / SCRIPT.name)
+        shutil.copy(LOCK_SCRIPT, self.repo / "Scripts" / LOCK_SCRIPT.name)
         git(self.repo, "config", "user.email", "synthetic@example.invalid")
         git(self.repo, "config", "user.name", "Synthetic")
         git(self.repo, "add", "Scripts")
@@ -129,6 +131,14 @@ class SyncUpstreamTempRepoTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("belongs to 'synthetic-lead-session'", result.stdout)
         self.assertEqual(before, self.snapshot())
+
+    def test_merge_without_the_lock_script_is_refused(self):
+        (self.repo / "Scripts" / LOCK_SCRIPT.name).unlink()
+        lock = self.tmp / "writer.lock"
+        lock.write_text("synthetic-lead-session\n")
+        result = self.run_copy("--merge", KASET_WRITER_LOCK=str(lock), KASET_WRITER_SESSION="synthetic-lead-session")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("agentik-writer-lock.sh is missing", result.stdout)
 
 
 if __name__ == "__main__":
