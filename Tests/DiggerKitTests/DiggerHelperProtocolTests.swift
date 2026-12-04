@@ -74,13 +74,25 @@ struct DiggerHelperProtocolTests {
                 subscription: false,
                 codexPath: "/opt/homebrew/bin/codex",
                 codexVersion: "0.173.0",
-                codexSubscription: true
+                codexSubscription: true,
+                completionOnly: true
             )),
         ]
         messages += events.map { DiggerHelperServerMessage.event(id: "c1", event: $0) }
         for message in messages {
             #expect(try self.roundTripServer(message) == message)
         }
+    }
+
+    @Test("A status from a helper that predates completion-only requests reports no such capability")
+    func statusWithoutCompletionOnly() throws {
+        let line = #"{"v":1,"type":"status","id":"s","loggedIn":true,"subscription":true}"#
+        let message = try DiggerHelperCodec.serverMessage(from: Data(line.utf8))
+        guard case let .status(status) = message else {
+            Issue.record("Expected a status")
+            return
+        }
+        #expect(!status.completionOnly)
     }
 
     @Test("A chat without an engine is a Claude chat")

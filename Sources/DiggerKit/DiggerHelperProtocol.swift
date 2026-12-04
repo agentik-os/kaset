@@ -196,6 +196,7 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
     public var codexPath: String?
     public var codexVersion: String?
     public var codexSubscription: Bool
+    public var completionOnly: Bool
 
     public init(
         id: String,
@@ -208,7 +209,8 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
         bundleID: String? = nil,
         codexPath: String? = nil,
         codexVersion: String? = nil,
-        codexSubscription: Bool = false
+        codexSubscription: Bool = false,
+        completionOnly: Bool = false
     ) {
         self.id = id
         self.claudePath = claudePath
@@ -221,6 +223,7 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
         self.codexPath = codexPath
         self.codexVersion = codexVersion
         self.codexSubscription = codexSubscription
+        self.completionOnly = completionOnly
     }
 }
 
@@ -356,6 +359,7 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
         case codexPath
         case codexVersion
         case codexSubscription
+        case completionOnly
     }
 
     public init(from decoder: any Decoder) throws {
@@ -386,7 +390,8 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
                 bundleID: container.decodeIfPresent(String.self, forKey: .bundleID),
                 codexPath: container.decodeIfPresent(String.self, forKey: .codexPath),
                 codexVersion: container.decodeIfPresent(String.self, forKey: .codexVersion),
-                codexSubscription: container.decodeIfPresent(Bool.self, forKey: .codexSubscription) ?? false
+                codexSubscription: container.decodeIfPresent(Bool.self, forKey: .codexSubscription) ?? false,
+                completionOnly: container.decodeIfPresent(Bool.self, forKey: .completionOnly) ?? false
             ))
         case "event":
             self = try .event(
@@ -423,6 +428,7 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
             try container.encodeIfPresent(status.codexPath, forKey: .codexPath)
             try container.encodeIfPresent(status.codexVersion, forKey: .codexVersion)
             try container.encode(status.codexSubscription, forKey: .codexSubscription)
+            try container.encode(status.completionOnly, forKey: .completionOnly)
         case let .event(id, event):
             try container.encode("event", forKey: .type)
             try container.encode(id, forKey: .id)

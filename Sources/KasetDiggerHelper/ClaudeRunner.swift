@@ -49,7 +49,8 @@ final class ClaudeRunner {
             bundleID: HelperEnvironment.kasetBundleID,
             codexPath: codex.codex?.path,
             codexVersion: codex.version,
-            codexSubscription: codex.auth?.isSubscription ?? false
+            codexSubscription: codex.auth?.isSubscription ?? false,
+            completionOnly: true
         )
     }
 
