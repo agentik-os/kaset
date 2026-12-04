@@ -1,0 +1,375 @@
+import DiggerKit
+import Foundation
+import Testing
+@testable import Kaset
+
+@Suite("DIGGER autonomy, quotas, follow, versions and scenes", .serialized, .tags(.service))
+@MainActor
+struct DiggerAutonomyTests {
+    private final class Clock {
+        var date = Date(timeIntervalSince1970: 1_796_000_000)
+    }
+
+    private final class State {
+        var liked = false
+        var alerts = 0
+        var answer = true
+        var wishlisted = false
+        var removed = 0
+        var following = false
+        var follows: [Bool] = []
+        var undo: (@MainActor () async throws -> Void)?
+        var undoMessage: String?
+    }
+
+    private static func defaults() -> UserDefaults {
+        UserDefaults(suiteName: "digger-autonomy-\(UUID().uuidString)") ?? .standard
+    }
+
+    private static func calendar() -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return calendar
+    }
+
+    private func autonomy(clock: Clock = Clock()) -> DiggerAutonomy {
+        DiggerAutonomy(defaults: Self.defaults(), calendar: Self.calendar(), now: { clock.date })
+    }
+
+    private static func album() -> BandcampAlbum {
+        var album = BandcampAlbum(
+            title: "Synthetic Release",
+            artist: "Synthetic Artist",
+            url: URL(string: "https://x.bandcamp.com/album/y") ?? URL(fileURLWithPath: "/"),
+            artURL: nil,
+            releaseDate: nil,
+            about: nil,
+            tags: [],
+            tracks: [],
+            packages: [],
+            bandURL: nil,
+            digitalPriceText: nil
+        )
+        album.itemID = 1
+        album.itemType = "a"
+        return album
+    }
+
+    private func toolbox(_ state: State, autonomy: DiggerAutonomy) -> DiggerToolbox {
+        let toolbox = DiggerToolbox(log: DiggerActivityLog())
+        toolbox.autonomy = autonomy
+        toolbox.isBandcampSignedIn = { true }
+        toolbox.fetchBandcampAlbum = { _ in Self.album() }
+        toolbox.isBandcampWishlisted = { _ in state.wishlisted }
+        toolbox.addToBandcampWishlist = { _ in state.wishlisted = true }
+        toolbox.removeFromBandcampWishlist = { _ in
+            state.removed += 1
+            state.wishlisted = false
+        }
+        toolbox.confirmWishlist = { _, _, _ in
+            state.alerts += 1
+            return state.answer
+        }
+        toolbox.confirmLike = { _, _ in
+            state.alerts += 1
+            return state.answer
+        }
+        toolbox.confirmFollow = { _, _ in
+            state.alerts += 1
+            return state.answer
+        }
+        toolbox.likeTarget = { _ in
+            DiggerLikeTarget(
+                key: "music:synthetic",
+                title: "Synthetic Track",
+                artist: nil,
+                source: .music,
+                writesAccount: true,
+                isLiked: { state.liked },
+                like: {
+                    state.liked = true
+                    return nil
+                }
+            )
+        }
+        toolbox.fetchBandcampBand = { url in
+            var band = BandcampBand(name: "Synthetic Label", url: url, imageURL: nil, location: nil, releases: [])
+            band.bandID = 42
+            return band
+        }
+        toolbox.isBandcampFollowing = { _ in state.following }
+        toolbox.setBandcampFollowing = { _, _, follow in
+            state.follows.append(follow)
+            state.following = follow
+        }
+        toolbox.showUndo = { message, undo in
+            state.undoMessage = message
+            state.undo = undo
+        }
+        return toolbox
+    }
+
+    private func call(_ toolbox: DiggerToolbox, _ tool: DiggerTool, _ arguments: DiggerJSON = [:]) async -> DiggerToolEnvelope {
+        await toolbox.execute(tool: tool.rawValue, arguments: arguments, origin: .external(client: "codex"))
+    }
+
+    @Test("Quotas count per day, refill the next day and can be turned off")
+    func quotas() {
+        let clock = Clock()
+        let autonomy = self.autonomy(clock: clock)
+        #expect(autonomy.isEnabled)
+        #expect(autonomy.quota(.like) == 30)
+        #expect(autonomy.quota(.wishlist) == 15)
+        #expect(autonomy.quota(.follow) == 10)
+        autonomy.setQuota(2, for: .follow)
+        #expect(autonomy.reserve(.follow))
+        #expect(autonomy.reserve(.follow))
+        #expect(!autonomy.reserve(.follow))
+        #expect(autonomy.used(.follow) == 2)
+        autonomy.release(.follow)
+        #expect(autonomy.remaining(.follow) == 1)
+        clock.date = clock.date.addingTimeInterval(86400)
+        #expect(autonomy.used(.follow) == 0)
+        autonomy.isEnabled = false
+        #expect(!autonomy.reserve(.like))
+        autonomy.setQuota(999, for: .like)
+        #expect(autonomy.quota(.like) == DiggerAutonomy.quotaRange.upperBound)
+        autonomy.setQuota(-3, for: .like)
+        #expect(autonomy.quota(.like) == 0)
+    }
+
+    @Test("Quotas and the switch survive a relaunch")
+    func persistence() {
+        let defaults = Self.defaults()
+        let clock = Clock()
+        let first = DiggerAutonomy(defaults: defaults, calendar: Self.calendar(), now: { clock.date })
+        first.setQuota(3, for: .wishlist)
+        _ = first.reserve(.wishlist)
+        first.isEnabled = false
+        let second = DiggerAutonomy(defaults: defaults, calendar: Self.calendar(), now: { clock.date })
+        #expect(second.quota(.wishlist) == 3)
+        #expect(second.used(.wishlist) == 1)
+        #expect(!second.isEnabled)
+    }
+
+    @Test("like_current likes on its own within the quota, then asks")
+    func likeWithinQuota() async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        autonomy.setQuota(1, for: .like)
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        let first = await self.call(toolbox, .likeCurrent)
+        let result = try #require(first.result)
+        #expect(result["status"] == .string(DiggerLikeStatus.liked))
+        #expect(result["message"]?.stringValue?.contains("quota") == true)
+        #expect(state.alerts == 0)
+        #expect(autonomy.used(.like) == 1)
+
+        state.liked = false
+        state.answer = false
+        let second = await self.call(toolbox, .likeCurrent)
+        #expect(try #require(second.result)["status"] == .string(DiggerLikeStatus.declined))
+        #expect(state.alerts == 1)
+    }
+
+    @Test("An autonomous like that changes nothing gives the quota back")
+    func likeRefund() async {
+        let state = State()
+        let autonomy = self.autonomy()
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        toolbox.likeTarget = { _ in
+            DiggerLikeTarget(
+                key: "music:synthetic", title: "Synthetic Track", artist: nil, source: .music, writesAccount: true,
+                isLiked: { false },
+                like: { nil }
+            )
+        }
+        let envelope = await self.call(toolbox, .likeCurrent)
+        #expect(envelope.error?.code == DiggerToolError.Code.requestFailed)
+        #expect(autonomy.used(.like) == 0)
+    }
+
+    @Test("bandcamp_wishlist_add adds on its own with an Undo that removes it")
+    func wishlistUndo() async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        let envelope = await self.call(toolbox, .bandcampWishlistAdd, ["url": "https://x.bandcamp.com/album/y"])
+        #expect(try #require(envelope.result)["status"] == .string(DiggerActionResult.WishlistStatus.added))
+        #expect(state.alerts == 0)
+        #expect(state.wishlisted)
+        #expect(state.undoMessage?.contains("Synthetic Release") == true)
+        let undo = try #require(state.undo)
+        try await undo()
+        #expect(state.removed == 1)
+        #expect(!state.wishlisted)
+    }
+
+    @Test("With autonomy off, the wishlist asks first and shows no Undo toast")
+    func wishlistAsksWhenOff() async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        autonomy.isEnabled = false
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        let envelope = await self.call(toolbox, .bandcampWishlistAdd, ["url": "https://x.bandcamp.com/album/y"])
+        #expect(try #require(envelope.result)["status"] == .string(DiggerActionResult.WishlistStatus.added))
+        #expect(state.alerts == 1)
+        #expect(state.undo == nil)
+        #expect(envelope.result?["message"] == nil)
+    }
+
+    @Test("A failed wishlist add gives the quota back")
+    func wishlistFailureRefunds() async {
+        let state = State()
+        let autonomy = self.autonomy()
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        toolbox.addToBandcampWishlist = { _ in throw URLError(.timedOut) }
+        let envelope = await self.call(toolbox, .bandcampWishlistAdd, ["url": "https://x.bandcamp.com/album/y"])
+        #expect(!envelope.ok)
+        #expect(autonomy.used(.wishlist) == 0)
+        #expect(state.undo == nil)
+    }
+
+    @Test("bandcamp_follow follows on its own with an Undo, and knows existing follows")
+    func follow() async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        let envelope = await self.call(toolbox, .bandcampFollow, ["url": "https://x.bandcamp.com/album/y"])
+        let result = try #require(envelope.result)
+        #expect(result["status"] == .string(DiggerFollowStatus.followed))
+        #expect(result["title"] == "Synthetic Label")
+        #expect(state.follows == [true])
+        #expect(state.alerts == 0)
+        let undo = try #require(state.undo)
+        try await undo()
+        #expect(state.follows == [true, false])
+
+        state.following = true
+        let again = await self.call(toolbox, .bandcampFollow, ["url": "https://x.bandcamp.com"])
+        #expect(try #require(again.result)["status"] == .string(DiggerFollowStatus.alreadyFollowing))
+        #expect(autonomy.used(.follow) == 1)
+    }
+
+    @Test("bandcamp_follow asks past the quota and needs a Bandcamp sign-in")
+    func followAsksAndSignIn() async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        autonomy.setQuota(0, for: .follow)
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        state.answer = false
+        let declined = await self.call(toolbox, .bandcampFollow, ["url": "https://x.bandcamp.com"])
+        #expect(try #require(declined.result)["status"] == .string(DiggerFollowStatus.declined))
+        #expect(state.alerts == 1)
+        #expect(state.follows.isEmpty)
+
+        toolbox.isBandcampSignedIn = { false }
+        let signedOut = await self.call(toolbox, .bandcampFollow, ["url": "https://x.bandcamp.com"])
+        #expect(try #require(signedOut.result)["status"] == .string(DiggerFollowStatus.notSignedIn))
+    }
+
+    @Test("version_check without a Discogs token sends nothing and says so")
+    func versionNeedsToken() async throws {
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: self.autonomy())
+        toolbox.makeVersionCheck = { request in
+            VersionCheckModel(request: request, tokenProvider: { nil }, cache: nil)
+        }
+        let envelope = await self.call(toolbox, .versionCheck, ["artist": "Ricardo Villalobos", "title": "Heike (Nelson Machado Mix)"])
+        let result = try #require(envelope.result).decode(DiggerVersionCheck.self)
+        #expect(result.status == DiggerVersionStatus.needsToken)
+        #expect(result.candidates.isEmpty)
+        #expect(result.message?.contains("Discogs token") == true)
+    }
+
+    @Test("version_check without a track or arguments fails clearly")
+    func versionNothingPlaying() async {
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: self.autonomy())
+        toolbox.versionCandidate = { _ in nil }
+        let envelope = await self.call(toolbox, .versionCheck)
+        #expect(envelope.error?.code == DiggerToolError.Code.nothingPlaying)
+    }
+
+    @Test("version_check reports the exact pressings from the recorded Discogs answers")
+    func versionFromFixtures() async throws {
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: self.autonomy())
+        let session = MockURLProtocol.makeMockSession { request in
+            let path = request.url?.path() ?? ""
+            let response = HTTPURLResponse(url: request.url ?? URL(fileURLWithPath: "/"), statusCode: 200, httpVersion: nil, headerFields: nil)
+                ?? HTTPURLResponse()
+            let missing = HTTPURLResponse(url: request.url ?? URL(fileURLWithPath: "/"), statusCode: 404, httpVersion: nil, headerFields: nil)
+                ?? HTTPURLResponse()
+            switch path {
+            case "/database/search":
+                return try (response, DiscogsFixtures.data("discogs_search_heike_credit"))
+            case "/masters/194211":
+                return try (response, DiscogsFixtures.data("discogs_master_194211"))
+            case "/masters/194211/versions":
+                return try (response, DiscogsFixtures.data("discogs_master_194211_versions"))
+            default:
+                if path.hasPrefix("/releases/") {
+                    let name = "discogs_release_\(path.dropFirst("/releases/".count))"
+                    if Bundle.module.url(forResource: name, withExtension: "json") != nil {
+                        return try (response, DiscogsFixtures.data(name))
+                    }
+                }
+                return (missing, Data())
+            }
+        }
+        toolbox.makeVersionCheck = { request in
+            VersionCheckModel(request: request, client: DiscogsClient(session: session), tokenProvider: { "mock-token" }, cache: nil)
+        }
+        let envelope = await self.call(toolbox, .versionCheck, ["artist": "Ricardo Villalobos", "title": "Heike (Nelson Machado Mix)", "limit": 25])
+        let result = try #require(envelope.result).decode(DiggerVersionCheck.self)
+        #expect(result.status == DiggerVersionStatus.ready)
+        let exact = Set(result.candidates.filter { $0.verdict == "exact" }.map(\.releaseId))
+        #expect(exact == [105_494, 2_771_028])
+        #expect(result.candidates.first?.verdict == "exact")
+        #expect(result.candidates.allSatisfy { $0.url?.hasPrefix("https://www.discogs.com/") == true })
+        #expect(result.pinnedReleaseId == nil)
+    }
+
+    @Test("Scene events map to dates, places, lineups and sources (synthetic data)")
+    func sceneEventMapping() {
+        var event = SceneEvent(id: "synthetic-event-1", title: "Synthetic Night", datePrecision: .exact)
+        event.day = SceneDay(year: 2026, month: 12, day: 31)
+        event.venue = SceneVenue(name: "Synthetic Club", city: "Synthetic City")
+        event.lineup = (0 ..< 15).map { SceneSlot(unlinkedName: "Synthetic DJ \($0)", order: $0) }
+        event.sources = [SceneSourceRecord(source: .musicBrainz, url: URL(string: "https://example.com/synthetic-event-1"), fetchedAt: .distantPast)]
+        let mapped = DiggerToolbox.sceneEvent(event, reason: "Synthetic reason")
+        #expect(mapped.date == "2026-12-31")
+        #expect(mapped.venue == "Synthetic Club")
+        #expect(mapped.place == "Synthetic Club · Synthetic City")
+        #expect(mapped.lineup.count == 12)
+        #expect(mapped.sources == ["musicBrainz"])
+        #expect(mapped.url == "https://example.com/synthetic-event-1")
+        #expect(mapped.reason == "Synthetic reason")
+    }
+
+    @Test("Scene search keeps the ids an agent needs for the next call (synthetic data)")
+    func sceneSearchMapping() {
+        var results = SceneSearchResults()
+        results.artists = [
+            SceneArtistCandidate(source: .residentAdvisor, externalID: "synthetic-slug", name: "Synthetic A", detail: nil, url: nil),
+            SceneArtistCandidate(source: .discogs, externalID: "77", name: "Synthetic B", detail: "Synthetic detail", url: nil),
+        ]
+        results.labels = [SceneLabelRef(name: "Synthetic Label", discogsID: 5)]
+        let mapped = DiggerToolbox.sceneSearchResult(results, query: "synthetic", limit: 10)
+        #expect(mapped.artists.map(\.raSlug) == ["synthetic-slug", nil])
+        #expect(mapped.artists.map(\.discogsId) == [nil, 77])
+        #expect(mapped.labels.first?.discogsId == 5)
+        #expect(mapped.labels.first?.url == "https://www.discogs.com/label/5")
+    }
+
+    @Test("Next nights without a plan answers empty and explains missing places")
+    func nightsEmpty() {
+        let result = DiggerToolbox.sceneNightsResult(DiggerNightsSnapshot(), places: [], limit: 20, note: nil)
+        #expect(result.status == DiggerListStatus.empty)
+        #expect(result.note?.contains("home place") == true)
+        let loading = DiggerToolbox.sceneNightsResult(DiggerNightsSnapshot(isLoading: true, seedCount: 3), places: ["Synthetic City"], limit: 20, note: nil)
+        #expect(loading.status == DiggerListStatus.loading)
+        #expect(loading.note == nil)
+    }
+}

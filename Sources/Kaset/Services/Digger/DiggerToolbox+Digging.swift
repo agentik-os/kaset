@@ -139,10 +139,14 @@ extension DiggerToolbox {
         if target.isLiked() {
             return DiggerActionResult(status: DiggerLikeStatus.alreadyLiked, title: target.title, artist: target.artist)
         }
-        guard await self.confirmLike(target, origin) else {
+        let approval = await self.autonomy.approve(.like) {
+            await self.confirmLike(target, origin)
+        }
+        guard approval != .declined else {
             return DiggerActionResult(status: DiggerLikeStatus.declined, message: "The user said no.", title: target.title, artist: target.artist)
         }
         guard let current = self.likeTarget(self.context), current.key == target.key else {
+            self.refund(approval, .like)
             return DiggerActionResult(
                 status: DiggerLikeStatus.declined,
                 message: "The track changed before the user answered, so Kaset liked nothing.",
@@ -151,11 +155,13 @@ extension DiggerToolbox {
             )
         }
         if current.isLiked() {
+            self.refund(approval, .like)
             return DiggerActionResult(status: DiggerLikeStatus.alreadyLiked, title: current.title, artist: current.artist)
         }
         let task = current.like()
         await task?.value
         guard current.isLiked() else {
+            self.refund(approval, .like)
             if task == nil, current.isPending() {
                 return DiggerActionResult(
                     status: DiggerLikeStatus.pending,
@@ -169,6 +175,7 @@ extension DiggerToolbox {
         let wroteAccount = current.wroteAccount?() ?? current.writesAccount
         return DiggerActionResult(
             status: wroteAccount ? DiggerLikeStatus.liked : DiggerLikeStatus.savedToMemory,
+            message: self.autonomyNote(approval, .like),
             title: current.title,
             artist: current.artist
         )
@@ -392,7 +399,7 @@ extension DiggerToolbox {
         return candidate
     }
 
-    private func nowPlayingCandidate() -> DigCaptureCandidate? {
+    func nowPlayingCandidate() -> DigCaptureCandidate? {
         let routesToVideo = self.context.arbiter?.routesMediaKeysToVideo ?? false
         if let player = self.context.playerService, let youtube = self.context.youtubePlayerService {
             return DiggingNowPlaying.activeCandidate(

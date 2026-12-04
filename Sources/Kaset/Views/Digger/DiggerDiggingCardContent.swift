@@ -29,6 +29,19 @@ struct DiggerDiggingCardContent: View {
             })
         case let .chores(result):
             self.chores(result)
+        case let .versions(check):
+            self.versions(check)
+        case let .sceneSearch(search):
+            self.sceneRefs(search.artists + search.labels + search.venues + search.promoters)
+        case let .sceneArtist(page):
+            self.sceneEvents(page.upcoming, title: String(localized: "Upcoming"))
+            self.similar(page.similarArtists + page.similarLabels)
+        case let .sceneLabel(page):
+            self.sceneEvents(page.showcases, title: String(localized: "Showcases"))
+            self.similar(page.similarLabels + page.similarArtists)
+        case let .sceneNights(nights):
+            self.listStatus(nights.status, isEmpty: nights.nights.isEmpty && nights.festivals.isEmpty)
+            self.sceneEvents(nights.nights + nights.festivals, title: nil)
         default:
             EmptyView()
         }
@@ -104,6 +117,66 @@ struct DiggerDiggingCardContent: View {
     }
 
     @ViewBuilder
+    private func versions(_ check: DiggerVersionCheck) -> some View {
+        if let text = Self.versionStatusText(check.status) {
+            Self.line([text])
+        } else if let headline = check.headline {
+            Self.line([headline])
+        }
+        ForEach(Array(check.candidates.prefix(self.visibleRows).enumerated()), id: \.offset) { _, candidate in
+            Self.line([candidate.title, candidate.catalogNumber, candidate.year, candidate.formats.first, candidate.reasons.first].compactMap(\.self))
+        }
+        self.more(check.candidates.count)
+    }
+
+    @ViewBuilder
+    private func sceneRefs(_ refs: [DiggerSceneRef]) -> some View {
+        ForEach(Array(refs.prefix(self.visibleRows).enumerated()), id: \.offset) { _, ref in
+            Self.line([ref.name, ref.detail, ref.source].compactMap(\.self))
+        }
+        self.more(refs.count)
+    }
+
+    @ViewBuilder
+    private func sceneEvents(_ events: [DiggerSceneEvent], title: String?) -> some View {
+        if let title, !events.isEmpty {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+        }
+        ForEach(Array(events.prefix(self.visibleRows).enumerated()), id: \.offset) { _, event in
+            Self.line([event.date, event.title, event.place, event.reason].compactMap(\.self))
+        }
+        self.more(events.count)
+    }
+
+    @ViewBuilder
+    private func similar(_ items: [DiggerSceneSimilar]) -> some View {
+        if !items.isEmpty {
+            Text(String(localized: "Similar artists & labels"))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.top, 4)
+            ForEach(Array(items.prefix(self.visibleRows).enumerated()), id: \.offset) { _, item in
+                Self.line([item.name, item.reasons.first].compactMap(\.self))
+            }
+        }
+    }
+
+    static func versionStatusText(_ status: String) -> String? {
+        switch status {
+        case DiggerVersionStatus.needsToken:
+            String(localized: "Add a Discogs token in Settings → Digging first.")
+        case DiggerVersionStatus.rateLimited:
+            String(localized: "Discogs asks to slow down. Try again in a minute.")
+        case DiggerVersionStatus.nothingFound:
+            String(localized: "No record found with this version.")
+        default:
+            nil
+        }
+    }
+
+    @ViewBuilder
     private func releases(_ releases: [DiggerRelease]) -> some View {
         ForEach(Array(releases.prefix(self.visibleRows).enumerated()), id: \.offset) { _, release in
             DiggerReleaseRow(release: release, origin: self.origin)
@@ -173,6 +246,10 @@ struct DiggerDiggingCardContent: View {
             String(localized: "Already in your Bandcamp wishlist")
         case DiggerActionResult.WishlistStatus.notSignedIn:
             String(localized: "Sign in to Bandcamp first.")
+        case DiggerFollowStatus.followed:
+            String(localized: "Followed on Bandcamp")
+        case DiggerFollowStatus.alreadyFollowing:
+            String(localized: "Already following on Bandcamp")
         default:
             nil
         }

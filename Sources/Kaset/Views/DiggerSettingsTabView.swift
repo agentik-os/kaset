@@ -11,6 +11,7 @@ struct DiggerSettingsTabView: View {
     }
 
     @State private var settings = DiggerSettings.shared
+    @State private var autonomy = DiggerAutonomy.shared
     @State private var helperService = DiggerHelperService.shared
     @State private var helperStatus: DiggerHelperStatus?
     @State private var helperReachable = false
@@ -30,6 +31,7 @@ struct DiggerSettingsTabView: View {
                 .pickerStyle(.radioGroup)
             }
 
+            self.autonomySection
             self.grokSection
             self.claudeSection
             self.codexSection
@@ -38,6 +40,36 @@ struct DiggerSettingsTabView: View {
         .formStyle(.grouped)
         .task {
             await self.refresh()
+        }
+    }
+
+    private var autonomySection: some View {
+        Section {
+            Toggle(String(localized: "Let DIGGER like, wishlist and follow on its own"), isOn: self.$autonomy.isEnabled)
+                .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.autonomyToggle)
+            ForEach(DiggerAutonomy.Action.allCases) { action in
+                Stepper(value: self.quotaBinding(action), in: DiggerAutonomy.quotaRange) {
+                    LabeledContent(action.settingsLabel) {
+                        Text(String(localized: "\(self.autonomy.used(action)) of \(self.autonomy.quota(action)) today"))
+                            .monospacedDigit()
+                    }
+                }
+                .disabled(!self.autonomy.isEnabled)
+                .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.quota(action))
+            }
+            Text(String(localized: "Within these daily limits DIGGER acts without asking and Kaset shows an Undo toast. Past a limit, or with the switch off, Kaset asks first. DIGGER never buys anything."))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        } header: {
+            Text(String(localized: "Act on its own"))
+        }
+    }
+
+    private func quotaBinding(_ action: DiggerAutonomy.Action) -> Binding<Int> {
+        Binding {
+            self.autonomy.quota(action)
+        } set: { value in
+            self.autonomy.setQuota(value, for: action)
         }
     }
 
@@ -247,5 +279,15 @@ struct DiggerSettingsTabView: View {
         self.ollamaVersion = try? await client.version()
         self.ollamaModels = await (try? client.tags().models) ?? []
         self.ollamaChecked = true
+    }
+}
+
+extension AccessibilityID {
+    enum DiggerAutonomySettings {
+        static let autonomyToggle = "diggerSettings.autonomy.toggle"
+
+        static func quota(_ action: DiggerAutonomy.Action) -> String {
+            "diggerSettings.autonomy.quota.\(action.rawValue)"
+        }
     }
 }

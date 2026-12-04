@@ -27,6 +27,9 @@ struct DiggerToolboxDiggingTests {
         let toolbox = DiggerToolbox(log: DiggerActivityLog())
         toolbox.memoryStore = store
         toolbox.memoryAccess = { access }
+        let autonomy = DiggerAutonomy(defaults: UserDefaults(suiteName: "digger-autonomy-\(UUID().uuidString)") ?? .standard)
+        autonomy.isEnabled = false
+        toolbox.autonomy = autonomy
         toolbox.fetchBandcampAlbum = { _ in
             Issue.record("No Bandcamp request expected")
             throw CancellationError()
@@ -306,7 +309,7 @@ struct DiggerToolboxDiggingTests {
             "current": ["title": "Mango Drive (Dub)", "id": 77, "type": "track", "band_id": 5],
             "trackinfo": [["title": "Mango Drive (Dub)", "track_id": 77, "duration": 412.5]],
         ]
-        let json = try String(decoding: JSONSerialization.data(withJSONObject: tralbum), as: UTF8.self)
+        let json = try String(bytes: JSONSerialization.data(withJSONObject: tralbum), encoding: .utf8) ?? ""
             .replacingOccurrences(of: "\"", with: "&quot;")
         let html = #"<span class="fromAlbum">Showcase</span><div data-tralbum=""# + json + #""></div>"#
         let url = try #require(URL(string: "https://rhythmandsound.bandcamp.com/track/mango-drive-dub"))

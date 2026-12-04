@@ -25,6 +25,16 @@ enum DiggerConfirmation {
         return await task.value
     }
 
+    static func confirmFollow(name: String, origin _: DiggerOrigin) async -> Bool {
+        let previous = Self.queue
+        let task = Task { @MainActor () -> Bool in
+            _ = await previous?.value
+            return await Self.presentFollowAlert(name: name)
+        }
+        Self.queue = task
+        return await task.value
+    }
+
     static func likeMessage(_ target: DiggerLikeTarget) -> String {
         let subject = if let artist = target.artist, !artist.isEmpty {
             String(localized: "“\(target.title)” by \(artist)")
@@ -55,6 +65,24 @@ enum DiggerConfirmation {
         let like = alert.addButton(withTitle: String(localized: "Like"))
         let cancel = alert.addButton(withTitle: String(localized: "Cancel"))
         like.keyEquivalent = ""
+        cancel.keyEquivalent = "\r"
+        let response: NSApplication.ModalResponse = if let window = Self.sheetWindow() {
+            await alert.beginSheetModal(for: window)
+        } else {
+            alert.runModal()
+        }
+        return response == .alertFirstButtonReturn
+    }
+
+    private static func presentFollowAlert(name: String) async -> Bool {
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = String(localized: "Follow on Bandcamp?")
+        alert.informativeText = String(localized: "DIGGER asked to follow \(name) on Bandcamp. You can unfollow it from its page at any time.")
+        let follow = alert.addButton(withTitle: String(localized: "Follow"))
+        let cancel = alert.addButton(withTitle: String(localized: "Cancel"))
+        follow.keyEquivalent = ""
         cancel.keyEquivalent = "\r"
         let response: NSApplication.ModalResponse = if let window = Self.sheetWindow() {
             await alert.beginSheetModal(for: window)
