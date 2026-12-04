@@ -11,7 +11,7 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 
 ## Following official updates
 
-`Scripts/agentik-sync-upstream.sh` merges official Kaset into the local `main`, so official changes arrive while the fork's features stay:
+`Scripts/agentik-sync-upstream.sh` is frozen until plan item E4: run with no options it logs "frozen until E4" and changes nothing. With `--merge` it merges official Kaset into the local `main`, so official changes arrive while the fork's features stay:
 
 1. fetches `upstream` (sozercan/kaset) and `origin` (agentik-os/kaset);
 2. merges `upstream/main`; on a conflict it aborts the merge, changes nothing, and posts a notification naming the files;
@@ -19,15 +19,18 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 4. with `--push` only, pushes `main` to `agentik-os/kaset` and publishes a fork release;
 5. with `--install` only, packages the debug build and installs it into `/Applications/Kaset.app`. If Kaset is running, the build is staged and installed on the next run with `--install`, unless `--install-now` is given, which quits Kaset first.
 
-By default the script pushes nothing and installs nothing. `--dry-run` only fetches and reports how many official commits are new.
+`--merge` refuses to start unless the writer lock (`~/.agentik/kaset-writer.lock`, plan item P0-4) names the running session in `KASET_WRITER_SESSION`. Even with `--merge` the script pushes nothing and installs nothing unless asked. `--dry-run` reports how many official commits are new; it adds no remote and moves no ref.
 
-The weekly LaunchAgent (`~/Library/LaunchAgents/com.agentik.kaset-sync.plist`, Mondays at 10:00, log in `~/Library/Logs/kaset-sync.log`) is unloaded while the takeover plan runs (plan item A6): the plist is kept, and upstream merges are done by hand until the release pipeline (plan item E4) replaces it. If it loads again, for example after a login, it runs with the safe defaults. Run the script by hand with:
+The weekly LaunchAgent (`~/Library/LaunchAgents/com.agentik.kaset-sync.plist`, Mondays at 10:00, log in `~/Library/Logs/kaset-sync.log`) is unloaded and disabled while the takeover plan runs (plan item A6): the plist is kept, and upstream merges are done by hand until the release pipeline (plan item E4) replaces it. Disabled means a login does not load it again; if it ran anyway, the default run does nothing. Run the script by hand with:
 
 ```bash
 Scripts/agentik-sync-upstream.sh --dry-run          # report only
-Scripts/agentik-sync-upstream.sh                    # merge and test locally, no push, no install
-Scripts/agentik-sync-upstream.sh --push --install   # the old weekly behaviour
+Scripts/agentik-sync-upstream.sh                    # frozen: logs and exits
+Scripts/agentik-sync-upstream.sh --merge            # merge and test locally, no push, no install
+Scripts/agentik-sync-upstream.sh --merge --push --install   # the old weekly behaviour
 launchctl bootout gui/$(id -u)/com.agentik.kaset-sync                                     # unload (done 2026-12-04)
+launchctl disable gui/$(id -u)/com.agentik.kaset-sync                                     # keep it off after login (done 2026-12-04)
+launchctl enable gui/$(id -u)/com.agentik.kaset-sync                                      # at E4: allow it again
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.agentik.kaset-sync.plist      # load again
 ```
 

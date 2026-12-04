@@ -9,20 +9,27 @@ usage() {
   cat <<'USAGE'
 Usage: Scripts/agentik-sync-upstream.sh [options]
 
-Merges official Kaset (upstream/main) into the local main branch, builds it and
-runs the fork's tests. By default it pushes nothing and installs nothing.
+Frozen until plan item E4: with no options it logs "frozen until E4" and
+changes nothing. Upstream merges are done by the lead by hand.
 
+With --merge it merges official Kaset (upstream/main) into the local main branch,
+builds it and runs the fork's tests. It pushes nothing and installs nothing unless
+asked. --merge needs the writer lock (~/.agentik/kaset-writer.lock, override with
+KASET_WRITER_LOCK) to name this session (KASET_WRITER_SESSION).
+
+  --merge         merge, build and test on the local main branch
   --push          push main to agentik-os/kaset and publish a fork release
   --install       package the debug build and install it, or stage it while Kaset runs
   --install-now   like --install, and quit a running Kaset first
   --no-push       do not push (default)
   --no-install    do not package or install (default)
-  --dry-run       fetch and report how many official commits are new; change nothing
+  --dry-run       report how many official commits are new; change no ref, remote or file
   --print-config  print the resolved options and exit
   -h, --help      show this help
 USAGE
 }
 
+MERGE=0
 PUSH=0
 INSTALL=0
 INSTALL_NOW=0
@@ -30,6 +37,7 @@ DRY_RUN=0
 PRINT_CONFIG=0
 for arg in "$@"; do
   case "$arg" in
+    --merge) MERGE=1 ;;
     --push) PUSH=1 ;;
     --no-push) PUSH=0 ;;
     --install) INSTALL=1 ;;
@@ -43,7 +51,7 @@ for arg in "$@"; do
 done
 
 if [[ "$PRINT_CONFIG" -eq 1 ]]; then
-  printf 'push=%s install=%s install_now=%s dry_run=%s\n' "$PUSH" "$INSTALL" "$INSTALL_NOW" "$DRY_RUN"
+  printf 'merge=%s push=%s install=%s install_now=%s dry_run=%s\n' "$MERGE" "$PUSH" "$INSTALL" "$INSTALL_NOW" "$DRY_RUN"
   exit 0
 fi
 
@@ -55,6 +63,7 @@ STAGED_APP="$ROOT/.build/agentik-staged/Kaset.app"
 
 log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
 notify() {
+  [[ -z "${KASET_SYNC_QUIET:-}" ]] || return 0
   osascript -e "display notification \"$2\" with title \"Kaset fork\" subtitle \"$1\"" >/dev/null 2>&1 || true
 }
 fail() {
@@ -75,14 +84,39 @@ install_app() {
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP_DEST" || true
 }
 
-git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/sozercan/kaset.git
+UPSTREAM_URL=${KASET_UPSTREAM_URL:-https://github.com/sozercan/kaset.git}
+remote_or_url() {
+  if git remote get-url "$1" >/dev/null 2>&1; then git remote get-url "$1"; else printf '%s\n' "$2"; fi
+}
+tip_of() {
+  git ls-remote "$1" "refs/heads/$BRANCH" | awk '{print $1}'
+}
+
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  git fetch -q upstream
-  git fetch -q origin
-  log "Dry run: $(git rev-list --count "origin/$BRANCH..upstream/main") official commit(s) not in origin/$BRANCH. Nothing changed."
+  UPSTREAM_SRC=$(remote_or_url upstream "$UPSTREAM_URL")
+  ORIGIN_SRC=$(remote_or_url origin "")
+  [[ -n "$ORIGIN_SRC" ]] || fail "No origin remote."
+  UPSTREAM_TIP=$(tip_of "$UPSTREAM_SRC")
+  ORIGIN_TIP=$(tip_of "$ORIGIN_SRC")
+  [[ -n "$UPSTREAM_TIP" && -n "$ORIGIN_TIP" ]] || fail "Could not read $BRANCH on upstream or origin."
+  git fetch -q --no-tags --no-write-fetch-head "$UPSTREAM_SRC" "$UPSTREAM_TIP"
+  git fetch -q --no-tags --no-write-fetch-head "$ORIGIN_SRC" "$ORIGIN_TIP"
+  log "Dry run: $(git rev-list --count "$ORIGIN_TIP..$UPSTREAM_TIP") official commit(s) not in origin/$BRANCH. Nothing changed."
   exit 0
 fi
 
+if [[ "$MERGE" -eq 0 ]]; then
+  log "Upstream sync frozen until E4: nothing done. Pass --merge to merge by hand, or --dry-run to report."
+  exit 0
+fi
+
+WRITER_LOCK=${KASET_WRITER_LOCK:-$HOME/.agentik/kaset-writer.lock}
+[[ -f "$WRITER_LOCK" ]] || fail "No writer lock at $WRITER_LOCK; only the session holding it may merge."
+LOCK_OWNER=$(head -n 1 "$WRITER_LOCK" | tr -d '[:space:]')
+[[ -n "${KASET_WRITER_SESSION:-}" && "$LOCK_OWNER" == "$KASET_WRITER_SESSION" ]] \
+  || fail "Writer lock belongs to '$LOCK_OWNER', not this session ('${KASET_WRITER_SESSION:-unset}'); nothing changed."
+
+git remote get-url upstream >/dev/null 2>&1 || git remote add upstream "$UPSTREAM_URL"
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Local changes in $ROOT; commit them first."
 git checkout -q "$BRANCH"
 
