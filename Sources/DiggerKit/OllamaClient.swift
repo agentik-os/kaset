@@ -24,6 +24,14 @@ public final class OllamaClient: Sendable {
     private let baseURL: String
     private let session: URLSession
 
+    var baseURLString: String {
+        self.baseURL
+    }
+
+    var urlSession: URLSession {
+        self.session
+    }
+
     public init(baseURL: String = OllamaClient.defaultBaseURL, session: URLSession = .shared) {
         self.baseURL = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
         self.session = session
