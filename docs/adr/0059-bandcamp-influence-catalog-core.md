@@ -96,7 +96,7 @@ Stored in `@AppStorage`: `bandcamp.influence.format`, `bandcamp.influence.period
 - Acceptable Use and Moderation Policy, https://get.bandcamp.help/articles/15263124 (June 10, 2026): it forbids scraping "through … scripts, robots, bots, spiders, scrapers, crawlers, or other automated means", "any form of text and/or data mining", and ingesting Bandcamp content "into a machine learning or AI model".
 - robots.txt disallows `/api/` except `discover_web`, `discover_mobile_web`, `related_tags` and `currency_data`.
 - The user accepted personal-use reading with a shared limiter, caches with TTLs and progressive loading (2026-12-03). The mitigations are the limiter, the caches, user-initiated loading only, and no background polling.
-- Influence sends no data to any AI engine. Under the 2026-12-03 AI policy DIGGER may read app data; any DIGGER tool that reads Influence data belongs to the DIGGER digging-tools work (ADR-0064) and follows that policy.
+- Influence itself calls no AI engine. Since the user's answer of 2026-12-03 15:59 ("open source project, we do what we want"), AI may process Bandcamp data: DIGGER reads Influence through `influence_list` and `data_chores` (ADR-0064), and cloud engines may receive that data. Chores run on the local model by default.
 
 ## Consequences
 

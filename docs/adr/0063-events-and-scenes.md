@@ -78,7 +78,7 @@ Sources were checked with read-only requests on 2026-12-03:
 
 ### AI
 
-The DIGGER scene tools (`scene_artist_events`, `scene_next_nights`, `scene_event_lineup`, `scene_close_artists`) belong to the digger-tools wave; they must return only engine results with their evidence.
+The DIGGER scene tools are `scene_search`, `scene_artist` (events, scene neighbours, similar artists and labels), `scene_label` and `scene_next_nights` (ADR-0064). They return only engine results with their evidence and reasons, through the same caches and source switches as the pages.
 
 ## Consequences
 
@@ -87,4 +87,4 @@ The DIGGER scene tools (`scene_artist_events`, `scene_next_nights`, `scene_event
 - RA stays a user decision with a terms risk; it is off by default, low volume, cached, and turns itself off on refusal.
 - Common names (Shed, Midland) can still collide. Corroboration rules and the Possible matches list make a wrong merge visible and reversible.
 - Discogs requests share the 55-per-minute budget with the vinyl finder and the watch list.
-- Phase 2: Skiddle (needs a key fixture), per-club adapters the user picks (Berghain verified), festival JSON-LD enrichment, YouTube Music and YouTube artist-page shelves, API explorer probes, and the DIGGER tools.
+- Phase 2: Skiddle (needs a key fixture), per-club adapters the user picks (Berghain verified), festival JSON-LD enrichment, YouTube Music and YouTube artist-page shelves and API explorer probes.

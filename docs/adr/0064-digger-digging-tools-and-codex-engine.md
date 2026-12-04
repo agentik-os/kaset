@@ -10,6 +10,7 @@ ADR-0057 gave DIGGER one tool set and three engines (Grok Bot, Claude through th
 
 - DIGGER may read all app data, Bandcamp data and the digging memory included, but not the private "why" notes unless the user allows it.
 - DIGGER may act on its own (play, open, sort, like or wishlist) under the confirmation rules of ADR-0057. It never buys, never deletes without confirmation and never posts as the user.
+- Later the same day the user reversed the confirmation rule: DIGGER may like, follow and wishlist **on its own within daily quotas, with Undo**, and never buys. The user also answered (15:59) that AI may process Bandcamp data ("open source project, we do what we want"), which removes the "no Bandcamp data to any AI engine" restriction of ADR-0059 and ADR-0061.
 - A fourth engine: OpenAI through the Codex CLI and the user's ChatGPT plan, never an API key.
 - Data chores (ranking, dedup, tagging, summaries) should be able to run on the local model.
 
@@ -22,21 +23,40 @@ Seven tools join `DiggerTool`, the argument parser, `kasetctl`, the AppleScript 
 - `memory_search`: finds and crates, through `DiggingMemoryStore.agentSearch` and `agentCrates`. Notes are included only when "Share my private notes (why) with DIGGER" is on; the result says so in `notesIncluded`.
 - `memory_save`: one target out of `find_id` (adds a DIGGER note), `from_now_playing`, `url` or `video_id`, plus a required `reason` (≤ 500 characters) and `source` (≤ 300). URLs must be https on Bandcamp (validated like every Bandcamp URL), YouTube, YouTube Music or Discogs. A Bandcamp URL is read with `BandcampClient` to fill in artist and title; video and Discogs URLs need a `title`. New finds go through `agentCapture`, so they are marked as DIGGER suggestions with the engine name and never change liked, verdict, acquisition or the user's notes.
 - `crate_suggest`: pending suggestions for an existing crate or a new one, 1 to 25 find ids. The user accepts or dismisses each one.
-- `like_current`: no arguments. It resolves what is playing (Bandcamp, YouTube Music or YouTube), shows an alert with Cancel as the default button, checks that the same track is still playing, then calls the same `DiggingLikeController` path as the player bar ♥. It only likes: a liked track answers `already_liked`, and there is no unlike tool. The success check reads the captured track, not whatever plays after the request, so a track change during the wishlist request cannot turn a like into a failure. The answer is `liked` only when an account changed (the release is in the Bandcamp wishlist, or the YouTube like went through); a release already in the Bandcamp collection, a signed-out like or an unreachable Bandcamp answer `saved_to_memory`, and a like already being sent for the same release answers `pending`.
+- `like_current`: no arguments. It resolves what is playing (Bandcamp, YouTube Music or YouTube), gets approval (see "Autonomy within daily quotas" below), checks that the same track is still playing, then calls the same `DiggingLikeController` path as the player bar ♥. It only likes: a liked track answers `already_liked`, and there is no unlike tool. The success check reads the captured track, not whatever plays after the request, so a track change during the wishlist request cannot turn a like into a failure. The answer is `liked` only when an account changed (the release is in the Bandcamp wishlist, or the YouTube like went through); a release already in the Bandcamp collection, a signed-out like or an unreachable Bandcamp answer `saved_to_memory`, and a like already being sent for the same release answers `pending`.
 - `influence_list` and `foryou_list`: read `BandcampInfluenceModel.shared` and `BandcampForYouModel.shared`, the same models as the pages, so every Bandcamp request still goes through the shared limiter, caches and listening log. If nothing is loaded, the tool starts a load and waits up to 150 seconds in total, then answers with what is ready and `status: loading` while the load goes on. The deadline covers the whole wait, including the influence suggestions that `BandcampInfluenceModel` loads after its phase is already `loaded`, so the tool stays inside its 180-second Apple Event timeout. `refresh` is ignored, with a `note` in the answer, while a load is running or when the list is less than 10 minutes old, so agent loops cannot reset the per-load request budgets of For you and Influence. Influences come with their evidence as plain reasons. There is no follow tool.
 - `data_chores`: see below.
 
-`version_check` and the `scene_*` tools are left out. Their engines (version check, scenes explorer) are on other branches and not on the base this ADR was built on; adding stubs would advertise tools that cannot answer.
+Six more tools came once the version check (ADR-0062) and the scenes explorer (ADR-0063) were merged:
+
+- `version_check`: artist and title (default: the current track, through the same capture candidate as the player bar), a format filter (`all`, `vinyl`, `cd`, `digital`) and a limit. It runs `VersionCheckModel.search()` headless, with the same Discogs client, rate limiter, release budget and cache as the "Which record?" sheet, and answers the candidates ordered by verdict (`exact`, `likely`, `other_version`, `not_on_release`, `unchecked`) with the matcher's reasons, the ambiguity sentences and the existing pin. It never pins and never adds to the Discogs wantlist. Without a token it answers `needs_token` and sends nothing; after a 429 it answers `rate_limited` with what was checked.
+- `scene_search`: artists (with the MusicBrainz id, Resident Advisor slug, Discogs id or Bandcamp URL of the source that found them), labels, venues and promoters, through `SceneRepository.search`.
+- `scene_artist`: name plus optional ids from `scene_search`. The same `artistPage`, `enrichedArtistPage` and `similar` calls as the Scenes artist page: labels, upcoming and past events with their sources, artists close in the scene with the proximity reason, similar artists and labels with reasons.
+- `scene_label`: name plus optional Discogs id or Bandcamp URL. `labelPage` and `similar` as on the label page: Discogs id, roster with release counts, recent releases, showcases, similar labels and artists with reasons.
+- `scene_next_nights`: reads `NextNightsModel.shared`, the model behind the Next nights page, with the same wait-and-refresh rules as `influence_list` (150-second deadline, `refresh` ignored while loading or when less than 10 minutes old). Each night carries the match reason. Without home places it says so.
+- `bandcamp_follow`: follows the Bandcamp artist or label of an artist, label or release URL through `BandcampAccount.toggleFollow`, only ever to follow (it reads the state first and again after approval). It answers `followed`, `already_following`, `declined` or `not_signed_in`.
+
+The scene tools pass every request through the scenes explorer's caches, TTLs and source switches, so Resident Advisor is read only when the user turned it on.
 
 ### Write scopes instead of one mutating flag
 
 `DiggerTool.isMutating` was a single boolean that only the wishlist tool set. It is now derived from `writeScope`:
 
-- `account`: `bandcamp_wishlist_add` and `like_current`. `requiresConfirmation` is true, the tool waits up to 300 seconds for the user, and the in-app alert is the only way through. Alerts are serialized in `DiggerConfirmation`.
+- `account`: `bandcamp_wishlist_add`, `like_current` and `bandcamp_follow`. They pass through the autonomy gate below; `requiresConfirmation` stays true because the alert is still the path past a quota, and the tool waits up to 300 seconds for the user. Alerts are serialized in `DiggerConfirmation`.
 - `local`: `memory_save` and `crate_suggest`. Reversible writes to the user's own memory, without an alert, controlled by the "Let DIGGER add suggestions" switch.
 - `none`: everything else.
 
-`kasetctl tools` and the MCP tool list publish `writes` and `confirmation`. `DiggerToolSchemaTests` pins the exact sets, so a new account write cannot appear without a test change, and the forbidden-verb test now also bans unlike, pay and order.
+`kasetctl tools` and the MCP tool list publish `writes` and `confirmation`. `DiggerToolSchemaTests` pins the exact sets, so a new account write cannot appear without a test change. The forbidden-verb test bans buy, pay, order, unfollow, unlike, remove, delete, edit and post; "follow" left that list with the user's decision.
+
+### Autonomy within daily quotas (reverses ADR-0057's confirmation rule)
+
+ADR-0057 said there is no way to skip the wishlist alert. On 2026-12-03 the user decided that DIGGER may like, follow and wishlist on its own within daily quotas, with Undo, and never buys. `DiggerAutonomy` implements it:
+
+- One switch, "Let DIGGER like, wishlist and follow on its own" (Settings → DIGGER → Act on its own), on by default because the user asked for it, and three daily quotas: 30 likes, 15 wishlist adds and 10 follows, each editable from 0 to 200. Counters are per local calendar day and stored in UserDefaults; they reset at midnight.
+- Each account write first tries to reserve one unit of its quota. Within the quota the write happens without an alert and Kaset shows an Undo toast in the shared toast host: likes reuse the player bar ♥ path, which already shows its Undo toast; a wishlist add offers Undo that removes the release; a follow offers Undo that unfollows. The tool's answer carries a `message` saying it acted on its own and how much of today's quota is used, so the agent can tell the user.
+- Past the quota, or with the switch off, the ADR-0057 alert is shown, with Cancel as the default button. A declined alert still answers `declined`.
+- A reserved unit is given back when nothing changed: the track changed, the item was already liked, wishlisted or followed, or the request failed.
+- There is still no tool to buy, unfollow, unlike, remove from a wishlist, delete or post. Undo stays a user action in Kaset.
 
 ### Data chores on the local model
 
@@ -57,6 +77,7 @@ The tool is open to every engine, so Grok, Claude or Codex can hand long lists t
 ## Consequences
 
 - Grok, Claude, Codex and Ollama all see the same tools and rules, and a test keeps the Grok paste block in `docs/digger-kaset.md` verbatim.
-- Cloud engines can now receive digging memory entries, Influence and For you data, as the user decided. The notes switch, the read switch and the suggestion switch in Settings → Digging still apply to every engine.
+- Cloud engines can now receive digging memory entries, Influence and For you data, version checks and scene data, as the user decided (AI may process Bandcamp data, 2026-12-03 15:59). The notes switch, the read switch and the suggestion switch in Settings → Digging still apply to every engine.
 - The Codex engine depends on Codex CLI flags (`--disable shell_tool`, `--ignore-user-config`, `default_tools_approval_mode`) verified on 0.173.0. If a later Codex renames them, the run fails or the stream check stops it rather than running with a shell.
-- `version_check` and `scene_*` still need to be added once their engines land.
+- DIGGER can now write to the user's Bandcamp and YouTube accounts without a prompt, bounded by the quotas and always with Undo. Setting a quota to 0, or turning the switch off, brings back the confirmation for that action.
+- `kasetctl` gains `versions`, `scene-search`, `scene-artist`, `scene-label`, `nights` and `follow`. AppleScript reaches every tool through the generic `digger tool` command, which takes any tool name.
