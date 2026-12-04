@@ -370,7 +370,7 @@ struct KasetApp: App {
             }
 
             CommandMenu("Playback") {
-                Button(self.activePlayerIsPlaying ? "Pause" : "Play") {
+                Button(self.activePlayerIsPlaying ? String(localized: "Pause") : String(localized: "Play")) {
                     self.performPlayPause()
                 }
                 .keyboardShortcut(self.playbackShortcut(.space, modifiers: []))
@@ -429,7 +429,7 @@ struct KasetApp: App {
                 .keyboardShortcut(self.playbackShortcut(.downArrow, modifiers: .command))
 
                 if self.settings.appExperience.includesMusic {
-                    Button(self.playerService.isMuted ? "Unmute" : "Mute") {
+                    Button(self.playerService.isMuted ? String(localized: "Unmute") : String(localized: "Mute")) {
                         Task {
                             await self.playerService.toggleMute()
                         }
@@ -447,7 +447,7 @@ struct KasetApp: App {
                 if self.settings.appExperience.includesMusic {
                     Divider()
 
-                    Button(self.playerService.shuffleEnabled ? "Shuffle Off" : "Shuffle On") {
+                    Button(self.playerService.shuffleEnabled ? String(localized: "Shuffle Off") : String(localized: "Shuffle On")) {
                         self.playerService.toggleShuffle()
                     }
                     .keyboardShortcut("s", modifiers: .command)
@@ -459,7 +459,7 @@ struct KasetApp: App {
 
                     Divider()
 
-                    Button(self.playerService.showLyrics ? "Hide Lyrics" : "Show Lyrics") {
+                    Button(self.playerService.showLyrics ? String(localized: "Hide Lyrics") : String(localized: "Show Lyrics")) {
                         guard self.settings.appSource == .music else { return }
                         withAnimation(.easeInOut(duration: 0.2)) {
                             self.playerService.showLyrics.toggle()
@@ -516,7 +516,7 @@ struct KasetApp: App {
                 if self.settings.appExperience.showsSourceToggle {
                     Divider()
 
-                    Button(self.settings.appSource == .music ? "Switch to YouTube" : "Switch to Music") {
+                    Button(self.settings.appSource == .music ? String(localized: "Switch to YouTube") : String(localized: "Switch to Music")) {
                         if self.settings.appSource == .video {
                             self.youtubePlayerService.prepareForSourceSwitch()
                         }

@@ -93,9 +93,9 @@ if not app_intents_metadata.exists():
     errors.append(f"App Intents metadata is missing at {app_intents_metadata}")
 elif not json.loads(app_intents_metadata.read_text(encoding="utf-8")).get("actions"):
     errors.append("App Intents metadata declares no actions")
-app_shortcut_phrases = app_path / "Contents/Resources/en.lproj/AppShortcuts.strings"
-if not app_shortcut_phrases.exists():
-    errors.append(f"App Shortcut phrases are missing at {app_shortcut_phrases}")
+app_shortcut_phrases = sorted((app_path / "Contents/Resources").glob("*.lproj/AppShortcuts.strings"))
+if app_shortcut_phrases:
+    errors.append(f"App Shortcut (Siri) phrase tables must not ship (ADR-0072): {app_shortcut_phrases[0]}")
 assets_car = app_path / "Contents/Resources/Assets.car"
 if not assets_car.exists():
     errors.append(f"Compiled main asset catalog is missing at {assets_car}")

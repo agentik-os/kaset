@@ -47,3 +47,8 @@ The fork is a digging app. From any track on YouTube Music, YouTube or Bandcamp,
 - A release is a **repress** when another release with the same normalized title has an earlier year. It is **new** when its ID wasn't seen at the previous check. The first check marks everything as seen.
 - Checks run when the watch list opens, if the last one is more than 12 hours old, or when the user asks. Every Discogs call goes through the shared `DiscogsRateLimiter`, 55 requests per rolling minute, and `DiscogsClient.send(method:path:parameters:body:token:)`.
 - The "Where to buy" sheet can add a pressing's label to the watch list.
+
+## Test fixtures (2026-12-04)
+
+- The Discogs search fixture in `VinylFinderTests` is synthetic: release id `900000001`, "Synthetic Artist", "Synthetic Label", catalogue number `SYN 001`. The id is far above any id Discogs has issued, so it cannot point at a real record. It replaces id `249504`, which was invented, labelled as Ricardo Villalobos "Heike", and actually belongs to another record.
+- Fixtures either come from a recorded and scrubbed live response, with the source named, or are synthetic and say so in their names. Never reuse a real-looking id for a different record.

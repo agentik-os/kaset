@@ -85,7 +85,8 @@ struct AIErrorTests {
         guard #available(macOS 26.0, *) else { return }
         let error = AIError.notAvailable(reason: "Not enabled")
         #expect(error.recoverySuggestion != nil)
-        #expect(error.recoverySuggestion?.contains("System Settings") == true)
+        #expect(error.recoverySuggestion == "Choose an AI provider in Settings.")
+        #expect(error.errorDescription == "AI unavailable: Not enabled")
     }
 
     @Test("modelNotReady has recovery suggestion")

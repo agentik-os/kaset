@@ -497,7 +497,7 @@ final class CommandBarViewModel {
     private func queueFallbackLead(for reason: FallbackReason) -> String {
         switch reason {
         case .aiUnavailable, .unsupportedLocale, .modelNotReady:
-            "Apple Intelligence wasn't available for a fuller queue analysis, so here's a quick summary:"
+            String(localized: "AI wasn't available for a fuller queue analysis, so here's a quick summary:")
         case .timedOut, .sessionBusy:
             "Queue analysis took too long, so here's a quick summary:"
         case .decodingFailure, .contextWindowExceeded, .unknown:

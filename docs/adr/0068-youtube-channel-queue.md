@@ -1,6 +1,8 @@
-# ADR-0041: YouTube channel queue ("Play all")
+# ADR-0068: YouTube channel queue ("Play all")
 
 ## Status
+
+Renumbered from fork ADR-0041 on 2026-12-04, because upstream also uses 0041.
 
 Accepted (Agentik fork)
 

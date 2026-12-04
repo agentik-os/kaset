@@ -543,7 +543,7 @@ tell application "Kaset"
 end tell
 ```
 
-### App Intents (Shortcuts, Siri, Spotlight)
+### App Intents (Shortcuts, Spotlight)
 
 **Directory**: `Sources/Kaset/Services/AppIntents/` · Decision record: [ADR-0033](adr/0033-app-intents.md) · User docs: [shortcuts.md](shortcuts.md)
 
@@ -553,14 +553,13 @@ end tell
 | `PlaybackControlIntents.swift` | Play/pause, pause, resume, next/previous (via `NowPlayingManager.handleAppIntentCommand`), get current song, like/dislike |
 | `PlayContentIntents.swift` | Play music (search), song, playlist, album, Liked Music; playlist and album intents are also the entities' `OpenIntent`s |
 | `MusicEntities.swift` | `SongEntity`, `PlaylistEntity`, `AlbumEntity` (the latter two `IndexedEntity`) and their string queries |
-| `KasetShortcuts.swift` | `AppShortcutsProvider` with Siri phrases, localized from `Resources/AppShortcuts.xcstrings` |
 | `SpotlightLibraryIndexer.swift` | Replaces the Spotlight index with the signed-in Library's playlists and albums |
 
 **Implementation Details**:
 
-- `MainWindow` publishes the Library to the bridge once it has loaded (empty when signed out); the bridge reindexes Spotlight and refreshes App Shortcut parameters.
+- `MainWindow` publishes the Library to the bridge once it has loaded (empty when signed out); the bridge reindexes Spotlight. The fork ships no `AppShortcutsProvider` and no Siri phrases ([ADR-0072](adr/0072-no-siri-no-apple-intelligence-on-screen.md)).
 - Playback intents set `openAppWhenRun`, wait for `AppIntentsBridge.isReady` (the same gate as `kaset://` deep links), and show the main window before playing.
-- `Scripts/build-app.sh` generates `Metadata.appintents` with `appintentsmetadataprocessor`, since SwiftPM has no App Intents build phase, and fails if `AppShortcuts.xcstrings` is out of sync with the phrases in code.
+- `Scripts/build-app.sh` generates `Metadata.appintents` with `appintentsmetadataprocessor`, since SwiftPM has no App Intents build phase, and fails if any App Shortcut (Siri) phrase is extracted.
 - Intents only run in team-signed builds and from `/Applications` or `~/Applications`.
 
 ### UpdaterService
@@ -839,7 +838,7 @@ enum AccessibilityID {
 SwiftUI modifier to hide AI features when unavailable:
 
 ```swift
-.requiresIntelligence()  // Hides view if Apple Intelligence unavailable
+.requiresIntelligence()  // Hides view if the on-device AI model is unavailable or AI is turned off
 ```
 
 Checks `FoundationModelsService.shared.isAvailable` and applies opacity/disabled state.

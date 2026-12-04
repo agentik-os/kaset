@@ -1,6 +1,8 @@
-# ADR-0042: Now Playing widget (Notification Center and desktop)
+# ADR-0069: Now Playing widget (Notification Center and desktop)
 
 ## Status
+
+Renumbered from fork ADR-0042 on 2026-12-04, because upstream also uses 0042.
 
 Accepted (Agentik fork)
 

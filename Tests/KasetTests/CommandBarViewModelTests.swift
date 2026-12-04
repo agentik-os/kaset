@@ -572,7 +572,7 @@ struct CommandBarViewModelTests {
         #expect(viewModel.lastFallbackReason == .aiUnavailable)
         #expect(
             viewModel.resultMessage?.hasPrefix(
-                "Apple Intelligence wasn't available for a fuller queue analysis, so here's a quick summary:"
+                "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
             ) == true
         )
         #expect(viewModel.resultMessage?.contains("Currently on \"Pink + White\" by Frank Ocean.") == true)

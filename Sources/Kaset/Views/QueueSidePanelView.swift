@@ -399,7 +399,7 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
                 let isPinned = MainActor.assumeIsolated { manager.isPinned(song: song) }
 
                 let favoritesItem = NSMenuItem(
-                    title: isPinned ? "Remove from Favorites" : "Add to Favorites",
+                    title: isPinned ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites"),
                     action: #selector(Coordinator.contextMenuFavorites(_:)),
                     keyEquivalent: ""
                 )
@@ -411,7 +411,7 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
                 menu.addItem(NSMenuItem.separator())
             }
 
-            let startRadioItem = NSMenuItem(title: "Start Radio", action: #selector(Coordinator.contextMenuStartRadio(_:)), keyEquivalent: "")
+            let startRadioItem = NSMenuItem(title: String(localized: "Start Radio"), action: #selector(Coordinator.contextMenuStartRadio(_:)), keyEquivalent: "")
             startRadioItem.target = self
             startRadioItem.representedObject = entry
             startRadioItem.image = NSImage(systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: nil)
@@ -420,7 +420,7 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
             menu.addItem(NSMenuItem.separator())
 
             if song.shareURL != nil {
-                let shareItem = NSMenuItem(title: "Share", action: #selector(Coordinator.contextMenuShare(_:)), keyEquivalent: "")
+                let shareItem = NSMenuItem(title: String(localized: "Share"), action: #selector(Coordinator.contextMenuShare(_:)), keyEquivalent: "")
                 shareItem.target = self
                 shareItem.representedObject = song
                 shareItem.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
@@ -429,7 +429,7 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
             }
 
             if entry.id != self.currentEntryID {
-                let removeItem = NSMenuItem(title: "Remove from Queue", action: #selector(Coordinator.contextMenuRemove(_:)), keyEquivalent: "")
+                let removeItem = NSMenuItem(title: String(localized: "Remove from Queue"), action: #selector(Coordinator.contextMenuRemove(_:)), keyEquivalent: "")
                 removeItem.target = self
                 removeItem.representedObject = entry.id.uuidString
                 removeItem.image = NSImage(systemSymbolName: "minus.circle", accessibilityDescription: nil)

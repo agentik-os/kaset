@@ -6,7 +6,7 @@ struct DiggerCommands: Commands {
             Button {
                 DiggerPanelState.shared.toggle()
             } label: {
-                Text(verbatim: "DIGGER")
+                Text(String(localized: "DIGGER"))
             }
             .keyboardShortcut("d", modifiers: [.command, .shift])
         }

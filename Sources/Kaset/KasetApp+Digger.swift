@@ -22,11 +22,11 @@ extension PlayerService.RepeatMode {
     var commandTitle: String {
         switch self {
         case .off:
-            "Repeat All"
+            String(localized: "Repeat All")
         case .all:
-            "Repeat One"
+            String(localized: "Repeat One")
         case .one:
-            "Repeat Off"
+            String(localized: "Repeat Off")
         }
     }
 }

@@ -154,7 +154,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.autoenablesItems = false
 
         let playPauseItem = NSMenuItem(
-            title: "Play/Pause",
+            title: String(localized: "Play/Pause"),
             action: #selector(dockMenuPlayPause),
             keyEquivalent: ""
         )
@@ -162,7 +162,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(playPauseItem)
 
         let nextItem = NSMenuItem(
-            title: "Next Track",
+            title: String(localized: "Next Track"),
             action: #selector(dockMenuNext),
             keyEquivalent: ""
         )
@@ -170,7 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(nextItem)
 
         let previousItem = NSMenuItem(
-            title: "Previous Track",
+            title: String(localized: "Previous Track"),
             action: #selector(dockMenuPrevious),
             keyEquivalent: ""
         )
