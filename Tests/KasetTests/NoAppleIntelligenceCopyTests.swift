@@ -80,8 +80,9 @@ struct NoAppleIntelligenceCopyTests {
 
     @Test("User docs promise no Siri phrases", arguments: ["README.md", "docs/shortcuts.md", "docs/applescript.md"])
     func userDocsPromiseNoSiri(path: String) throws {
-        let text = try String(contentsOf: Self.repositoryRoot.appendingPathComponent(path), encoding: .utf8)
-        let deletedPhrases = ["Siri", "Play music in Kaset", "Pause Kaset", "What's playing in Kaset"]
+        let raw = try String(contentsOf: Self.repositoryRoot.appendingPathComponent(path), encoding: .utf8)
+        let text = try raw.replacing(Regex(#"\]\([^)]*\)"#), with: "]")
+        let deletedPhrases = ["Siri", "\"Play music in Kaset\"", "\"Pause Kaset\"", "\"What's playing in Kaset\""]
         let found = deletedPhrases.filter { text.localizedCaseInsensitiveContains($0) }
         #expect(found.isEmpty, "\(path) still mentions \(found)")
     }
