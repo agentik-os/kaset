@@ -317,7 +317,7 @@ struct BandcampPlayerBar: View {
         )
         .symbolEffect(.bounce, value: self.isCurrentTrackLiked)
         .help(DiggingLikeController.shared.isBandcampPending(self.track)
-            ? String(localized: "Adding…")
+            ? (self.isCurrentTrackLiked ? String(localized: "Removing…") : String(localized: "Adding…"))
             : String(localized: "Like: adds the release to your Bandcamp wishlist and saves it to Finds"))
         .disabled(self.track == nil || DiggingLikeController.shared.isBandcampPending(self.track))
         .contextMenu {

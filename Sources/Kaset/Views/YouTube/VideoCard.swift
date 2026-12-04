@@ -4,6 +4,7 @@ struct VideoCard: View {
     let video: YouTubeVideo
     @Environment(AuthService.self) private var authService: AuthService?
     @State private var isHovering = false
+    @FocusState private var isHeartFocused: Bool
 
     private var hasPersonalAccount: Bool {
         self.authService?.hasPersonalAccount == true
@@ -17,18 +18,24 @@ struct VideoCard: View {
         VStack(alignment: .leading, spacing: 8) {
             VideoThumbnailView(video: self.video)
                 .overlay(alignment: .topTrailing) {
-                    if self.isHovering || self.isLiked {
-                        DigCoverHeartButton(
-                            isLiked: self.isLiked,
-                            help: DiggingLikeController.likeHelp(service: self.hasPersonalAccount ? .video : nil)
-                        ) {
-                            DiggingLikeController.shared.toggleYouTubeVideo(self.video, hasPersonalAccount: self.hasPersonalAccount)
-                        }
-                        .padding(6)
-                        .transition(.opacity)
+                    let isVisible = DigCoverHeartButton.isVisible(
+                        isHovering: self.isHovering,
+                        isFocused: self.isHeartFocused,
+                        isLiked: self.isLiked
+                    )
+                    DigCoverHeartButton(
+                        isLiked: self.isLiked,
+                        help: DiggingLikeController.likeHelp(service: self.hasPersonalAccount ? .video : nil)
+                    ) {
+                        DiggingLikeController.shared.toggleYouTubeVideo(self.video, hasPersonalAccount: self.hasPersonalAccount)
                     }
+                    .focused(self.$isHeartFocused)
+                    .padding(6)
+                    .opacity(isVisible ? 1 : 0)
+                    .allowsHitTesting(isVisible)
                 }
                 .animation(AppAnimation.quick, value: self.isHovering)
+                .animation(AppAnimation.quick, value: self.isHeartFocused)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.video.title)

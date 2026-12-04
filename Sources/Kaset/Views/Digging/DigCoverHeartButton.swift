@@ -1,6 +1,10 @@
 import SwiftUI
 
 struct DigCoverHeartButton: View {
+    static func isVisible(isHovering: Bool, isFocused: Bool, isLiked: Bool) -> Bool {
+        isHovering || isFocused || isLiked
+    }
+
     let isLiked: Bool
     let help: String
     var size: CGFloat = 30
