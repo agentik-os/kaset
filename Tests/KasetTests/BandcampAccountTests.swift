@@ -151,4 +151,51 @@ struct BandcampAccountTests {
         }
         #expect(account.wishlistKeys == ["a11"])
     }
+    @Test("A failed first key load is retried by the next readiness wait")
+    func readinessRetriesKeys() async {
+        let (account, server) = self.make()
+        server.behaviour.withLock { $0.wishlistStatus = 429 }
+        await account.waitUntilReady()
+        #expect(account.isSignedIn)
+        #expect(!account.keysLoaded)
+        server.behaviour.withLock { $0.wishlistStatus = 200 }
+        await account.waitUntilReady()
+        #expect(account.keysLoaded)
+        #expect(account.wishlistKeys == ["a11"])
+    }
+
+    @Test("Without loaded keys a toggle refuses instead of guessing")
+    func toggleRefusesWithoutKeys() async {
+        let (account, server) = self.make()
+        server.behaviour.withLock { $0.wishlistStatus = 429 }
+        await #expect(throws: BandcampError.self) {
+            try await account.toggleWishlist(Self.album(11))
+        }
+        #expect(!server.paths.withLock { $0 }.contains("/uncollect_item_cb"))
+        #expect(!server.paths.withLock { $0 }.contains("/collect_item_cb"))
+    }
+
+    @Test("setWishlisted posts the wanted state even when the keys say otherwise")
+    func setWishlistedIsIdempotent() async throws {
+        let (account, server) = self.make()
+        try await account.setWishlisted(true, album: Self.album(11))
+        #expect(server.paths.withLock { $0.last } == "/collect_item_cb")
+        #expect(account.wishlistKeys == ["a11"])
+        try await account.setWishlisted(false, album: Self.album(22))
+        #expect(server.paths.withLock { $0.last } == "/uncollect_item_cb")
+        #expect(account.wishlistKeys == ["a11"])
+    }
+
+    @Test("A readiness wait after an unreachable refresh tries again")
+    func readinessRetriesUnreachable() async {
+        let (account, server) = self.make()
+        server.behaviour.withLock { $0.homepageStatus = 429 }
+        await account.waitUntilReady()
+        #expect(account.unreachableReason?.contains("429") == true)
+        server.behaviour.withLock { $0.homepageStatus = 200 }
+        await account.waitUntilReady()
+        #expect(account.unreachableReason == nil)
+        #expect(account.fan?.id == 4242)
+        #expect(account.keysLoaded)
+    }
 }

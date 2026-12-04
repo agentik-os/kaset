@@ -4,10 +4,12 @@ import Observation
 @MainActor
 protocol BandcampWishlistServicing: AnyObject {
     var isSignedIn: Bool { get }
+    var unreachableReason: String? { get }
+    var keysLoaded: Bool { get }
     func album(at url: URL) async throws -> BandcampAlbum
     func isWishlisted(_ album: BandcampAlbum) -> Bool
     func owns(_ album: BandcampAlbum) -> Bool
-    func toggleWishlist(_ album: BandcampAlbum) async throws
+    func setWishlisted(_ wanted: Bool, album: BandcampAlbum) async throws
     func waitUntilReady() async
 }
 
@@ -15,6 +17,14 @@ protocol BandcampWishlistServicing: AnyObject {
 final class LiveBandcampWishlist: BandcampWishlistServicing {
     var isSignedIn: Bool {
         BandcampAccount.shared.isSignedIn
+    }
+
+    var unreachableReason: String? {
+        BandcampAccount.shared.unreachableReason
+    }
+
+    var keysLoaded: Bool {
+        BandcampAccount.shared.keysLoaded
     }
 
     func album(at url: URL) async throws -> BandcampAlbum {
@@ -33,8 +43,8 @@ final class LiveBandcampWishlist: BandcampWishlistServicing {
         BandcampAccount.shared.owns(album)
     }
 
-    func toggleWishlist(_ album: BandcampAlbum) async throws {
-        try await BandcampAccount.shared.toggleWishlist(album)
+    func setWishlisted(_ wanted: Bool, album: BandcampAlbum) async throws {
+        try await BandcampAccount.shared.setWishlisted(wanted, album: album)
     }
 }
 
@@ -411,30 +421,63 @@ final class DiggingLikeController {
         self.pendingAlbumURLs.insert(urlKey)
         self.pendingTralbumKeys.insert(tralbumKey)
         self.bandcampFailures[urlKey] = nil
+        let retry: @MainActor () -> Void = { [weak self] in self?.toggleBandcampAlbum(album) }
         let add = !self.bandcamp.isWishlisted(album)
-        let applyTask = self.apply(
-            self.wishlistRemote(album: album, add: add),
-            toasts: DigLikeToasts(
-                pending: add ? String(localized: "Adding…") : String(localized: "Removing…"),
-                success: add
-                    ? String(localized: "Added to your Bandcamp wishlist and saved to Finds")
-                    : String(localized: "Removed from your Bandcamp wishlist"),
-                successImage: add ? "heart.fill" : "heart.slash",
-                failureKey: urlKey
-            ),
-            onApplied: { [weak self] in self?.rememberBandcampWishlist(album, wishlisted: add) },
-            rollback: { [weak self] applied in
-                if applied {
-                    self?.rememberBandcampWishlist(album, wishlisted: !add)
-                }
-            },
-            retry: { [weak self] in self?.toggleBandcampAlbum(album) }
-        )
         return Task { [weak self] in
-            await applyTask.value
-            self?.pendingAlbumURLs.remove(urlKey)
-            self?.pendingTralbumKeys.remove(tralbumKey)
+            guard let self else { return }
+            defer {
+                self.pendingAlbumURLs.remove(urlKey)
+                self.pendingTralbumKeys.remove(tralbumKey)
+            }
+            await self.bandcamp.waitUntilReady()
+            guard self.bandcampAccountIsUsable(key: urlKey, retry: retry, requiresSignIn: true) else { return }
+            guard self.bandcamp.isWishlisted(album) != add else {
+                self.rememberBandcampWishlist(album, wishlisted: add)
+                self.toasts.show(
+                    add
+                        ? String(localized: "Already in your Bandcamp wishlist. Saved to Finds as liked.")
+                        : String(localized: "Removed from your Bandcamp wishlist"),
+                    systemImage: add ? "heart.fill" : "heart.slash"
+                )
+                return
+            }
+            await self.apply(
+                self.wishlistRemote(album: album, add: add),
+                toasts: DigLikeToasts(
+                    pending: add ? String(localized: "Adding…") : String(localized: "Removing…"),
+                    success: add
+                        ? String(localized: "Added to your Bandcamp wishlist and saved to Finds")
+                        : String(localized: "Removed from your Bandcamp wishlist"),
+                    successImage: add ? "heart.fill" : "heart.slash",
+                    failureKey: urlKey
+                ),
+                onApplied: { [weak self] in self?.rememberBandcampWishlist(album, wishlisted: add) },
+                rollback: { [weak self] applied in
+                    if applied {
+                        self?.rememberBandcampWishlist(album, wishlisted: !add)
+                    }
+                },
+                retry: retry
+            ).value
         }
+    }
+
+    private func bandcampAccountIsUsable(key: URL, retry: @escaping @MainActor () -> Void, requiresSignIn: Bool) -> Bool {
+        if let reason = self.bandcamp.unreachableReason {
+            self.fail(String(localized: "Couldn't reach Bandcamp."), error: BandcampError.rejected(reason), key: key, retry: retry)
+            return false
+        }
+        guard self.bandcamp.isSignedIn else {
+            if requiresSignIn {
+                self.fail(String(localized: "Couldn't update your Bandcamp wishlist."), error: BandcampError.notSignedIn, key: key, retry: retry)
+            }
+            return !requiresSignIn
+        }
+        guard self.bandcamp.keysLoaded else {
+            self.fail(String(localized: "Couldn't load your Bandcamp wishlist."), error: DigLikeRemoteError.notApplied, key: key, retry: retry)
+            return false
+        }
+        return true
     }
 
     private func toggleBandcampRelease(
@@ -454,6 +497,7 @@ final class DiggingLikeController {
             guard let self else { return }
             defer { self.pendingAlbumURLs.remove(urlKey) }
             await self.bandcamp.waitUntilReady()
+            guard self.bandcampAccountIsUsable(key: urlKey, retry: retry, requiresSignIn: false) else { return }
             guard self.bandcamp.isSignedIn else {
                 await self.toggle(
                     candidate,
@@ -697,13 +741,9 @@ final class DiggingLikeController {
 
     private func wishlistRemote(album: BandcampAlbum, add: Bool) -> DigLikeRemote {
         let bandcamp = self.bandcamp
-        let setWishlisted: @MainActor (Bool) async throws -> Void = { wanted in
-            guard bandcamp.isWishlisted(album) != wanted else { return }
-            try await bandcamp.toggleWishlist(album)
-        }
         return DigLikeRemote(
-            apply: { try await setWishlisted(add) },
-            revert: { try await setWishlisted(!add) },
+            apply: { try await bandcamp.setWishlisted(add, album: album) },
+            revert: { try await bandcamp.setWishlisted(!add, album: album) },
             failureMessage: String(localized: "Couldn't update your Bandcamp wishlist.")
         )
     }
@@ -764,7 +804,9 @@ extension DigLikeRemote {
 
     @MainActor
     static func youtube(videoId: String, youtubePlayer: YouTubePlayerService, isLiked: Bool) -> DigLikeRemote {
-        let previous: YouTubeRating = isLiked ? .like : .none
+        let previous: YouTubeRating = youtubePlayer.currentVideo?.videoId == videoId
+            ? youtubePlayer.currentRating
+            : (isLiked ? .like : .none)
         let target: YouTubeRating = isLiked ? .none : .like
         return DigLikeRemote(
             apply: { try await youtubePlayer.setRating(target, forVideoId: videoId) },

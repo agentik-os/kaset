@@ -162,7 +162,7 @@
             <result type="text" description="JSON envelope."/>
         </command>
 
-        <command name="add to bandcamp wishlist" code="Kastbcwl" description="Ask to add a Bandcamp release to the wishlist. Kaset always asks the user for confirmation first and never buys anything. Returns JSON with status added, already_wishlisted, declined or not_signed_in.">
+        <command name="add to bandcamp wishlist" code="Kastbcwl" description="Ask to add a Bandcamp release to the wishlist. Kaset always asks the user for confirmation first and never buys anything. Returns JSON with status added, already_wishlisted, declined, not_signed_in or unreachable.">
             <cocoa class="KasetAddToBandcampWishlistCommand"/>
             <direct-parameter type="text" description="An https Bandcamp album or track URL."/>
             <result type="text" description="JSON envelope."/>

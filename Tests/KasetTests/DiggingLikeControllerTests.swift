@@ -21,78 +21,6 @@ private func trackCandidate(
     )
 }
 
-@MainActor
-private final class FakeBandcampWishlist: BandcampWishlistServicing {
-    var isSignedIn = true
-    var wishlisted: Set<String> = []
-    var owned: Set<String> = []
-    var toggles = 0
-    var startedToggles = 0
-    var albumLoads = 0
-    var failsAlbumLoads = false
-    var albumLoadError: (any Error)?
-    var toggleError: (any Error)?
-    var readyWaits = 0
-    var becomesSignedInWhenReady = false
-    var holdsToggles = false
-    private var heldToggles: [CheckedContinuation<Void, Never>] = []
-    let album: BandcampAlbum
-
-    init(album: BandcampAlbum) {
-        self.album = album
-    }
-
-    func album(at _: URL) async throws -> BandcampAlbum {
-        self.albumLoads += 1
-        if let albumLoadError {
-            throw albumLoadError
-        }
-        if self.failsAlbumLoads {
-            throw BandcampError.badResponse(500)
-        }
-        return self.album
-    }
-
-    func waitUntilReady() async {
-        self.readyWaits += 1
-        if self.becomesSignedInWhenReady {
-            self.isSignedIn = true
-        }
-    }
-
-    func releaseHeldToggles() {
-        self.holdsToggles = false
-        let held = self.heldToggles
-        self.heldToggles = []
-        held.forEach { $0.resume() }
-    }
-
-    func isWishlisted(_ album: BandcampAlbum) -> Bool {
-        album.tralbumKey.map(self.wishlisted.contains) ?? false
-    }
-
-    func owns(_ album: BandcampAlbum) -> Bool {
-        album.tralbumKey.map(self.owned.contains) ?? false
-    }
-
-    func toggleWishlist(_ album: BandcampAlbum) async throws {
-        guard let key = album.tralbumKey else { return }
-        self.startedToggles += 1
-        if self.holdsToggles {
-            await withCheckedContinuation { self.heldToggles.append($0) }
-        }
-        if let toggleError {
-            throw toggleError
-        }
-        self.toggles += 1
-        if self.wishlisted.contains(key) {
-            self.wishlisted.remove(key)
-        } else {
-            self.wishlisted.insert(key)
-        }
-    }
-}
-
 @Suite("Digging like control", .serialized)
 @MainActor
 struct DiggingLikeControllerTests {
@@ -124,16 +52,26 @@ struct DiggingLikeControllerTests {
         }
     }
 
-    private func make(_ fake: FakeBandcampWishlist? = nil) -> (DiggingLikeController, DiggingMemoryStore, UndoToastCenter, FakeBandcampWishlist) {
+    private struct Rig {
+        let controller: DiggingLikeController
+        let store: DiggingMemoryStore
+        let toasts: UndoToastCenter
+        let fake: FakeBandcampWishlist
+    }
+
+    private func make(_ fake: FakeBandcampWishlist? = nil) -> Rig {
         let store = DiggingMemoryStore(fileURL: tempFileURL(), persists: false)
         let toasts = UndoToastCenter()
         let bandcamp = fake ?? FakeBandcampWishlist(album: Self.album())
-        return (DiggingLikeController(store: store, toasts: toasts, bandcamp: bandcamp), store, toasts, bandcamp)
+        return Rig(controller: DiggingLikeController(store: store, toasts: toasts, bandcamp: bandcamp), store: store, toasts: toasts, fake: bandcamp)
     }
 
     @Test("A like saves a liked find, applies the remote and Undo reverts both")
     func likeAndUndo() async throws {
-        let (controller, store, toasts, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
         var applied = 0
         var reverted = 0
         let remote = DigLikeRemote(apply: { applied += 1 }, revert: { reverted += 1 }, failureMessage: "x")
@@ -151,7 +89,10 @@ struct DiggingLikeControllerTests {
 
     @Test("Unliking keeps the find and clears liked")
     func unlike() async throws {
-        let (controller, store, toasts, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
         await controller.toggle(trackCandidate(), isLiked: false, remote: nil)?.value
         let id = try #require(store.finds.first?.id)
         store.update(id) { $0.why = "keeper" }
@@ -165,7 +106,10 @@ struct DiggingLikeControllerTests {
 
     @Test("A failing remote rolls the like back and offers Retry")
     func remoteFailure() async throws {
-        let (controller, store, toasts, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
         var fails = true
         var applied = 0
         let remote = DigLikeRemote(
@@ -194,7 +138,11 @@ struct DiggingLikeControllerTests {
 
     @Test("A remote like shows Adding… until the service answers, then the success")
     func pendingThenSuccess() async {
-        let (controller, store, toasts, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        let fake = rig.fake
         fake.holdsToggles = true
         let task = controller.toggleBandcamp(Self.track, position: nil)
         await self.waitUntil { fake.startedToggles == 1 }
@@ -207,7 +155,11 @@ struct DiggingLikeControllerTests {
 
     @Test("A refused wishlist add rolls back, shows Bandcamp's reason, and the next tap collects again")
     func bandcampFailureRollback() async throws {
-        let (controller, store, toasts, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        let fake = rig.fake
         fake.toggleError = BandcampError.rejected("synthetic refusal")
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(!controller.isBandcampLiked(Self.track))
@@ -226,7 +178,10 @@ struct DiggingLikeControllerTests {
 
     @Test("Retry from the error toast reaches the Bandcamp wishlist")
     func bandcampRetry() async throws {
-        let (controller, _, toasts, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let toasts = rig.toasts
+        let fake = rig.fake
         fake.toggleError = BandcampError.badResponse(429)
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         let toast = try #require(toasts.current)
@@ -244,7 +199,8 @@ struct DiggingLikeControllerTests {
         let fake = FakeBandcampWishlist(album: Self.album())
         fake.isSignedIn = false
         fake.becomesSignedInWhenReady = true
-        let (controller, _, _, _) = self.make(fake)
+        let rig = self.make(fake)
+        let controller = rig.controller
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(fake.readyWaits == 1)
         #expect(fake.toggles == 1)
@@ -255,7 +211,9 @@ struct DiggingLikeControllerTests {
     func tapBypassesCooldown() async {
         let fake = FakeBandcampWishlist(album: Self.album())
         fake.albumLoadError = BandcampError.badResponse(429)
-        let (controller, _, toasts, _) = self.make(fake)
+        let rig = self.make(fake)
+        let controller = rig.controller
+        let toasts = rig.toasts
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(toasts.current?.isError == true)
         fake.albumLoadError = nil
@@ -266,7 +224,11 @@ struct DiggingLikeControllerTests {
 
     @Test("The album page shares the in-flight guard and records the release find after ok")
     func albumPageToggle() async throws {
-        let (controller, store, toasts, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        let fake = rig.fake
         fake.holdsToggles = true
         let task = controller.toggleBandcampAlbum(Self.album())
         #expect(controller.isBandcampAlbumPending(Self.album()))
@@ -289,7 +251,10 @@ struct DiggingLikeControllerTests {
 
     @Test("A refused album-page toggle keeps the reason for the page")
     func albumPageFailure() async {
-        let (controller, store, _, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let fake = rig.fake
         fake.toggleError = BandcampError.rejected("synthetic refusal")
         await controller.toggleBandcampAlbum(Self.album())?.value
         #expect(controller.bandcampFailure(for: Self.albumURL)?.contains("synthetic refusal") == true)
@@ -298,7 +263,9 @@ struct DiggingLikeControllerTests {
 
     @Test("Tracking parameters share one pending guard and cache entry")
     func trackingParameters() async {
-        let (controller, _, _, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let fake = rig.fake
         fake.holdsToggles = true
         let tagged = BandcampTrack(
             id: "t1", title: "Rhythm Sound", artist: "GOAT", trackNumber: 1, duration: 439, streamURL: nil,
@@ -330,7 +297,9 @@ struct DiggingLikeControllerTests {
 
     @Test("toggleNowPlaying on Bandcamp reaches the wishlist")
     func nowPlayingBandcamp() async {
-        let (controller, _, _, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let fake = rig.fake
         controller.bandcampNowPlaying = { (Self.track, 12) }
         #expect(controller.nowPlayingSource == .bandcamp)
         await controller.toggleNowPlaying()?.value
@@ -340,7 +309,9 @@ struct DiggingLikeControllerTests {
 
     @Test("Cover hearts for albums and playlists save liked finds without a remote")
     func coverHeartsLocal() {
-        let (controller, store, _, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
         controller.bandcampNowPlaying = { nil }
         let album = Album(id: "MPREb_synthetic", title: "Synthetic Album", artists: nil, thumbnailURL: nil, year: nil, trackCount: nil)
         controller.toggleMusicItem(.album(album), hasPersonalAccount: true)
@@ -355,7 +326,10 @@ struct DiggingLikeControllerTests {
 
     @Test("A cover heart on a video without a personal account saves to Finds only")
     func coverHeartVideoLocal() {
-        let (controller, store, toasts, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
         let video = YouTubeVideo(videoId: "synthetic01", title: "Synthetic Video", channelName: "Synthetic")
         let task = controller.toggleYouTubeVideo(video, hasPersonalAccount: false)
         #expect(task == nil)
@@ -366,7 +340,8 @@ struct DiggingLikeControllerTests {
 
     @Test("A song cover heart without an account stays local, artists have no heart")
     func coverHeartSong() {
-        let (controller, _, _, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
         let song = Song(id: "synthetic02", title: "Synthetic Song", artists: [], videoId: "synthetic02")
         #expect(controller.toggleMusicItem(.song(song), hasPersonalAccount: false) == nil)
         #expect(controller.isMusicItemLiked(.song(song), hasPersonalAccount: false))
@@ -377,7 +352,11 @@ struct DiggingLikeControllerTests {
 
     @Test("Bandcamp like adds to the wishlist once and Undo removes it")
     func bandcampLike() async throws {
-        let (controller, store, toasts, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        let fake = rig.fake
         await controller.toggleBandcamp(Self.track, position: 10)?.value
         #expect(fake.toggles == 1)
         #expect(fake.wishlisted.contains("a42"))
@@ -396,7 +375,9 @@ struct DiggingLikeControllerTests {
     func bandcampAlreadyWishlisted() async {
         let fake = FakeBandcampWishlist(album: Self.album())
         fake.wishlisted = ["a42"]
-        let (controller, store, _, _) = self.make(fake)
+        let rig = self.make(fake)
+        let controller = rig.controller
+        let store = rig.store
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(fake.toggles == 0)
         #expect(fake.wishlisted.contains("a42"))
@@ -405,7 +386,10 @@ struct DiggingLikeControllerTests {
 
     @Test("A displayed like removes the wishlist entry")
     func bandcampUnlike() async {
-        let (controller, store, _, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let fake = rig.fake
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(fake.toggles == 2)
@@ -418,14 +402,18 @@ struct DiggingLikeControllerTests {
     func bandcampOwnedAndSignedOut() async {
         let owned = FakeBandcampWishlist(album: Self.album())
         owned.owned = ["a42"]
-        let (controller, store, _, _) = self.make(owned)
+        let rig = self.make(owned)
+        let controller = rig.controller
+        let store = rig.store
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(owned.toggles == 0)
         #expect(store.finds.first?.liked == true)
 
         let signedOut = FakeBandcampWishlist(album: Self.album())
         signedOut.isSignedIn = false
-        let (other, otherStore, _, _) = self.make(signedOut)
+        let otherRig = self.make(signedOut)
+        let other = otherRig.controller
+        let otherStore = otherRig.store
         await other.toggleBandcamp(Self.track, position: nil)?.value
         #expect(signedOut.toggles == 0)
         #expect(signedOut.albumLoads == 0)
@@ -434,7 +422,11 @@ struct DiggingLikeControllerTests {
 
     @Test("Undo during a running wishlist request waits and then removes the release")
     func bandcampUndoWhileApplying() async throws {
-        let (controller, store, toasts, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        let fake = rig.fake
         fake.holdsToggles = true
         let task = controller.toggleBandcamp(Self.track, position: nil)
         await self.waitUntil { fake.startedToggles == 1 && toasts.current != nil }
@@ -450,7 +442,9 @@ struct DiggingLikeControllerTests {
 
     @Test("Undo of a remote like runs after the apply finishes")
     func remoteUndoOrdering() async throws {
-        let (controller, _, toasts, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let toasts = rig.toasts
         var events: [String] = []
         let remote = DigLikeRemote(
             apply: {
@@ -470,7 +464,10 @@ struct DiggingLikeControllerTests {
 
     @Test("The Bandcamp heart follows each track of a wishlisted release")
     func bandcampPerTrack() async {
-        let (controller, store, _, fake) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let fake = rig.fake
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(fake.wishlisted.contains("a42"))
         #expect(!controller.isBandcampLiked(Self.secondTrack))
@@ -494,7 +491,8 @@ struct DiggingLikeControllerTests {
     func bandcampWishlistedElsewhere() async {
         let fake = FakeBandcampWishlist(album: Self.album())
         fake.wishlisted = ["a42"]
-        let (controller, _, _, _) = self.make(fake)
+        let rig = self.make(fake)
+        let controller = rig.controller
         _ = try? await controller.albums.album(at: Self.albumURL)
         #expect(controller.isBandcampLiked(Self.track))
         #expect(controller.isBandcampLiked(Self.secondTrack))
@@ -507,7 +505,10 @@ struct DiggingLikeControllerTests {
     func bandcampAlbumFailure() async throws {
         let fake = FakeBandcampWishlist(album: Self.album())
         fake.failsAlbumLoads = true
-        let (controller, store, toasts, _) = self.make(fake)
+        let rig = self.make(fake)
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
         await controller.toggle(DigCaptureCandidateFactory.bandcampTrack(Self.track), isLiked: false, remote: nil)?.value
         await controller.toggleBandcamp(Self.track, position: nil)?.value
         #expect(store.finds.first?.liked == true)
@@ -521,7 +522,9 @@ struct DiggingLikeControllerTests {
 
     @Test("Unliking later in a mix clears the like made earlier in it")
     func mixUnlikeElsewhere() async {
-        let (controller, store, _, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
         let video = YouTubeVideo(videoId: "mix9", title: "Boiler Room Lisbon", channelName: "Boiler Room")
         let early = DigCaptureCandidateFactory.youtubeVideo(video, position: 100, duration: 3600)
         let later = DigCaptureCandidateFactory.youtubeVideo(video, position: 400, duration: 3600)
@@ -534,7 +537,9 @@ struct DiggingLikeControllerTests {
 
     @Test("A like right after a plain capture still records a like sighting")
     func likeAfterCapture() async throws {
-        let (controller, store, _, _) = self.make()
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
         let video = YouTubeVideo(videoId: "mix10", title: "Dekmantel", channelName: "Dekmantel")
         let moment = DigCaptureCandidateFactory.youtubeVideo(video, position: 900, duration: 3600)
         store.capture(moment, via: .playerBar)
@@ -542,5 +547,114 @@ struct DiggingLikeControllerTests {
         let find = try #require(store.finds.first)
         #expect(find.sightings.contains { $0.via == .like })
         #expect(store.likedFindIDs(likedOnVideoId: "mix10") == [find.id])
+    }
+
+    @Test("An album-page tap while keys load never removes a release that is already wishlisted")
+    func albumPageWhileKeysLoad() async {
+        let fake = FakeBandcampWishlist(album: Self.album())
+        fake.keysLoaded = false
+        fake.keysLoadWhenReady = true
+        fake.wishlistedWhenReady = ["a42"]
+        let rig = self.make(fake)
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        await controller.toggleBandcampAlbum(Self.album())?.value
+        #expect(fake.uncollects == 0)
+        #expect(fake.collects == 0)
+        #expect(fake.wishlisted.contains("a42"))
+        #expect(store.finds.first?.liked == true)
+        #expect(toasts.current?.isError == false)
+        #expect(toasts.current?.message == String(localized: "Already in your Bandcamp wishlist. Saved to Finds as liked."))
+    }
+
+    @Test("The album page names the wanted state, so an add never becomes an uncollect")
+    func albumPageNamesWantedState() async {
+        let rig = self.make()
+        let controller = rig.controller
+        let fake = rig.fake
+        await controller.toggleBandcampAlbum(Self.album())?.value
+        #expect(fake.collects == 1)
+        #expect(fake.uncollects == 0)
+        await controller.toggleBandcampAlbum(Self.album())?.value
+        #expect(fake.uncollects == 1)
+        #expect(fake.wishlisted.isEmpty)
+    }
+
+    @Test("Unliking while the wishlist keys failed to load changes nothing and offers Retry")
+    func unlikeWithoutKeys() async throws {
+        let rig = self.make()
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        let fake = rig.fake
+        await controller.toggleBandcamp(Self.track, position: nil)?.value
+        #expect(fake.wishlisted.contains("a42"))
+        fake.keysLoaded = false
+        await controller.toggleBandcamp(Self.track, position: nil)?.value
+        #expect(fake.uncollects == 0)
+        #expect(fake.wishlisted.contains("a42"))
+        #expect(store.finds.first?.liked == true)
+        let toast = try #require(toasts.current)
+        #expect(toast.isError)
+        #expect(toast.message == String(localized: "Couldn't load your Bandcamp wishlist."))
+        #expect(toast.actions.map(\.title) == [String(localized: "Retry")])
+    }
+
+    @Test("Liking while the wishlist keys failed to load sends nothing and saves nothing")
+    func likeWithoutKeys() async throws {
+        let fake = FakeBandcampWishlist(album: Self.album())
+        fake.keysLoaded = false
+        let rig = self.make(fake)
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        await controller.toggleBandcamp(Self.track, position: nil)?.value
+        #expect(fake.toggles == 0)
+        #expect(fake.startedToggles == 0)
+        #expect(store.finds.isEmpty)
+        let toast = try #require(toasts.current)
+        #expect(toast.isError)
+        #expect(toast.message == String(localized: "Couldn't load your Bandcamp wishlist."))
+        fake.keysLoaded = true
+        let retry = try #require(toast.actions.first)
+        toasts.perform(retry, in: toast.id)
+        await self.waitUntil { fake.wishlisted.contains("a42") && !controller.isBandcampPending(Self.track) }
+        #expect(fake.collects == 1)
+        #expect(store.finds.first?.liked == true)
+    }
+
+    @Test("An unreachable Bandcamp shows the reason with Retry instead of a Finds-only like")
+    func unreachableHeart() async throws {
+        let fake = FakeBandcampWishlist(album: Self.album())
+        fake.isSignedIn = false
+        fake.unreachableReason = "synthetic HTTP 429"
+        let rig = self.make(fake)
+        let controller = rig.controller
+        let store = rig.store
+        let toasts = rig.toasts
+        await controller.toggleBandcamp(Self.track, position: nil)?.value
+        #expect(store.finds.isEmpty)
+        #expect(fake.albumLoads == 0)
+        let toast = try #require(toasts.current)
+        #expect(toast.isError)
+        #expect(toast.message.hasPrefix(String(localized: "Couldn't reach Bandcamp.")))
+        #expect(toast.message.contains("synthetic HTTP 429"))
+        #expect(toast.actions.map(\.title) == [String(localized: "Retry")])
+    }
+
+    @Test("An unreachable Bandcamp keeps the reason for the album page")
+    func unreachableAlbumPage() async {
+        let fake = FakeBandcampWishlist(album: Self.album())
+        fake.isSignedIn = false
+        fake.unreachableReason = "synthetic HTTP 429"
+        let rig = self.make(fake)
+        let controller = rig.controller
+        let store = rig.store
+        await controller.toggleBandcampAlbum(Self.album())?.value
+        #expect(controller.bandcampFailure(for: Self.albumURL)?.contains("synthetic HTTP 429") == true)
+        #expect(store.finds.isEmpty)
+        #expect(fake.toggles == 0)
+        #expect(!controller.isBandcampAlbumPending(Self.album()))
     }
 }

@@ -32,6 +32,13 @@ final class BandcampAccount {
         self.fan != nil
     }
 
+    var unreachableReason: String? {
+        if case let .unreachable(reason) = self.state {
+            return reason
+        }
+        return nil
+    }
+
     var dataStore: WKWebsiteDataStore {
         if let storedDataStore {
             return storedDataStore
@@ -67,7 +74,7 @@ final class BandcampAccount {
     }
 
     func waitUntilReady() async {
-        if self.state == .unknown {
+        if self.state == .unknown || self.unreachableReason != nil {
             self.restore()
         }
         if let refreshTask {
@@ -75,6 +82,9 @@ final class BandcampAccount {
         }
         if let keysTask {
             await keysTask.value
+        }
+        if let fan, !self.keysLoaded {
+            await self.reloadKeys(for: fan)
         }
     }
 
@@ -126,22 +136,28 @@ final class BandcampAccount {
 
     func toggleWishlist(_ album: BandcampAlbum) async throws {
         await self.waitUntilReady()
+        guard self.fan != nil, album.tralbumKey != nil else { throw BandcampError.notSignedIn }
+        guard self.keysLoaded else { throw BandcampError.wishlistUnavailable }
+        try await self.setWishlisted(!self.isWishlisted(album), album: album)
+    }
+
+    func setWishlisted(_ wanted: Bool, album: BandcampAlbum) async throws {
+        await self.waitUntilReady()
         guard let fan, let key = album.tralbumKey else { throw BandcampError.notSignedIn }
-        let add = !self.wishlistKeys.contains(key)
         await self.syncCookies()
         do {
-            try await self.client.setWishlisted(add, album: album, fanID: fan.id)
+            try await self.client.setWishlisted(wanted, album: album, fanID: fan.id)
         } catch BandcampError.signInAgain {
             self.restore()
             throw BandcampError.signInAgain
         }
-        if add {
+        if wanted {
             self.wishlistKeys.insert(key)
         } else {
             self.wishlistKeys.remove(key)
         }
         if self.keysTask != nil {
-            self.wishlistEditsDuringReload[key] = add
+            self.wishlistEditsDuringReload[key] = wanted
         }
         self.libraryRevision += 1
     }
