@@ -216,12 +216,17 @@ final class BandcampInfluenceModel {
         self.candidateErrors[id] = nil
         defer { self.previewing.remove(id) }
         do {
-            let band = try await self.catalog.band(id, maxAge: BandcampCatalogCache.bandTTL)
+            let band = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+                try await self.catalog.band(id, maxAge: BandcampCatalogCache.bandTTL)
+            }
             guard band.bandID == id, let entry = BandcampFollowParser.newest(band.entries, limit: 1).first else {
                 self.candidateErrors[id] = String(localized: "Nothing on this page can be streamed")
                 return
             }
-            let result = try await self.catalog.releaseWithTracks(entry, merchFormats: band.merchFormats[entry.itemID] ?? [])
+            let formats = band.merchFormats[entry.itemID] ?? []
+            let result = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+                try await self.catalog.releaseWithTracks(entry, merchFormats: formats)
+            }
             let tracks = Array(result.tracks.prefix(3))
             guard !tracks.isEmpty else {
                 self.candidateErrors[id] = String(localized: "Nothing on this page can be streamed")
@@ -561,7 +566,7 @@ final class BandcampInfluenceModel {
             func enqueueNext() {
                 guard let url = pending.next() else { return }
                 group.addTask {
-                    (url, try? await client.album(at: url).recommendations)
+                    await (url, try? client.album(at: url).recommendations)
                 }
             }
             for _ in 0 ..< Self.concurrentPages {
