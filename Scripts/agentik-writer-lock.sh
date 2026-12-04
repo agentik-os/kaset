@@ -24,7 +24,11 @@ Environment:
   KASET_WRITER_SESSION           session id
   KASET_WRITER_LOCK_STALE_HOURS  age after which a lock is stale (default: 12)
 
-Exit codes: 0 ok, 2 usage error, 3 held by another session, 4 no lock (check).
+acquire and release run behind a short mutex (<lock>.mutex) so a takeover, a
+refresh and a release never interleave.
+
+Exit codes: 0 ok, 2 usage error, 3 held by another session, 4 no lock (check),
+5 mutex busy.
 USAGE
 }
 
@@ -98,6 +102,33 @@ write_lock() {
     rm -f "$tmp"
   fi
 }
+
+MUTEX="$LOCK.mutex"
+MUTEX_STALE_SECONDS=30
+
+mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || now; }
+
+take_mutex() {
+  mkdir -p "$(dirname "$LOCK")"
+  local tries=0
+  until mkdir "$MUTEX" 2>/dev/null; do
+    if [[ -d "$MUTEX" ]] && (( $(now) - $(mtime "$MUTEX") >= MUTEX_STALE_SECONDS )); then
+      mv "$MUTEX" "$MUTEX.stale.$$" 2>/dev/null && rm -rf "$MUTEX.stale.$$"
+      continue
+    fi
+    tries=$((tries + 1))
+    if (( tries >= 400 )); then
+      echo "Writer lock is busy ($MUTEX); try again."
+      exit 5
+    fi
+    sleep 0.05
+  done
+  trap 'rmdir "$MUTEX" 2>/dev/null || true' EXIT
+}
+
+if [[ "$COMMAND" == "acquire" || "$COMMAND" == "release" ]]; then
+  take_mutex
+fi
 
 case "$COMMAND" in
   status)

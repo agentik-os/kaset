@@ -139,6 +139,89 @@ class WriterLockTests(unittest.TestCase):
         self.assertEqual(codes.count(0), 1, codes)
         self.assertEqual(sorted(set(codes)), [0, 3])
 
+    def test_concurrent_forced_takeovers_of_a_stale_lock_have_one_winner(self):
+        for _ in range(3):
+            self.write_lock("synthetic-lead", age_hours=13)
+            procs = [
+                subprocess.Popen(
+                    ["bash", str(SCRIPT), "acquire", "--force"],
+                    env={**os.environ, "KASET_WRITER_LOCK": str(self.lock), "KASET_WRITER_SESSION": f"synthetic-{n}"},
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+                for n in range(6)
+            ]
+            codes = [p.wait() for p in procs]
+            for p in procs:
+                p.stdout.close()
+                p.stderr.close()
+            self.assertEqual(codes.count(0), 1, codes)
+            owner = self.lock.read_text().splitlines()[0]
+            self.assertIn(owner, {f"synthetic-{n}" for n in range(6)})
+            self.assertEqual(codes[int(owner.split("-")[1])], 0)
+            self.assertFalse(Path(f"{self.lock}.mutex").exists())
+
+    def test_a_crashed_mutex_is_cleared_after_thirty_seconds(self):
+        mutex = Path(f"{self.lock}.mutex")
+        mutex.mkdir(parents=True)
+        old = time.time() - 60
+        os.utime(mutex, (old, old))
+        result = self.run_lock("acquire", session="synthetic-lead")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(mutex.exists())
+
+
+class WriterLockCallerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="kaset-writer-lock-callers-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.root = self.tmp / "root"
+        (self.root / "Scripts").mkdir(parents=True)
+        for name in ("agentik-release.sh", "agentik-writer-lock.sh"):
+            shutil.copy2(SCRIPT.with_name(name), self.root / "Scripts" / name)
+        self.lock = self.tmp / "kaset-writer.lock"
+        acquired = int(time.time())
+        self.lock.write_text(f"synthetic-lead\nacquired={acquired}\nhost=synthetic\npid=1\n")
+
+    def environment(self, session):
+        environment = {**os.environ, "KASET_WRITER_LOCK": str(self.lock), "KASET_WRITER_SESSION": session}
+        environment.pop("KASET_WRITER_LOCK_STALE_HOURS", None)
+        return environment
+
+    def test_release_refuses_a_session_that_does_not_hold_the_lock(self):
+        result = subprocess.run(
+            ["bash", str(self.root / "Scripts" / "agentik-release.sh")],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=self.environment("synthetic-other"),
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Writer lock belongs to 'synthetic-lead'", result.stderr)
+        self.assertIn("Nothing published", result.stderr)
+
+    def test_release_refuses_when_no_lock_exists(self):
+        self.lock.unlink()
+        result = subprocess.run(
+            ["bash", str(self.root / "Scripts" / "agentik-release.sh")],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=self.environment("synthetic-other"),
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("No writer lock", result.stderr)
+
+    def test_build_app_installs_nothing_or_asks_the_lock(self):
+        text = SCRIPT.with_name("build-app.sh").read_text()
+        writes = [
+            line
+            for line in text.splitlines()
+            if "/Applications" in line and "Xcode.app" not in line and not line.strip().startswith("echo")
+        ]
+        if writes:
+            self.assertIn("agentik-writer-lock.sh", text, writes)
+
 
 if __name__ == "__main__":
     unittest.main()
