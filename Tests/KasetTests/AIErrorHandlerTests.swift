@@ -86,6 +86,7 @@ struct AIErrorTests {
         let error = AIError.notAvailable(reason: "Not enabled")
         #expect(error.recoverySuggestion != nil)
         #expect(error.recoverySuggestion == "Choose an AI provider in Settings.")
+        #expect(error.errorDescription == "AI unavailable: Not enabled")
     }
 
     @Test("modelNotReady has recovery suggestion")

@@ -33,6 +33,31 @@ struct MenuTitleLocalizationTests {
         #expect(problems.isEmpty, "\(problems.joined(separator: "\n"))")
     }
 
+    @Test("Every menu title resolves through the French bundle")
+    func menuTitlesResolveInFrench() throws {
+        let bundle = try #require(Bundle(path: Self.resourcesDirectory.appendingPathComponent("fr.lproj").path))
+        let missing = "\u{0}missing"
+        let unresolved = Self.menuTitles.filter {
+            bundle.localizedString(forKey: $0, value: missing, table: "Localizable") == missing
+        }
+        #expect(unresolved.isEmpty, "Not resolved in fr.lproj: \(unresolved)")
+    }
+
+    @Test(
+        "Menu titles show their French value",
+        arguments: [
+            ("Switch to YouTube", "Passer à YouTube"),
+            ("Switch to Music", "Passer à YouTube Music"),
+            ("Repeat All", "Tout répéter"),
+            ("Add to Library", "Ajouter à la bibliothèque"),
+            ("Next Track", "Piste suivante"),
+        ]
+    )
+    func menuTitleFrenchValue(key: String, french: String) throws {
+        let bundle = try #require(Bundle(path: Self.resourcesDirectory.appendingPathComponent("fr.lproj").path))
+        #expect(bundle.localizedString(forKey: key, value: nil, table: "Localizable") == french)
+    }
+
     @Test("Menu titles are not built from bare string literals")
     func noBareLiteralMenuTitles() throws {
         let patterns = try [

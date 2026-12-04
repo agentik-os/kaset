@@ -3535,6 +3535,218 @@
         }
       }
     },
+    "AI unavailable: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA indisponible : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI unavailable: %@"
+          }
+        }
+      }
+    },
+    "AI wasn't available for a fuller queue analysis, so here's a quick summary:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'IA n'était pas disponible pour une analyse plus complète de la file d'attente ; voici un résumé rapide :"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI wasn't available for a fuller queue analysis, so here's a quick summary:"
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "ar": {
@@ -120157,7 +120369,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passer à Music"
+            "value": "Passer à YouTube Music"
           }
         },
         "id": {
@@ -123259,108 +123471,108 @@
         }
       }
     },
-    "The on-device AI model is currently unavailable. Choose an AI provider in Settings.": {
+    "The on-device AI model is currently unavailable.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le modèle d'IA local est actuellement indisponible. Choisissez un fournisseur d'IA dans les Réglages."
+            "value": "Le modèle d'IA local est actuellement indisponible."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+            "value": "The on-device AI model is currently unavailable."
           }
         }
       }
@@ -123577,108 +123789,108 @@
         }
       }
     },
-    "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.": {
+    "The on-device AI model is turned off in System Settings.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le modèle d'IA local est désactivé dans les Réglages Système. Choisissez un fournisseur d'IA dans les Réglages."
+            "value": "Le modèle d'IA local est désactivé dans les Réglages Système."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+            "value": "The on-device AI model is turned off in System Settings."
           }
         }
       }
@@ -124215,108 +124427,108 @@
         }
       }
     },
-    "This Mac can't run the on-device AI model. Choose an AI provider in Settings.": {
+    "This Mac can't run the on-device AI model.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce Mac ne peut pas exécuter le modèle d'IA local. Choisissez un fournisseur d'IA dans les Réglages."
+            "value": "Ce Mac ne peut pas exécuter le modèle d'IA local."
           }
         },
         "id": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
+            "value": "This Mac can't run the on-device AI model."
           }
         }
       }

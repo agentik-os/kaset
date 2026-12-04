@@ -158,15 +158,15 @@ struct IntelligenceSettingsView: View {
     private func descriptionForUnavailableReason(_ reason: some Any) -> String {
         let reasonString = String(describing: reason)
         if reasonString.contains("deviceNotSupported") {
-            return String(localized: "This Mac can't run the on-device AI model. Choose an AI provider in Settings.")
+            return String(localized: "This Mac can't run the on-device AI model.")
         } else if reasonString.contains("modelNotReady") {
             return String(localized: "The on-device AI model is downloading. This may take a few minutes.")
         } else if reasonString.contains("appleIntelligenceNotEnabled") {
-            return String(localized: "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.")
+            return String(localized: "The on-device AI model is turned off in System Settings.")
         } else if reasonString.contains("languageNotSupported") {
             return String(localized: "Change your system language to English or another supported language.")
         } else {
-            return String(localized: "The on-device AI model is currently unavailable. Choose an AI provider in Settings.")
+            return String(localized: "The on-device AI model is currently unavailable.")
         }
     }
 }

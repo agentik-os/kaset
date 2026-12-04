@@ -1,5 +1,21 @@
 import SwiftUI
 
+enum IntelligenceGate: Equatable {
+    case available
+    case hidden
+    case disabled
+
+    static func resolve(isAvailable: Bool, isDisabledByUser: Bool, hideWhenUnavailable: Bool) -> IntelligenceGate {
+        if isAvailable {
+            return .available
+        }
+        if isDisabledByUser || hideWhenUnavailable {
+            return .hidden
+        }
+        return .disabled
+    }
+}
+
 @available(macOS 26.0, *)
 struct RequiresIntelligenceModifier: ViewModifier {
     let hideWhenUnavailable: Bool
@@ -8,15 +24,21 @@ struct RequiresIntelligenceModifier: ViewModifier {
 
     let showSparkleOverlay: Bool
 
-    private var isAvailable: Bool {
-        FoundationModelsService.shared.isAvailable
+    private var gate: IntelligenceGate {
+        let service = FoundationModelsService.shared
+        return IntelligenceGate.resolve(
+            isAvailable: service.isAvailable,
+            isDisabledByUser: service.isDisabledByUser,
+            hideWhenUnavailable: self.hideWhenUnavailable
+        )
     }
 
     func body(content: Content) -> some View {
-        let isAvailable = self.isAvailable
+        let gate = self.gate
+        let isAvailable = gate == .available
 
         Group {
-            if self.hideWhenUnavailable, !isAvailable {
+            if gate == .hidden {
                 EmptyView()
             } else {
                 content
