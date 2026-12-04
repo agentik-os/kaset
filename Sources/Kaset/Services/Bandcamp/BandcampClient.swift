@@ -6,13 +6,17 @@ enum BandcampError: LocalizedError {
     case parse(String)
     case notSignedIn
     case rejected(String)
+    case signInAgain
 
     var errorDescription: String? {
         switch self {
+        case let .badResponse(code) where BandcampRequestLimiter.isThrottleStatus(code):
+            String(localized: "Bandcamp asked Kaset to slow down (HTTP \(code)). Try again in a minute.")
         case let .badResponse(code): String(localized: "Bandcamp answered with HTTP \(code).")
         case let .parse(what): String(localized: "Could not read Bandcamp \(what).")
         case .notSignedIn: String(localized: "Sign in to Bandcamp first.")
         case let .rejected(message): message
+        case .signInAgain: String(localized: "Bandcamp asked you to sign in again.")
         }
     }
 }
@@ -94,14 +98,18 @@ final class BandcampClient: Sendable {
         return items
     }
 
-    func allKeys(_ kind: BandcampLibraryKind, fanID: Int64, limit: Int = 5000) async throws -> Set<String> {
+    func allKeys(_ kind: BandcampLibraryKind, fanID: Int64, limit: Int? = 5000) async throws -> Set<String> {
         var keys = Set<String>()
         var token: String?
+        var seenTokens = Set<String>()
         repeat {
             let page = try await self.library(kind, fanID: fanID, token: token, count: 500)
             keys.formUnion(page.items.compactMap(\.tralbumKey))
             token = page.nextToken
-        } while token != nil && keys.count < limit
+            if let token, !seenTokens.insert(token).inserted {
+                break
+            }
+        } while token != nil && keys.count < (limit ?? .max)
         return keys
     }
 
@@ -110,7 +118,7 @@ final class BandcampClient: Sendable {
             throw BandcampError.parse(String(localized: "album page"))
         }
         let endpoint = wishlisted ? "collect_item_cb" : "uncollect_item_cb"
-        try await self.postAction(endpoint, host: album.url, fields: [
+        try await self.postAction(endpoint, page: album.url, crumb: album.crumbs[endpoint], fields: [
             "fan_id": "\(fanID)",
             "item_id": "\(itemID)",
             "item_type": itemType,
@@ -119,34 +127,53 @@ final class BandcampClient: Sendable {
     }
 
     func setFollowing(_ following: Bool, bandID: Int64, bandURL: URL, fanID: Int64) async throws {
-        try await self.postAction("fan_follow_band_cb", host: bandURL, fields: [
+        try await self.postAction("fan_follow_band_cb", page: bandURL, crumb: nil, fields: [
             "fan_id": "\(fanID)",
             "band_id": "\(bandID)",
             "action": following ? "follow" : "unfollow",
         ])
     }
 
-    private func postAction(_ endpoint: String, host: URL, fields: [String: String]) async throws {
-        guard let cookies = self.cookieHeader.withLock({ $0 }) else { throw BandcampError.notSignedIn }
-        let base = host.host?.hasSuffix("bandcamp.com") == true ? Self.bandRoot(of: host) : URL(string: "https://bandcamp.com")
-        guard let url = base?.appendingPathComponent(endpoint) else { throw BandcampError.parse("URL") }
-        var crumb: String?
+    static func actionURL(_ endpoint: String, page: URL) -> URL {
+        self.bandRoot(of: page).appendingPathComponent(endpoint)
+    }
+
+    private func postAction(_ endpoint: String, page: URL, crumb initialCrumb: String?, fields: [String: String]) async throws {
+        let url = Self.actionURL(endpoint, page: page)
+        let origin = Self.bandRoot(of: page).absoluteString
+        let referer = Self.stripTracking(page).absoluteString
+        var crumb = initialCrumb
         for _ in 0 ..< 3 {
+            guard let cookies = self.cookieHeader.withLock({ $0 }) else { throw BandcampError.notSignedIn }
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.setValue("application/x-www-form-urlencoded; charset=UTF-8", forHTTPHeaderField: "Content-Type")
-            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue("application/json, text/javascript, */*; q=0.01", forHTTPHeaderField: "Accept")
             request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
             request.setValue(cookies, forHTTPHeaderField: "Cookie")
-            request.setValue(url.absoluteString, forHTTPHeaderField: "Referer")
+            request.setValue(referer, forHTTPHeaderField: "Referer")
+            request.setValue(origin, forHTTPHeaderField: "Origin")
+            request.setValue("XMLHttpRequest", forHTTPHeaderField: "X-Requested-With")
             var form = fields
             if let crumb {
                 form["crumb"] = crumb
             }
             request.httpBody = Self.formEncode(form).data(using: .utf8)
-            let (data, response) = try await self.session.data(for: request)
+            let prepared = request
+            let session = self.session
+            let (data, response) = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+                try await self.limiter.perform {
+                    try await session.data(for: prepared)
+                }
+            }
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+            guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+                self.logger.error("Bandcamp: \(endpoint) answered HTTP \(status) without JSON")
+                if (200 ..< 300).contains(status) {
+                    throw BandcampError.signInAgain
+                }
+                throw BandcampError.badResponse(status)
+            }
             if json["error"] as? String == "invalid_crumb", let fresh = json["crumb"] as? String {
                 crumb = fresh
                 continue
@@ -155,6 +182,7 @@ final class BandcampClient: Sendable {
                 return
             }
             if let message = json["error_message"] as? String ?? json["error"] as? String {
+                self.logger.error("Bandcamp: \(endpoint) refused: \(message)")
                 throw BandcampError.rejected(message)
             }
             throw BandcampError.badResponse(status)
@@ -203,8 +231,10 @@ final class BandcampClient: Sendable {
         )
     }
 
-    func album(at url: URL) async throws -> BandcampAlbum {
-        let html = try await self.getHTML(Self.stripTracking(url))
+    func album(at url: URL, interactive: Bool = false) async throws -> BandcampAlbum {
+        let html = try await BandcampRequestLimiter.$isInteractive.withValue(interactive || BandcampRequestLimiter.isInteractive) {
+            try await self.getHTML(Self.stripTracking(url))
+        }
         guard let album = BandcampParser.album(fromHTML: html, url: Self.stripTracking(url)) else {
             throw BandcampError.parse(String(localized: "album page"))
         }
