@@ -339,21 +339,24 @@ final class GetPlayerInfoCommand: NSScriptCommand {
 
 @objc(KasetLikeTrackCommand)
 final class LikeTrackCommand: NSScriptCommand {
+    @MainActor static var likeController: () -> DiggingLikeController = { .shared }
+    @MainActor private(set) static var lastTask: Task<Void, Never>?
+
     override func performDefaultImplementation() -> Any? {
-        guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
-            logger.error("LikeTrack command failed: PlayerService.shared is nil")
-            scriptErrorNumber = errPlayerNotAvailable
-            scriptErrorString = MainActor.assumeIsolated { unavailablePlayerMessage() }
+        let failure: String? = MainActor.assumeIsolated {
+            let controller = Self.likeController()
+            let playerService = getPlayerService()
+            guard controller.nowPlayingSource != nil || playerService != nil else {
+                return unavailablePlayerMessage()
+            }
+            logger.info("Executing likeTrack command")
+            Self.lastTask = controller.toggleActiveSource(fallback: playerService)
             return nil
         }
-        logger.info("Executing likeTrack command")
-        MainActor.assumeIsolated {
-            let controller = DiggingLikeController.shared
-            if controller.nowPlayingSource != nil {
-                _ = controller.toggleNowPlaying()
-            } else {
-                _ = controller.toggleMusicLike(playerService: playerService)
-            }
+        if let failure {
+            logger.error("LikeTrack command failed: nothing is playing and PlayerService.shared is nil")
+            scriptErrorNumber = errPlayerNotAvailable
+            scriptErrorString = failure
         }
         return nil
     }
