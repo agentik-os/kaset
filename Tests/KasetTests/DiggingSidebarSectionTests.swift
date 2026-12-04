@@ -30,41 +30,39 @@ struct DiggingSidebarSectionTests {
         #expect(Set(all.map { AccessibilityID.Digging.sidebarItem($0) }).count == all.count)
     }
 
-    @Test("YouTube Music routes local rows to its own pages and hops to Bandcamp for Bandcamp pages")
-    func musicRouting() {
-        for destination in DiggingDestination.allCases {
-            if let section = destination.bandcampSection {
-                #expect(NavigationItem(digging: destination) == nil)
-                #expect(BandcampSection(digging: destination) == section)
-            } else {
-                let item = NavigationItem(digging: destination)
-                #expect(item != nil)
-                #expect(item?.diggingDestination == destination)
-                #expect(item?.requiresSignIn == false)
-            }
+    @Test("YouTube Music routes each local row to its own page and hops to Bandcamp for Bandcamp pages", arguments: DiggingDestination.allCases)
+    func musicRouting(_ destination: DiggingDestination) {
+        if let section = destination.bandcampSection {
+            #expect(NavigationItem(digging: destination) == nil)
+            #expect(BandcampSection(digging: destination) == section)
+        } else {
+            let item = NavigationItem(digging: destination)
+            #expect(item != nil)
+            #expect(item?.diggingDestination == destination)
+            #expect(item?.requiresSignIn == false)
         }
     }
 
-    @Test("YouTube routes local rows to its own pages and hops to Bandcamp for Bandcamp pages")
-    func youtubeRouting() {
-        for destination in DiggingDestination.allCases {
-            if destination.bandcampSection != nil {
-                #expect(YouTubeNavigationItem(digging: destination) == nil)
-            } else {
-                let item = YouTubeNavigationItem(digging: destination)
-                #expect(item?.diggingDestination == destination)
-                #expect(item?.requiresSignIn == false)
-            }
+    @Test("YouTube routes each local row to its own page and hops to Bandcamp for Bandcamp pages", arguments: DiggingDestination.allCases)
+    func youtubeRouting(_ destination: DiggingDestination) {
+        if destination.bandcampSection != nil {
+            #expect(YouTubeNavigationItem(digging: destination) == nil)
+        } else {
+            let item = YouTubeNavigationItem(digging: destination)
+            #expect(item?.diggingDestination == destination)
+            #expect(item?.requiresSignIn == false)
         }
     }
 
-    @Test("Bandcamp maps every row to a distinct section that maps back")
-    func bandcampRouting() {
+    @Test("Bandcamp maps each row to a section that maps back", arguments: DiggingDestination.allCases)
+    func bandcampRouting(_ destination: DiggingDestination) {
+        #expect(BandcampSection(digging: destination).diggingDestination == destination)
+    }
+
+    @Test("Bandcamp sections of the Digging rows are distinct")
+    func bandcampSectionsAreDistinct() {
         let sections = DiggingDestination.allCases.map { BandcampSection(digging: $0) }
         #expect(Set(sections).count == sections.count)
-        for destination in DiggingDestination.allCases {
-            #expect(BandcampSection(digging: destination).diggingDestination == destination)
-        }
         #expect(BandcampSection(digging: .watchList) == .watchlist)
         #expect(BandcampSection(digging: .influence) == .influence)
     }

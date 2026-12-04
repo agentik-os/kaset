@@ -154,5 +154,31 @@ struct BandcampSidebar: View {
             self.selection = section
             HapticService.navigation()
         }
+        .accessibilityIdentifier(AccessibilityID.BandcampSidebar.item(for: section))
+    }
+}
+
+extension AccessibilityID {
+    enum BandcampSidebar {
+        static let search = "bandcampSidebar.search"
+        static let discover = "bandcampSidebar.discover"
+        static let vinyl = "bandcampSidebar.vinyl"
+        static let forYou = "bandcampSidebar.forYou"
+        static let collection = "bandcampSidebar.collection"
+        static let wishlist = "bandcampSidebar.wishlist"
+        static let following = "bandcampSidebar.following"
+
+        static func item(for section: BandcampSection) -> String {
+            switch section {
+            case .search: self.search
+            case .discover: self.discover
+            case .vinyl: self.vinyl
+            case .forYou: self.forYou
+            case .collection: self.collection
+            case .wishlist: self.wishlist
+            case .following: self.following
+            default: section.diggingDestination.map(AccessibilityID.Digging.sidebarItem) ?? "bandcampSidebar.\(section.rawValue)"
+            }
+        }
     }
 }

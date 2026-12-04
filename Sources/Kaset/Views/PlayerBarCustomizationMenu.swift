@@ -13,15 +13,17 @@ struct PlayerBarCustomizationMenu<Control: PlayerBarCustomizableControl>: View {
 
         Divider()
 
-        Button(String(localized: "Show All Controls")) {
-            withAnimation(AppAnimation.standard) {
-                self.hiddenControls = []
-            }
-        }
-        .disabled(self.hiddenControls.isEmpty)
+        Button(String(localized: "Show All Controls"), action: self.showAll)
+            .disabled(self.hiddenControls.isEmpty)
     }
 
-    private func visibilityBinding(for control: Control) -> Binding<Bool> {
+    func showAll() {
+        withAnimation(AppAnimation.standard) {
+            self.hiddenControls = []
+        }
+    }
+
+    func visibilityBinding(for control: Control) -> Binding<Bool> {
         Binding(
             get: { !self.hiddenControls.contains(control) },
             set: { visible in

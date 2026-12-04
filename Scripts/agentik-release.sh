@@ -17,6 +17,12 @@ for arg in "$@"; do
   esac
 done
 
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  [[ -x "$ROOT/Scripts/agentik-writer-lock.sh" ]] || { echo "FAILED: Scripts/agentik-writer-lock.sh is missing; nothing published." >&2; exit 1; }
+  LOCK_MESSAGE=$(KASET_WRITER_SESSION=${KASET_WRITER_SESSION:-unset} "$ROOT/Scripts/agentik-writer-lock.sh" check 2>&1) \
+    || { echo "FAILED: $LOCK_MESSAGE Nothing published." >&2; exit 1; }
+fi
+
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 

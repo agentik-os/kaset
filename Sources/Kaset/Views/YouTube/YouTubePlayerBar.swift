@@ -718,7 +718,7 @@ struct YouTubePlayerBar: View {
                 PlayerBarVerticalSlider(
                     value: self.$volumeValue,
                     accent: Self.brandAccent,
-                    accessibilityIdentifier: nil,
+                    accessibilityIdentifier: AccessibilityID.YouTubeContent.volumeSlider,
                     accessibilityLabel: String(localized: "Volume"),
                     onEditingChanged: { editing in
                         self.isAdjustingVolume = editing

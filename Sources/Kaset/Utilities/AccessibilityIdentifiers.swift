@@ -191,4 +191,5 @@ enum AccessibilityID {
 extension AccessibilityID.YouTubeContent {
     static let videoWindow = "youtubeContent.videoWindow"
     static let videoWindowFloatOnTop = "youtubeContent.videoWindow.floatOnTop"
+    static let volumeSlider = "youtubeContent.volumeSlider"
 }
