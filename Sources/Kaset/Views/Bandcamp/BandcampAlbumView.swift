@@ -5,7 +5,6 @@ struct BandcampAlbumView: View {
     @State private var album: BandcampAlbum?
     @State private var errorMessage: String?
     @State private var actionError: String?
-    @State private var isWorking = false
     @State private var downloadRequest: BandcampDownloadRequest?
     private let player = BandcampPlayerService.shared
     private let account = BandcampAccount.shared
@@ -27,7 +26,9 @@ struct BandcampAlbumView: View {
         }
         .task(id: self.url) {
             do {
-                self.album = try await BandcampClient.shared.album(at: self.url)
+                let album = try await BandcampClient.shared.album(at: self.url, interactive: true)
+                self.album = album
+                DiggingLikeController.shared.albums.remember(album)
             } catch {
                 self.errorMessage = error.localizedDescription
             }
@@ -71,20 +72,7 @@ struct BandcampAlbumView: View {
                             .controlSize(.large)
                             .disabled(!album.tracks.contains(where: \.isStreamable))
                             if self.account.isSignedIn, album.tralbumKey != nil {
-                                let wishlisted = self.account.isWishlisted(album)
-                                Button {
-                                    self.toggleWishlist(album)
-                                } label: {
-                                    Label(
-                                        wishlisted ? String(localized: "In Wishlist") : String(localized: "Wishlist"),
-                                        systemImage: wishlisted ? "heart.fill" : "heart"
-                                    )
-                                }
-                                .buttonStyle(.bordered)
-                                .controlSize(.large)
-                                .tint(wishlisted ? .pink : nil)
-                                .disabled(self.isWorking || self.account.owns(album))
-                                .help(String(localized: "Add to or remove from your Bandcamp wishlist"))
+                                self.wishlistButton(album)
                             }
                             Link(destination: album.url) {
                                 Label(
@@ -157,21 +145,38 @@ struct BandcampAlbumView: View {
         }
     }
 
+    private func wishlistButton(_ album: BandcampAlbum) -> some View {
+        let wishlisted = self.account.isWishlisted(album)
+        let isPending = DiggingLikeController.shared.isBandcampAlbumPending(album)
+        let title = switch (isPending, wishlisted) {
+        case (true, true): String(localized: "Removing…")
+        case (true, false): String(localized: "Adding…")
+        case (false, true): String(localized: "In Wishlist")
+        case (false, false): String(localized: "Wishlist")
+        }
+        return Button {
+            self.toggleWishlist(album)
+        } label: {
+            Label(title, systemImage: wishlisted ? "heart.fill" : "heart")
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .tint(wishlisted ? .pink : nil)
+        .disabled(isPending || self.account.owns(album))
+        .help(String(localized: "Add to or remove from your Bandcamp wishlist"))
+    }
+
     private func toggleWishlist(_ album: BandcampAlbum) {
-        self.isWorking = true
         self.actionError = nil
+        let controller = DiggingLikeController.shared
+        guard let task = controller.toggleBandcampAlbum(album) else { return }
         Task {
-            defer { self.isWorking = false }
-            do {
-                try await self.account.toggleWishlist(album)
-                DiggingLikeController.shared.rememberBandcampWishlist(album, wishlisted: self.account.isWishlisted(album))
-            } catch {
-                self.actionError = error.localizedDescription
-            }
+            await task.value
+            self.actionError = controller.bandcampFailure(for: album.url)
         }
     }
 
-    private func formats(_ packages: [BandcampPackage], albumURL: URL) -> some View {
+    private func formats(_ packages: [BandcampPackage], albumURL _: URL) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "Physical formats"))
                 .font(.headline)

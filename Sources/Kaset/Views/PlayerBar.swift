@@ -368,7 +368,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
                 .contentTransition(.symbolEffect(.replace))
         }
         .symbolEffect(.bounce, value: self.isCurrentTrackLiked)
-        .help(String(localized: "Like: saves to Finds with where you heard it"))
+        .help(DiggingLikeController.likeHelp(service: self.playerService.canPerformAccountMutation ? .music : nil))
         .disabled(self.playerService.currentTrack == nil)
         .contextMenu {
             DiggingPlayerBarMenuItems(candidate: self.currentDiggingCandidate)

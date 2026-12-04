@@ -492,6 +492,7 @@ public struct DiggerActionResult: Codable, Hashable, Sendable {
         public static let alreadyWishlisted = "already_wishlisted"
         public static let declined = "declined"
         public static let notSignedIn = "not_signed_in"
+        public static let unreachable = "unreachable"
     }
 }
 

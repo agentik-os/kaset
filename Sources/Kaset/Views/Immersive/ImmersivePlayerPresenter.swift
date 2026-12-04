@@ -24,6 +24,15 @@ final class ImmersivePlayerPresenter {
         }
     }
 
+    func toggleVideoFullView(for youtubePlayer: YouTubePlayerService) {
+        if self.toggleVideo == nil {
+            self.toggleVideo = {
+                YouTubeVideoWindowController.shared.toggleFullView(for: youtubePlayer)
+            }
+        }
+        self.toggle(source: .video)
+    }
+
     func dismiss() {
         self.isBandcampPresented = false
     }

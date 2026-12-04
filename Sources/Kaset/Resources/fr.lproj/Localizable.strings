@@ -1644,3 +1644,13 @@
 "No versions to check yet" = "Aucune version à vérifier pour l’instant";
 "Save tracks to Finds, then use Which record? to pin the exact pressing. Pinned and unchecked finds appear here." = "Enregistrez des morceaux dans Trouvailles, puis utilisez Quel disque ? pour épingler le pressage exact. Les trouvailles épinglées et non vérifiées apparaissent ici.";
 "Pinned records" = "Disques épinglés";
+"Adding…" = "Ajout…";
+"Removing…" = "Retrait…";
+"Bandcamp asked Kaset to slow down (HTTP %lld). Try again in a minute." = "Bandcamp demande à Kaset de ralentir (HTTP %lld). Réessayez dans une minute.";
+"Bandcamp asked you to sign in again." = "Bandcamp vous demande de vous reconnecter.";
+"Bandcamp unreachable" = "Bandcamp injoignable";
+"Click to retry" = "Cliquez pour réessayer";
+"Couldn't reach Bandcamp." = "Impossible de joindre Bandcamp.";
+"Like on YouTube and save to Finds" = "J’aime sur YouTube et enregistrer dans Trouvailles";
+"Like on YouTube Music and save to Finds" = "J’aime sur YouTube Music et enregistrer dans Trouvailles";
+"Couldn't load your Bandcamp wishlist." = "Impossible de charger votre liste d'envies Bandcamp.";

@@ -1642,3 +1642,13 @@
 "No versions to check yet" = "No versions to check yet";
 "Save tracks to Finds, then use Which record? to pin the exact pressing. Pinned and unchecked finds appear here." = "Save tracks to Finds, then use Which record? to pin the exact pressing. Pinned and unchecked finds appear here.";
 "Pinned records" = "Pinned records";
+"Adding…" = "Adding…";
+"Removing…" = "Removing…";
+"Bandcamp asked Kaset to slow down (HTTP %lld). Try again in a minute." = "Bandcamp asked Kaset to slow down (HTTP %lld). Try again in a minute.";
+"Bandcamp asked you to sign in again." = "Bandcamp asked you to sign in again.";
+"Bandcamp unreachable" = "Bandcamp unreachable";
+"Click to retry" = "Click to retry";
+"Couldn't reach Bandcamp." = "Couldn't reach Bandcamp.";
+"Like on YouTube and save to Finds" = "Like on YouTube and save to Finds";
+"Like on YouTube Music and save to Finds" = "Like on YouTube Music and save to Finds";
+"Couldn't load your Bandcamp wishlist." = "Couldn't load your Bandcamp wishlist.";

@@ -278,6 +278,23 @@ struct BandcampPlayerBar: View {
             )
             .help(String(localized: "Buy on Bandcamp"))
             .disabled(self.track?.albumURL == nil)
+
+            PlayerBarIconButton(
+                action: {
+                    HapticService.toggle()
+                    ImmersivePlayerPresenter.shared.toggle(source: .bandcamp)
+                },
+                accessibilityID: AccessibilityID.Digging.immersiveButton,
+                accessibilityLabel: String(localized: "Full Screen Player"),
+                icon: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .help(String(localized: "Full Screen Player"))
+            .disabled(self.track == nil)
         }
         .padding(.trailing, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
@@ -303,7 +320,9 @@ struct BandcampPlayerBar: View {
             }
         )
         .symbolEffect(.bounce, value: self.isCurrentTrackLiked)
-        .help(String(localized: "Like: adds the release to your Bandcamp wishlist and saves it to Finds"))
+        .help(DiggingLikeController.shared.isBandcampPending(self.track)
+            ? (self.isCurrentTrackLiked ? String(localized: "Removing…") : String(localized: "Adding…"))
+            : String(localized: "Like: adds the release to your Bandcamp wishlist and saves it to Finds"))
         .disabled(self.track == nil || DiggingLikeController.shared.isBandcampPending(self.track))
         .contextMenu {
             DiggingPlayerBarMenuItems(candidate: DiggingNowPlaying.bandcampCandidate(player: self.player))

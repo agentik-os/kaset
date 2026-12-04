@@ -10,11 +10,13 @@ actor BandcampRequestLimiter {
         var maxBackoff: Duration = .seconds(60)
         var retries = 1
         var successesToRecover = 20
+        var interactiveReserved = 1
     }
 
     static let shared = BandcampRequestLimiter()
 
     @TaskLocal static var isBackground = false
+    @TaskLocal static var isInteractive = false
 
     static func isThrottleStatus(_ status: Int) -> Bool {
         status == 429 || status == 503
@@ -25,6 +27,9 @@ actor BandcampRequestLimiter {
     private let clock = ContinuousClock()
     private var active = 0
     private var waiters: [(id: UUID, continuation: CheckedContinuation<Void, any Error>)] = []
+    private var interactiveWaiters: [(id: UUID, continuation: CheckedContinuation<Void, any Error>)] = []
+    private var idleWaiters: [(id: UUID, continuation: CheckedContinuation<Void, any Error>)] = []
+    private(set) var interactiveDemand = 0
     private var backgroundActive = 0
     private var backgroundWaiters: [(id: UUID, continuation: CheckedContinuation<Void, any Error>)] = []
     private var lastBackgroundStart: ContinuousClock.Instant?
@@ -67,14 +72,23 @@ actor BandcampRequestLimiter {
         status: @Sendable (Response) -> Int,
         _ operation: @Sendable () async throws -> Response
     ) async throws -> Response {
+        let interactive = Self.isInteractive
+        let background = Self.isBackground && !interactive
+        if interactive {
+            self.interactiveDemand += 1
+        }
+        defer {
+            if interactive {
+                self.endInteractive()
+            }
+        }
         var attempt = 0
-        let background = Self.isBackground
         while true {
             if background {
                 try await self.acquireBackground()
             }
             do {
-                try await self.acquire()
+                try await self.acquire(interactive: interactive)
             } catch {
                 if background {
                     self.releaseBackground()
@@ -84,7 +98,9 @@ actor BandcampRequestLimiter {
             let result: Response
             let startedAt: ContinuousClock.Instant
             do {
-                try await self.waitIfPaused()
+                if !interactive {
+                    try await self.waitIfPaused()
+                }
                 startedAt = self.clock.now
                 result = try await operation()
             } catch {
@@ -103,7 +119,7 @@ actor BandcampRequestLimiter {
                 return result
             }
             self.noteThrottled(startedAt: startedAt)
-            guard attempt < self.configuration.retries else { return result }
+            guard !interactive, attempt < self.configuration.retries else { return result }
             attempt += 1
         }
     }
@@ -112,9 +128,13 @@ actor BandcampRequestLimiter {
         try await self.perform(status: { ($0.1 as? HTTPURLResponse)?.statusCode ?? 200 }, operation)
     }
 
-    private func acquire() async throws {
+    private func limit(interactive: Bool) -> Int {
+        self.currentLimit + (interactive ? max(0, self.configuration.interactiveReserved) : 0)
+    }
+
+    private func acquire(interactive: Bool) async throws {
         try Task.checkCancellation()
-        if self.active < self.currentLimit {
+        if self.active < self.limit(interactive: interactive), interactive || self.interactiveWaiters.isEmpty {
             self.active += 1
             self.peakActive = max(self.peakActive, self.active)
             return
@@ -122,7 +142,11 @@ actor BandcampRequestLimiter {
         let id = UUID()
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-                self.waiters.append((id, continuation))
+                if interactive {
+                    self.interactiveWaiters.append((id, continuation))
+                } else {
+                    self.waiters.append((id, continuation))
+                }
             }
         } onCancel: {
             Task {
@@ -131,7 +155,38 @@ actor BandcampRequestLimiter {
         }
     }
 
+    private func endInteractive() {
+        self.interactiveDemand = max(0, self.interactiveDemand - 1)
+        guard self.interactiveDemand == 0 else { return }
+        let idle = self.idleWaiters
+        self.idleWaiters = []
+        idle.forEach { $0.continuation.resume() }
+    }
+
+    private func waitForInteractiveIdle() async throws {
+        while self.interactiveDemand > 0 {
+            try Task.checkCancellation()
+            let id = UUID()
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                    self.idleWaiters.append((id, continuation))
+                }
+            } onCancel: {
+                Task {
+                    await self.cancelIdleWaiter(id)
+                }
+            }
+        }
+    }
+
+    private func cancelIdleWaiter(_ id: UUID) {
+        guard let index = self.idleWaiters.firstIndex(where: { $0.id == id }) else { return }
+        let waiter = self.idleWaiters.remove(at: index)
+        waiter.continuation.resume(throwing: CancellationError())
+    }
+
     private func acquireBackground() async throws {
+        try await self.waitForInteractiveIdle()
         try Task.checkCancellation()
         if self.backgroundActive >= max(1, self.configuration.backgroundConcurrent) {
             let id = UUID()
@@ -172,27 +227,38 @@ actor BandcampRequestLimiter {
     }
 
     private func cancelWaiter(_ id: UUID) {
+        if let index = self.interactiveWaiters.firstIndex(where: { $0.id == id }) {
+            let waiter = self.interactiveWaiters.remove(at: index)
+            waiter.continuation.resume(throwing: CancellationError())
+            return
+        }
         guard let index = self.waiters.firstIndex(where: { $0.id == id }) else { return }
         let waiter = self.waiters.remove(at: index)
         waiter.continuation.resume(throwing: CancellationError())
     }
 
     private func release() {
-        if self.active <= self.currentLimit, !self.waiters.isEmpty {
-            let next = self.waiters.removeFirst()
-            next.continuation.resume()
-            return
-        }
         self.active = max(0, self.active - 1)
         self.drain()
     }
 
     private func drain() {
-        while self.active < self.currentLimit, !self.waiters.isEmpty {
-            let next = self.waiters.removeFirst()
-            self.active += 1
-            self.peakActive = max(self.peakActive, self.active)
-            next.continuation.resume()
+        while true {
+            if !self.interactiveWaiters.isEmpty, self.active < self.limit(interactive: true) {
+                let next = self.interactiveWaiters.removeFirst()
+                self.active += 1
+                self.peakActive = max(self.peakActive, self.active)
+                next.continuation.resume()
+                continue
+            }
+            if self.interactiveWaiters.isEmpty, !self.waiters.isEmpty, self.active < self.currentLimit {
+                let next = self.waiters.removeFirst()
+                self.active += 1
+                self.peakActive = max(self.peakActive, self.active)
+                next.continuation.resume()
+                continue
+            }
+            return
         }
     }
 

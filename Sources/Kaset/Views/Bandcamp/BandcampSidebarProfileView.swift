@@ -14,6 +14,8 @@ struct BandcampSidebarProfileView: View {
                 self.signedOutContent
             case let .signedIn(fan):
                 self.signedInContent(fan)
+            case let .unreachable(reason):
+                self.unreachableContent(reason)
             }
         }
         .padding(.horizontal, 12)
@@ -125,6 +127,32 @@ struct BandcampSidebarProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Sign in to Bandcamp"))
+    }
+
+    private func unreachableContent(_ reason: String) -> some View {
+        Button {
+            Task { await self.account.refresh() }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "Bandcamp unreachable"))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.primary)
+                    Text(String(localized: "Click to retry"))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(reason)
+        .accessibilityLabel(String(localized: "Bandcamp unreachable"))
+        .accessibilityHint(reason)
     }
 
     private var loadingContent: some View {

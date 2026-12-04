@@ -158,6 +158,11 @@ struct YouTubePlaylistCard: View {
 
     @State private var isHovering = false
     @State private var isStarting = false
+    @FocusState private var isHeartFocused: Bool
+
+    private var isLiked: Bool {
+        DiggingLikeController.shared.isYouTubePlaylistLiked(self.playlist)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -207,7 +212,25 @@ struct YouTubePlaylistCard: View {
                     .transition(.opacity)
                 }
             }
+            .overlay {
+                let isVisible = DigCoverHeartButton.isVisible(
+                    isHovering: self.isHovering,
+                    isFocused: self.isHeartFocused,
+                    isLiked: self.isLiked
+                )
+                DigCoverHeartButton(
+                    isLiked: self.isLiked,
+                    help: String(localized: "Like: saves to Finds with where you heard it")
+                ) {
+                    DiggingLikeController.shared.toggleYouTubePlaylist(self.playlist)
+                }
+                .focused(self.$isHeartFocused)
+                .offset(x: self.onPlay == nil ? 0 : 46)
+                .opacity(isVisible ? 1 : 0)
+                .allowsHitTesting(isVisible)
+            }
             .animation(AppAnimation.quick, value: self.isHovering)
+            .animation(AppAnimation.quick, value: self.isHeartFocused)
             .overlay(alignment: .bottomTrailing) {
                 if let videoCountText = self.playlist.videoCountText {
                     Text(videoCountText)

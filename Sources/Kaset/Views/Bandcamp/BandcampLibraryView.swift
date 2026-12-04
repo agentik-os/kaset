@@ -29,6 +29,8 @@ struct BandcampLibraryView: View {
                         .padding(BandcampLayout.pagePadding)
                 }
                 .scrollDisabled(true)
+            } else if let reason = self.account.unreachableReason {
+                BandcampUnreachableView(reason: reason)
             } else {
                 ContentUnavailableView {
                     Label(String(localized: "Sign in to Bandcamp"), systemImage: "person.crop.circle")

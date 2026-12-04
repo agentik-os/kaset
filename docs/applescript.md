@@ -39,7 +39,7 @@ These commands run the DIGGER tools (see [DIGGER in Kaset](digger-kaset.md) and 
 | `open bandcamp "url"` | Show a Bandcamp album, track, artist, label or fan page in Kaset |
 | `get similar ["url"]` | Recommended releases and similar artists & labels (default: the playing release, then the open album page) |
 | `find vinyl [artist "A"] [title "T"]` | Discogs pressings, record shop offers and store links (default: the current track) |
-| `add to bandcamp wishlist "url"` | Ask to add a release to the Bandcamp wishlist. Kaset always shows a confirmation first; the status is `added`, `already_wishlisted`, `declined` or `not_signed_in` |
+| `add to bandcamp wishlist "url"` | Ask to add a release to the Bandcamp wishlist. Kaset always shows a confirmation first; the status is `added`, `already_wishlisted`, `declined`, `not_signed_in` or `unreachable` |
 
 Only `https://bandcamp.com` and `https://*.bandcamp.com` URLs are accepted. Kaset never buys anything.
 

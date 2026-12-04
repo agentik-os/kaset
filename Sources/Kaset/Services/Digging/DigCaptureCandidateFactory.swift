@@ -3,7 +3,7 @@ import Foundation
 enum DigCaptureCandidateFactory {
     static let minimumMixDuration: TimeInterval = 600
 
-    static func musicURL(videoId: String, position: Double? = nil) -> URL? {
+    static func musicURL(videoId: String, position _: Double? = nil) -> URL? {
         var components = URLComponents(string: "https://music.youtube.com/watch")
         components?.queryItems = [URLQueryItem(name: "v", value: videoId)]
         return components?.url
@@ -79,6 +79,31 @@ enum DigCaptureCandidateFactory {
         var components = URLComponents(string: "https://music.youtube.com/browse")
         components?.path = "/browse/\(album.id)"
         return DigCaptureCandidate(subject: subject, source: .youtubeMusic, pageURL: components?.url, pageContext: pageContext)
+    }
+
+    static func musicPlaylist(_ playlist: Playlist, pageContext: String? = nil) -> DigCaptureCandidate {
+        let author = playlist.author?.name
+        let subject = DigSubject(
+            kind: .release,
+            title: playlist.title,
+            artist: author?.isEmpty == false ? author : nil,
+            artworkURL: playlist.thumbnailURL
+        )
+        var components = URLComponents(string: "https://music.youtube.com/playlist")
+        components?.queryItems = [URLQueryItem(name: "list", value: playlist.id)]
+        return DigCaptureCandidate(subject: subject, source: .youtubeMusic, pageURL: components?.url, pageContext: pageContext)
+    }
+
+    static func youtubePlaylist(_ playlist: YouTubePlaylist, pageContext: String? = nil) -> DigCaptureCandidate {
+        let subject = DigSubject(
+            kind: .release,
+            title: playlist.title,
+            artist: playlist.channelName?.isEmpty == false ? playlist.channelName : nil,
+            artworkURL: playlist.thumbnailURL
+        )
+        var components = URLComponents(string: "https://www.youtube.com/playlist")
+        components?.queryItems = [URLQueryItem(name: "list", value: playlist.playlistId)]
+        return DigCaptureCandidate(subject: subject, source: .youtube, pageURL: components?.url, pageContext: pageContext)
     }
 
     static func youtubeVideo(

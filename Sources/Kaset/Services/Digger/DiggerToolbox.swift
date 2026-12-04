@@ -15,15 +15,22 @@ final class DiggerToolbox {
 
     var isBandcampSignedIn: @MainActor () -> Bool = { BandcampAccount.shared.isSignedIn }
 
+    var bandcampUnreachableReason: @MainActor () -> String? = { BandcampAccount.shared.unreachableReason }
+
+    var waitForBandcampAccount: @MainActor () async -> Void = { await BandcampAccount.shared.waitUntilReady() }
+
+    var recordWishlistFind: @MainActor (BandcampAlbum) -> Void = {
+        DiggingLikeController.shared.rememberBandcampWishlist($0, wishlisted: true)
+    }
+
     var openBandcampPage: @MainActor (URL) -> Bool = { BandcampNavigator.shared.open($0) }
 
-    var fetchBandcampAlbum: @MainActor (URL) async throws -> BandcampAlbum = { try await BandcampClient.shared.album(at: $0) }
+    var fetchBandcampAlbum: @MainActor (URL) async throws -> BandcampAlbum = { try await BandcampClient.shared.album(at: $0, interactive: true) }
 
     var isBandcampWishlisted: @MainActor (BandcampAlbum) -> Bool = { BandcampAccount.shared.isWishlisted($0) }
 
     var addToBandcampWishlist: @MainActor (BandcampAlbum) async throws -> Void = { album in
-        guard !BandcampAccount.shared.isWishlisted(album) else { return }
-        try await BandcampAccount.shared.toggleWishlist(album)
+        try await BandcampAccount.shared.setWishlisted(true, album: album)
     }
 
     var removeFromBandcampWishlist: @MainActor (BandcampAlbum) async throws -> Void = { album in
@@ -307,6 +314,14 @@ final class DiggerToolbox {
     }
 
     private func wishlistAdd(_ url: URL, origin: DiggerOrigin) async throws -> DiggerActionResult {
+        await self.waitForBandcampAccount()
+        if let reason = self.bandcampUnreachableReason() {
+            return DiggerActionResult(
+                status: DiggerActionResult.WishlistStatus.unreachable,
+                message: "Bandcamp is unreachable: \(reason)",
+                url: url.absoluteString
+            )
+        }
         guard self.isBandcampSignedIn() else {
             return DiggerActionResult(
                 status: DiggerActionResult.WishlistStatus.notSignedIn,
@@ -350,6 +365,7 @@ final class DiggerToolbox {
             self.refund(approval, .wishlist)
             throw error
         }
+        self.recordWishlistFind(album)
         if approval.isAutonomous {
             let remove = self.removeFromBandcampWishlist
             self.showUndo(String(localized: "DIGGER added “\(album.title)” to your Bandcamp wishlist")) {

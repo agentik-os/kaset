@@ -210,7 +210,7 @@ struct YouTubePlayerBar: View {
             }
         )
         .symbolEffect(.bounce, value: self.isCurrentVideoLiked)
-        .help(String(localized: "Like: saves to Finds with where you heard it"))
+        .help(DiggingLikeController.likeHelp(service: self.hasPersonalAccount ? .video : nil))
         .disabled(self.youtubePlayer.currentVideo == nil)
         .contextMenu {
             DiggingPlayerBarMenuItems(candidate: self.currentDiggingCandidate)
@@ -490,6 +490,7 @@ struct YouTubePlayerBar: View {
                 .foregroundStyle(.primary)
             }
         )
+        .help(String(localized: "Full Screen Player"))
         .disabled(self.youtubePlayer.currentVideo == nil)
     }
 
@@ -839,7 +840,7 @@ struct YouTubePlayerBar: View {
 
     private func openYouTubeFullView() {
         HapticService.toggle()
-        YouTubeVideoWindowController.shared.toggleFullView(for: self.youtubePlayer)
+        ImmersivePlayerPresenter.shared.toggleVideoFullView(for: self.youtubePlayer)
     }
 
     private func toggleYouTubePictureInPicture() {

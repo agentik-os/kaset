@@ -140,6 +140,7 @@ struct BandcampAlbum: Hashable, Sendable {
     var isPurchased = false
     var recommendations: [BandcampRecommendation] = []
     var tagLinks: [BandcampTag] = []
+    var crumbs: [String: String] = [:]
 
     var tralbumKey: String? {
         guard let itemID, let itemType else { return nil }

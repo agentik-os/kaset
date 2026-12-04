@@ -86,7 +86,7 @@ enum BandcampParser {
     }
 
     static func album(fromHTML html: String, url: URL) -> BandcampAlbum? {
-        guard let tralbum = Self.jsonAttribute("data-tralbum", in: html) else { return nil }
+        guard let tralbum = jsonAttribute("data-tralbum", in: html) else { return nil }
         let current = tralbum["current"] as? [String: Any] ?? [:]
         let artist = tralbum["artist"] as? String ?? current["artist"] as? String ?? ""
         let title = current["title"] as? String ?? ""
@@ -156,13 +156,23 @@ enum BandcampParser {
         album.bandID = (current["band_id"] as? NSNumber)?.int64Value
         album.recommendations = BandcampRecommendationsParser.recommendations(fromAlbumHTML: html)
         album.tagLinks = BandcampLinksParser.tagLinks(fromHTML: html)
+        album.crumbs = Self.crumbs(fromHTML: html)
         album.isPurchased = (tralbum["is_purchased"] as? Bool) == true
             || ((tralbum["is_purchased"] as? NSNumber)?.intValue ?? 0) > 0
         return album
     }
 
+    static func crumbs(fromHTML html: String) -> [String: String] {
+        let raw = Self.firstMatch(#"id="js-crumbs-data"[^>]*?data-crumbs="([^"]+)""#, in: html)
+            ?? Self.firstMatch(#"data-crumbs="([^"]+)"[^>]*?id="js-crumbs-data""#, in: html)
+        guard let raw, let data = Self.unescape(raw).data(using: .utf8),
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        else { return [:] }
+        return json.compactMapValues { $0 as? String }
+    }
+
     static func fan(fromHomepageHTML html: String) -> BandcampFan? {
-        if let blob = Self.jsonAttribute("data-blob", in: html, elementID: "HomepageApp"),
+        if let blob = jsonAttribute("data-blob", in: html, elementID: "HomepageApp"),
            let identity = (blob["pageContext"] as? [String: Any])?["identity"] as? [String: Any],
            let fanID = (identity["fanId"] as? NSNumber)?.int64Value
         {
@@ -247,7 +257,7 @@ enum BandcampParser {
     }
 
     static func fanProfile(fromHTML html: String, url: URL) -> BandcampFanProfile? {
-        guard let blob = Self.jsonAttribute("data-blob", in: html, elementID: "pagedata"),
+        guard let blob = jsonAttribute("data-blob", in: html, elementID: "pagedata"),
               let data = blob["fan_data"] as? [String: Any],
               let fanID = (data["fan_id"] as? NSNumber)?.int64Value
         else { return nil }
@@ -365,21 +375,21 @@ enum BandcampParser {
     }
 
     static func jsonAttribute(_ name: String, in html: String, elementID: String) -> [String: Any]? {
-        guard let raw = Self.firstMatch(#"id="\#(elementID)"[^>]*?\#(name)="([^"]+)""#, in: html),
-              let data = Self.unescape(raw).data(using: .utf8)
+        guard let raw = firstMatch(#"id="\#(elementID)"[^>]*?\#(name)="([^"]+)""#, in: html),
+              let data = unescape(raw).data(using: .utf8)
         else { return nil }
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
     static func jsonAttribute(_ name: String, in html: String) -> [String: Any]? {
-        guard let raw = Self.firstMatch(#"\#(name)="([^"]+)""#, in: html),
-              let data = Self.unescape(raw).data(using: .utf8)
+        guard let raw = firstMatch(#"\#(name)="([^"]+)""#, in: html),
+              let data = unescape(raw).data(using: .utf8)
         else { return nil }
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
     private static func albumTitleOfTrackPage(_ html: String) -> String? {
-        Self.firstMatch(#"<span class="fromAlbum">([^<]+)</span>"#, in: html).map(Self.unescape)
+        self.firstMatch(#"<span class="fromAlbum">([^<]+)</span>"#, in: html).map(self.unescape)
     }
 
     private static func discoverDate(_ string: String) -> Date? {
@@ -403,11 +413,11 @@ enum BandcampParser {
     }
 
     private static func firstMatch(_ pattern: String, in text: String) -> String? {
-        Self.allGroups(pattern, in: text, limit: 1).first?.first
+        self.allGroups(pattern, in: text, limit: 1).first?.first
     }
 
     private static func matches(_ pattern: String, in text: String) -> [String] {
-        Self.allGroups(pattern, in: text).compactMap(\.first)
+        self.allGroups(pattern, in: text).compactMap(\.first)
     }
 
     private static func allGroups(_ pattern: String, in text: String, limit: Int = .max) -> [[String]] {

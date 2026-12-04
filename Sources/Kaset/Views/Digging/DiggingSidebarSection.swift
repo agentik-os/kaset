@@ -155,6 +155,8 @@ extension AccessibilityID {
         static let cratesGrid = "digging.crates.grid"
         static let versionsList = "digging.versions.list"
         static let likeButton = "digging.likeButton"
+        static let coverLikeButton = "digging.coverLikeButton"
+        static let immersiveButton = "digging.immersiveButton"
 
         static func sidebarItem(_ destination: DiggingDestination) -> String {
             "digging.sidebar.\(destination.rawValue)"

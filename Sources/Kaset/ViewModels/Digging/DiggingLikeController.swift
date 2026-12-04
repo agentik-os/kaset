@@ -4,10 +4,13 @@ import Observation
 @MainActor
 protocol BandcampWishlistServicing: AnyObject {
     var isSignedIn: Bool { get }
+    var unreachableReason: String? { get }
+    var keysLoaded: Bool { get }
     func album(at url: URL) async throws -> BandcampAlbum
     func isWishlisted(_ album: BandcampAlbum) -> Bool
     func owns(_ album: BandcampAlbum) -> Bool
-    func toggleWishlist(_ album: BandcampAlbum) async throws
+    func setWishlisted(_ wanted: Bool, album: BandcampAlbum) async throws
+    func waitUntilReady() async
 }
 
 @MainActor
@@ -16,8 +19,20 @@ final class LiveBandcampWishlist: BandcampWishlistServicing {
         BandcampAccount.shared.isSignedIn
     }
 
+    var unreachableReason: String? {
+        BandcampAccount.shared.unreachableReason
+    }
+
+    var keysLoaded: Bool {
+        BandcampAccount.shared.keysLoaded
+    }
+
     func album(at url: URL) async throws -> BandcampAlbum {
-        try await BandcampClient.shared.album(at: url)
+        try await BandcampClient.shared.album(at: url, interactive: true)
+    }
+
+    func waitUntilReady() async {
+        await BandcampAccount.shared.waitUntilReady()
     }
 
     func isWishlisted(_ album: BandcampAlbum) -> Bool {
@@ -28,8 +43,8 @@ final class LiveBandcampWishlist: BandcampWishlistServicing {
         BandcampAccount.shared.owns(album)
     }
 
-    func toggleWishlist(_ album: BandcampAlbum) async throws {
-        try await BandcampAccount.shared.toggleWishlist(album)
+    func setWishlisted(_ wanted: Bool, album: BandcampAlbum) async throws {
+        try await BandcampAccount.shared.setWishlisted(wanted, album: album)
     }
 }
 
@@ -61,6 +76,30 @@ enum DigLikeRemoteError: Error {
     case notApplied
 }
 
+struct DigLikeToasts {
+    let pending: String
+    let success: String
+    let successImage: String
+    var actions: [UndoToastCenter.Action] = []
+    var failureKey: URL?
+}
+
+struct DigNowPlayingState {
+    var activeSource: AppSource?
+    var hasBandcampTrack = false
+    var hasVideo = false
+    var videoRoutes = false
+    var musicEnabled = true
+    var hasMusicTrack = false
+}
+
+@MainActor
+final class DigLikeAttempt {
+    var isUndone = false
+    var applied = false
+    var task: Task<Void, Never>?
+}
+
 @MainActor
 @Observable
 final class DiggingLikeController {
@@ -70,9 +109,21 @@ final class DiggingLikeController {
     let toasts: UndoToastCenter
     let bandcamp: any BandcampWishlistServicing
     let albums: DigBandcampAlbumCache
+    let likeStatusManager: SongLikeStatusManager
 
     private(set) var pendingAlbumURLs: Set<URL> = []
+    private(set) var pendingTralbumKeys: Set<String> = []
+    private(set) var bandcampFailures: [URL: String] = [:]
 
+    @ObservationIgnored private let logger = DiagnosticsLogger.api
+    @ObservationIgnored private weak var nowPlayingMusic: PlayerService?
+    @ObservationIgnored private weak var nowPlayingVideo: YouTubePlayerService?
+    @ObservationIgnored private weak var nowPlayingArbiter: PlaybackArbiter?
+    @ObservationIgnored var bandcampNowPlaying: @MainActor () -> (track: BandcampTrack, position: Double)? = {
+        BandcampPlayerService.shared.currentTrack.map { ($0, BandcampPlayerService.shared.progress) }
+    }
+
+    @ObservationIgnored var isMusicEnabled: @MainActor () -> Bool = { SettingsManager.shared.appExperience.includesMusic }
     @ObservationIgnored var onEdit: (@MainActor (UUID) -> Void)?
     @ObservationIgnored private(set) var revertTask: Task<Void, Never>?
 
@@ -80,13 +131,93 @@ final class DiggingLikeController {
         store: DiggingMemoryStore = .shared,
         toasts: UndoToastCenter = .shared,
         bandcamp: any BandcampWishlistServicing = LiveBandcampWishlist(),
-        albums: DigBandcampAlbumCache? = nil
+        albums: DigBandcampAlbumCache? = nil,
+        likeStatusManager: SongLikeStatusManager = .shared
     ) {
+        self.likeStatusManager = likeStatusManager
         self.store = store
         self.toasts = toasts
         self.bandcamp = bandcamp
         self.albums = albums ?? DigBandcampAlbumCache { url in
             try await bandcamp.album(at: url)
+        }
+    }
+
+    static func likeHelp(service: AppSource?) -> String {
+        switch service {
+        case .music: String(localized: "Like on YouTube Music and save to Finds")
+        case .video: String(localized: "Like on YouTube and save to Finds")
+        case .bandcamp: String(localized: "Like: adds the release to your Bandcamp wishlist and saves it to Finds")
+        case nil: String(localized: "Like: saves to Finds with where you heard it")
+        }
+    }
+
+    func configureNowPlaying(playerService: PlayerService, youtubePlayer: YouTubePlayerService, arbiter: PlaybackArbiter) {
+        self.nowPlayingMusic = playerService
+        self.nowPlayingVideo = youtubePlayer
+        self.nowPlayingArbiter = arbiter
+    }
+
+    static func likeSource(_ state: DigNowPlayingState) -> AppSource? {
+        if state.activeSource == .bandcamp, state.hasBandcampTrack {
+            return .bandcamp
+        }
+        if state.hasVideo, state.videoRoutes || !state.musicEnabled {
+            return .video
+        }
+        if state.hasMusicTrack {
+            return .music
+        }
+        if state.hasVideo {
+            return .video
+        }
+        return state.hasBandcampTrack ? .bandcamp : nil
+    }
+
+    var nowPlayingSource: AppSource? {
+        Self.likeSource(DigNowPlayingState(
+            activeSource: self.nowPlayingArbiter?.activeSource,
+            hasBandcampTrack: self.bandcampNowPlaying() != nil,
+            hasVideo: self.nowPlayingVideo?.currentVideo != nil,
+            videoRoutes: self.nowPlayingArbiter?.routesMediaKeysToVideo == true,
+            musicEnabled: self.isMusicEnabled(),
+            hasMusicTrack: self.nowPlayingMusic?.currentTrack != nil
+        ))
+    }
+
+    private var hasPersonalYouTubeAccount: Bool {
+        self.nowPlayingMusic?.canPerformAccountMutation ?? false
+    }
+
+    func isNowPlayingLiked(_ source: AppSource? = nil) -> Bool {
+        switch source ?? self.nowPlayingSource {
+        case .bandcamp:
+            return self.isBandcampLiked(self.bandcampNowPlaying()?.track)
+        case .video:
+            guard let video = self.nowPlayingVideo else { return false }
+            return self.isYouTubeLiked(youtubePlayer: video, hasPersonalAccount: self.hasPersonalYouTubeAccount)
+        case .music:
+            guard let music = self.nowPlayingMusic else { return false }
+            return self.isMusicLiked(playerService: music)
+        case nil:
+            return false
+        }
+    }
+
+    @discardableResult
+    func toggleNowPlaying(_ source: AppSource? = nil) -> Task<Void, Never>? {
+        switch source ?? self.nowPlayingSource {
+        case .bandcamp:
+            guard let playing = self.bandcampNowPlaying() else { return nil }
+            return self.toggleBandcamp(playing.track, position: playing.position)
+        case .video:
+            guard let video = self.nowPlayingVideo else { return nil }
+            return self.toggleYouTubeLike(youtubePlayer: video, hasPersonalAccount: self.hasPersonalYouTubeAccount)
+        case .music:
+            guard let music = self.nowPlayingMusic else { return nil }
+            return self.toggleMusicLike(playerService: music)
+        case nil:
+            return nil
         }
     }
 
@@ -156,6 +287,71 @@ final class DiggingLikeController {
         return self.toggle(candidate, isLiked: self.isYouTubeLiked(youtubePlayer: youtubePlayer, hasPersonalAccount: hasPersonalAccount), remote: remote)
     }
 
+    func isMusicItemLiked(_ item: HomeSectionItem, hasPersonalAccount: Bool) -> Bool {
+        switch item {
+        case let .song(song):
+            if hasPersonalAccount {
+                return self.likeStatusManager.isLiked(song)
+            }
+            return self.isLikedInMemory(DigCaptureCandidateFactory.song(song))
+        case let .album(album):
+            return self.isLikedInMemory(DigCaptureCandidateFactory.album(album))
+        case let .playlist(playlist):
+            return self.isLikedInMemory(DigCaptureCandidateFactory.musicPlaylist(playlist))
+        case .artist:
+            return false
+        }
+    }
+
+    @discardableResult
+    func toggleMusicItem(_ item: HomeSectionItem, hasPersonalAccount: Bool) -> Task<Void, Never>? {
+        let isLiked = self.isMusicItemLiked(item, hasPersonalAccount: hasPersonalAccount)
+        switch item {
+        case let .song(song):
+            let remote: DigLikeRemote? = hasPersonalAccount
+                ? .youtubeMusicSong(song, isLiked: isLiked, likeStatusManager: self.likeStatusManager)
+                : nil
+            return self.toggle(DigCaptureCandidateFactory.song(song), isLiked: isLiked, remote: remote)
+        case let .album(album):
+            return self.toggle(DigCaptureCandidateFactory.album(album), isLiked: isLiked, remote: nil)
+        case let .playlist(playlist):
+            return self.toggle(DigCaptureCandidateFactory.musicPlaylist(playlist), isLiked: isLiked, remote: nil)
+        case .artist:
+            return nil
+        }
+    }
+
+    func isYouTubeVideoLiked(_ video: YouTubeVideo, hasPersonalAccount: Bool) -> Bool {
+        if hasPersonalAccount, let player = self.nowPlayingVideo, player.currentVideo?.videoId == video.videoId {
+            return player.currentRating == .like
+        }
+        return self.isLikedInMemory(DigCaptureCandidateFactory.youtubeVideo(video))
+    }
+
+    @discardableResult
+    func toggleYouTubeVideo(_ video: YouTubeVideo, hasPersonalAccount: Bool) -> Task<Void, Never>? {
+        let isLiked = self.isYouTubeVideoLiked(video, hasPersonalAccount: hasPersonalAccount)
+        let remote: DigLikeRemote? = if hasPersonalAccount, let player = self.nowPlayingVideo {
+            .youtube(videoId: video.videoId, youtubePlayer: player, isLiked: isLiked)
+        } else {
+            nil
+        }
+        return self.toggle(DigCaptureCandidateFactory.youtubeVideo(video), isLiked: isLiked, remote: remote)
+    }
+
+    func isYouTubePlaylistLiked(_ playlist: YouTubePlaylist) -> Bool {
+        self.isLikedInMemory(DigCaptureCandidateFactory.youtubePlaylist(playlist))
+    }
+
+    @discardableResult
+    func toggleYouTubePlaylist(_ playlist: YouTubePlaylist) -> Task<Void, Never>? {
+        self.toggle(
+            DigCaptureCandidateFactory.youtubePlaylist(playlist),
+            isLiked: self.isYouTubePlaylistLiked(playlist),
+            remote: nil
+        )
+    }
+
     func isBandcampLiked(_ track: BandcampTrack?) -> Bool {
         guard let track else { return false }
         if self.isLikedInMemory(DigCaptureCandidateFactory.bandcampTrack(track)) {
@@ -169,7 +365,7 @@ final class DiggingLikeController {
 
     func isBandcampPending(_ track: BandcampTrack?) -> Bool {
         guard let albumURL = track?.albumURL else { return false }
-        return self.pendingAlbumURLs.contains(albumURL)
+        return self.pendingAlbumURLs.contains(DigBandcampAlbumCache.key(for: albumURL))
     }
 
     @discardableResult
@@ -177,7 +373,8 @@ final class DiggingLikeController {
         self.toggleBandcampRelease(
             albumURL: track.albumURL,
             candidate: DigCaptureCandidateFactory.bandcampTrack(track, position: position),
-            displayedLiked: self.isBandcampLiked(track)
+            displayedLiked: self.isBandcampLiked(track),
+            retry: { [weak self] in self?.toggleBandcamp(track, position: position) }
         )
     }
 
@@ -191,7 +388,7 @@ final class DiggingLikeController {
     }
 
     func isBandcampReleasePending(_ item: BandcampItem) -> Bool {
-        self.pendingAlbumURLs.contains(item.url)
+        self.pendingAlbumURLs.contains(DigBandcampAlbumCache.key(for: item.url))
     }
 
     @discardableResult
@@ -200,43 +397,134 @@ final class DiggingLikeController {
         return self.toggleBandcampRelease(
             albumURL: item.url,
             candidate: DigCaptureCandidateFactory.bandcampItem(item),
-            displayedLiked: self.isBandcampReleaseLiked(item)
+            displayedLiked: self.isBandcampReleaseLiked(item),
+            retry: { [weak self] in self?.toggleBandcampRelease(item) }
         )
+    }
+
+    func isBandcampAlbumPending(_ album: BandcampAlbum) -> Bool {
+        if self.pendingAlbumURLs.contains(DigBandcampAlbumCache.key(for: album.url)) {
+            return true
+        }
+        return album.tralbumKey.map(self.pendingTralbumKeys.contains) ?? false
+    }
+
+    func bandcampFailure(for url: URL) -> String? {
+        self.bandcampFailures[DigBandcampAlbumCache.key(for: url)]
+    }
+
+    @discardableResult
+    func toggleBandcampAlbum(_ album: BandcampAlbum) -> Task<Void, Never>? {
+        let urlKey = DigBandcampAlbumCache.key(for: album.url)
+        guard let tralbumKey = album.tralbumKey, !self.isBandcampAlbumPending(album) else { return nil }
+        self.albums.remember(album)
+        self.pendingAlbumURLs.insert(urlKey)
+        self.pendingTralbumKeys.insert(tralbumKey)
+        self.bandcampFailures[urlKey] = nil
+        let retry: @MainActor () -> Void = { [weak self] in self?.toggleBandcampAlbum(album) }
+        let add = !self.bandcamp.isWishlisted(album)
+        return Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.pendingAlbumURLs.remove(urlKey)
+                self.pendingTralbumKeys.remove(tralbumKey)
+            }
+            await self.bandcamp.waitUntilReady()
+            guard self.bandcampAccountIsUsable(key: urlKey, retry: retry, requiresSignIn: true) else { return }
+            guard self.bandcamp.isWishlisted(album) != add else {
+                self.rememberBandcampWishlist(album, wishlisted: add)
+                self.toasts.show(
+                    add
+                        ? String(localized: "Already in your Bandcamp wishlist. Saved to Finds as liked.")
+                        : String(localized: "Removed from your Bandcamp wishlist"),
+                    systemImage: add ? "heart.fill" : "heart.slash"
+                )
+                return
+            }
+            await self.apply(
+                self.wishlistRemote(album: album, add: add),
+                toasts: DigLikeToasts(
+                    pending: add ? String(localized: "Adding…") : String(localized: "Removing…"),
+                    success: add
+                        ? String(localized: "Added to your Bandcamp wishlist and saved to Finds")
+                        : String(localized: "Removed from your Bandcamp wishlist"),
+                    successImage: add ? "heart.fill" : "heart.slash",
+                    failureKey: urlKey
+                ),
+                onApplied: { [weak self] in self?.rememberBandcampWishlist(album, wishlisted: add) },
+                rollback: { [weak self] applied in
+                    if applied {
+                        self?.rememberBandcampWishlist(album, wishlisted: !add)
+                    }
+                },
+                retry: retry
+            ).value
+        }
+    }
+
+    private func bandcampAccountIsUsable(key: URL, retry: @escaping @MainActor () -> Void, requiresSignIn: Bool) -> Bool {
+        if let reason = self.bandcamp.unreachableReason {
+            self.fail(String(localized: "Couldn't reach Bandcamp."), error: BandcampError.rejected(reason), key: key, retry: retry)
+            return false
+        }
+        guard self.bandcamp.isSignedIn else {
+            if requiresSignIn {
+                self.fail(String(localized: "Couldn't update your Bandcamp wishlist."), error: BandcampError.notSignedIn, key: key, retry: retry)
+            }
+            return !requiresSignIn
+        }
+        guard self.bandcamp.keysLoaded else {
+            self.fail(String(localized: "Couldn't load your Bandcamp wishlist."), error: DigLikeRemoteError.notApplied, key: key, retry: retry)
+            return false
+        }
+        return true
     }
 
     private func toggleBandcampRelease(
         albumURL: URL?,
         candidate initialCandidate: DigCaptureCandidate,
-        displayedLiked: Bool
+        displayedLiked: Bool,
+        retry: @escaping @MainActor () -> Void
     ) -> Task<Void, Never>? {
         var candidate = initialCandidate
-        guard let albumURL, self.bandcamp.isSignedIn else {
-            return self.toggle(
-                candidate,
-                isLiked: displayedLiked,
-                remote: nil,
-                likedMessage: String(localized: "Saved to Finds as liked. Sign in to Bandcamp to fill your wishlist.")
-            )
+        guard let albumURL else {
+            return self.toggle(candidate, isLiked: displayedLiked, remote: nil)
         }
-        guard !self.pendingAlbumURLs.contains(albumURL) else { return nil }
-        self.pendingAlbumURLs.insert(albumURL)
+        let urlKey = DigBandcampAlbumCache.key(for: albumURL)
+        guard !self.pendingAlbumURLs.contains(urlKey) else { return nil }
+        self.pendingAlbumURLs.insert(urlKey)
         return Task { [weak self] in
             guard let self else { return }
-            defer { self.pendingAlbumURLs.remove(albumURL) }
-            let album: BandcampAlbum
-            do {
-                album = try await self.albums.album(at: albumURL)
-            } catch {
+            defer { self.pendingAlbumURLs.remove(urlKey) }
+            await self.bandcamp.waitUntilReady()
+            guard self.bandcampAccountIsUsable(key: urlKey, retry: retry, requiresSignIn: false) else { return }
+            guard self.bandcamp.isSignedIn else {
                 await self.toggle(
                     candidate,
                     isLiked: displayedLiked,
                     remote: nil,
-                    likedMessage: String(localized: "Couldn't reach Bandcamp. The like was saved to Finds only."),
-                    unlikedMessage: String(localized: "Couldn't reach Bandcamp. The like was removed from Finds only.")
+                    likedMessage: String(localized: "Saved to Finds as liked. Sign in to Bandcamp to fill your wishlist.")
                 )?.value
                 return
             }
-            candidate.subject.ids.bandcampTralbumKey = album.tralbumKey
+            self.bandcampFailures[urlKey] = nil
+            let album: BandcampAlbum
+            do {
+                album = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+                    try await self.albums.album(at: urlKey, bypassingCooldown: true)
+                }
+            } catch {
+                self.fail(String(localized: "Couldn't reach Bandcamp."), error: error, key: urlKey, retry: retry)
+                return
+            }
+            guard let tralbumKey = album.tralbumKey else {
+                self.fail(String(localized: "Couldn't reach Bandcamp."), error: BandcampError.parse(String(localized: "album page")), key: urlKey, retry: retry)
+                return
+            }
+            guard !self.pendingTralbumKeys.contains(tralbumKey) else { return }
+            self.pendingTralbumKeys.insert(tralbumKey)
+            defer { self.pendingTralbumKeys.remove(tralbumKey) }
+            candidate.subject.ids.bandcampTralbumKey = tralbumKey
             if self.bandcamp.owns(album) {
                 await self.toggle(
                     candidate,
@@ -258,7 +546,9 @@ final class DiggingLikeController {
                     await self.like(
                         candidate,
                         remote: self.wishlistRemote(album: album, add: true),
-                        message: String(localized: "Added to your Bandcamp wishlist and saved to Finds")
+                        message: String(localized: "Added to your Bandcamp wishlist and saved to Finds"),
+                        failureKey: urlKey,
+                        retry: retry
                     )?.value
                 }
                 return
@@ -278,9 +568,34 @@ final class DiggingLikeController {
             await self.unlike(
                 trackLikes + releaseLikes,
                 remote: wishlisted ? self.wishlistRemote(album: album, add: false) : nil,
-                message: wishlisted ? String(localized: "Removed from your Bandcamp wishlist") : nil
+                message: wishlisted ? String(localized: "Removed from your Bandcamp wishlist") : nil,
+                failureKey: urlKey,
+                retry: retry
             )?.value
         }
+    }
+
+    private func fail(_ base: String, error: any Error, key: URL?, retry: @escaping @MainActor () -> Void) {
+        self.logger.error("Digging like: \(base) \(error.localizedDescription)")
+        let text = Self.failureText(base, error: error)
+        if let key {
+            self.bandcampFailures[key] = text
+        }
+        self.toasts.showError(text, actions: [Self.retryAction(retry)])
+    }
+
+    static func failureText(_ base: String, error: any Error) -> String {
+        switch error {
+        case is DigLikeRemoteError, is CancellationError:
+            return base
+        default:
+            let reason = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+            return reason.isEmpty ? base : "\(base) \(reason)"
+        }
+    }
+
+    private static func retryAction(_ retry: @escaping @MainActor () -> Void) -> UndoToastCenter.Action {
+        UndoToastCenter.Action(title: String(localized: "Retry"), perform: retry)
     }
 
     func rememberBandcampWishlist(_ album: BandcampAlbum, wishlisted: Bool) {
@@ -299,7 +614,13 @@ final class DiggingLikeController {
     }
 
     @discardableResult
-    private func like(_ candidate: DigCaptureCandidate, remote: DigLikeRemote?, message: String?) -> Task<Void, Never>? {
+    private func like(
+        _ candidate: DigCaptureCandidate,
+        remote: DigLikeRemote?,
+        message: String?,
+        failureKey: URL? = nil,
+        retry: (@MainActor () -> Void)? = nil
+    ) -> Task<Void, Never>? {
         let snapshot = self.store.find(matching: candidate)
         guard let result = self.store.capture(candidate, via: .like) else {
             self.toasts.showError(DiggingMemoryStore.StoreError.readOnly.localizedDescription)
@@ -309,62 +630,120 @@ final class DiggingLikeController {
         let previous = snapshot?.id == findID ? snapshot : nil
         self.store.update(findID) { $0.liked = true }
         HapticService.toggle()
-        let applyTask = self.start(remote)
-        self.toasts.show(
-            message ?? (remote == nil ? String(localized: "Saved to Finds as liked") : String(localized: "Liked and saved to Finds")),
-            systemImage: "heart.fill",
-            actions: [self.editAction(findID)],
-            undo: { [weak self] in
-                self?.store.restore(findID, to: previous)
-                self?.revert(remote, after: applyTask)
+        let store = self.store
+        guard let remote else {
+            self.toasts.show(
+                message ?? String(localized: "Saved to Finds as liked"),
+                systemImage: "heart.fill",
+                actions: [self.editAction(findID)],
+                undo: { store.restore(findID, to: previous) }
+            )
+            return nil
+        }
+        return self.apply(
+            remote,
+            toasts: DigLikeToasts(
+                pending: String(localized: "Adding…"),
+                success: message ?? String(localized: "Liked and saved to Finds"),
+                successImage: "heart.fill",
+                actions: [self.editAction(findID)],
+                failureKey: failureKey
+            ),
+            rollback: { _ in store.restore(findID, to: previous) },
+            retry: retry ?? { [weak self] in
+                self?.like(candidate, remote: remote, message: message, failureKey: failureKey)
             }
         )
-        return applyTask
     }
 
     @discardableResult
-    private func unlike(_ findIDs: [UUID], remote: DigLikeRemote?, message: String?) -> Task<Void, Never>? {
+    private func unlike(
+        _ findIDs: [UUID],
+        remote: DigLikeRemote?,
+        message: String?,
+        failureKey: URL? = nil,
+        retry: (@MainActor () -> Void)? = nil
+    ) -> Task<Void, Never>? {
         let snapshots = findIDs.compactMap(self.store.find(id:))
         for id in findIDs {
             self.store.update(id) { $0.liked = false }
         }
         HapticService.toggle()
-        let applyTask = self.start(remote)
-        self.toasts.show(
-            message ?? String(localized: "Like removed"),
-            systemImage: "heart.slash",
-            undo: { [weak self] in
-                for snapshot in snapshots {
-                    self?.store.restore(snapshot.id, to: snapshot)
-                }
-                self?.revert(remote, after: applyTask)
+        let store = self.store
+        let restore: @MainActor () -> Void = {
+            for snapshot in snapshots {
+                store.restore(snapshot.id, to: snapshot)
+            }
+        }
+        guard let remote else {
+            self.toasts.show(message ?? String(localized: "Like removed"), systemImage: "heart.slash", undo: restore)
+            return nil
+        }
+        return self.apply(
+            remote,
+            toasts: DigLikeToasts(
+                pending: String(localized: "Removing…"),
+                success: message ?? String(localized: "Like removed"),
+                successImage: "heart.slash",
+                failureKey: failureKey
+            ),
+            rollback: { _ in restore() },
+            retry: retry ?? { [weak self] in
+                self?.unlike(findIDs, remote: remote, message: message, failureKey: failureKey)
             }
         )
-        return applyTask
     }
 
-    private func revert(_ remote: DigLikeRemote?, after applyTask: Task<Void, Never>?) {
-        guard let remote else { return }
+    private func apply(
+        _ remote: DigLikeRemote,
+        toasts plan: DigLikeToasts,
+        onApplied: (@MainActor () -> Void)? = nil,
+        rollback: @escaping @MainActor (_ applied: Bool) -> Void,
+        retry: @escaping @MainActor () -> Void
+    ) -> Task<Void, Never> {
+        let attempt = DigLikeAttempt()
+        let undo: @MainActor () -> Void = { [weak self] in
+            attempt.isUndone = true
+            rollback(attempt.applied)
+            self?.revert(remote, after: attempt)
+        }
+        let operation = remote.start()
+        let task = Task { @MainActor [weak self] in
+            do {
+                try await operation.value
+                attempt.applied = true
+                guard !attempt.isUndone, let self else { return }
+                onApplied?()
+                self.toasts.show(plan.success, systemImage: plan.successImage, actions: plan.actions, undo: undo)
+            } catch {
+                guard !attempt.isUndone, let self else { return }
+                rollback(false)
+                self.fail(remote.failureMessage, error: error, key: plan.failureKey, retry: retry)
+            }
+        }
+        attempt.task = task
+        self.toasts.showPending(plan.pending, undo: undo)
+        return task
+    }
+
+    private func revert(_ remote: DigLikeRemote, after attempt: DigLikeAttempt) {
         let toasts = self.toasts
         self.revertTask = Task { @MainActor in
-            await applyTask?.value
+            await attempt.task?.value
+            guard attempt.applied else { return }
             do {
                 try await remote.revert()
             } catch {
-                toasts.showError(remote.failureMessage)
+                toasts.showError(Self.failureText(remote.failureMessage, error: error))
             }
         }
     }
 
     private func wishlistRemote(album: BandcampAlbum, add: Bool) -> DigLikeRemote {
         let bandcamp = self.bandcamp
-        let setWishlisted: @MainActor (Bool) async throws -> Void = { wanted in
-            guard bandcamp.isWishlisted(album) != wanted else { return }
-            try await bandcamp.toggleWishlist(album)
-        }
         return DigLikeRemote(
-            apply: { try await setWishlisted(add) },
-            revert: { try await setWishlisted(!add) },
+            apply: { try await bandcamp.setWishlisted(add, album: album) },
+            revert: { try await bandcamp.setWishlisted(!add, album: album) },
             failureMessage: String(localized: "Couldn't update your Bandcamp wishlist.")
         )
     }
@@ -378,22 +757,26 @@ final class DiggingLikeController {
             }
         }
     }
-
-    private func start(_ remote: DigLikeRemote?) -> Task<Void, Never>? {
-        guard let remote else { return nil }
-        let toasts = self.toasts
-        let operation = remote.start()
-        return Task { @MainActor in
-            do {
-                try await operation.value
-            } catch {
-                toasts.showError(remote.failureMessage)
-            }
-        }
-    }
 }
 
 extension DigLikeRemote {
+    @MainActor
+    static func youtubeMusicSong(_ song: Song, isLiked: Bool, likeStatusManager: SongLikeStatusManager = .shared) -> DigLikeRemote {
+        let target: LikeStatus = isLiked ? .indifferent : .like
+        let previous: LikeStatus = isLiked ? .like : .indifferent
+        let rate: @MainActor (LikeStatus) -> Task<Void, any Error> = { status in
+            let pending = likeStatusManager.enqueueRating(song, status: status)
+            return Task { @MainActor in
+                guard await pending.value == status else { throw DigLikeRemoteError.notApplied }
+            }
+        }
+        return DigLikeRemote(
+            start: { rate(target) },
+            revert: { try await rate(previous).value },
+            failureMessage: String(localized: "Couldn't update your like on YouTube Music.")
+        )
+    }
+
     @MainActor
     static func youtubeMusic(song: Song, playerService: PlayerService, likeStatusManager: SongLikeStatusManager = .shared) -> DigLikeRemote {
         let previous = playerService.currentTrack?.videoId == song.videoId
@@ -416,6 +799,19 @@ extension DigLikeRemote {
             start: { rate(target) },
             revert: { try await rate(previous).value },
             failureMessage: String(localized: "Couldn't update your like on YouTube Music.")
+        )
+    }
+
+    @MainActor
+    static func youtube(videoId: String, youtubePlayer: YouTubePlayerService, isLiked: Bool) -> DigLikeRemote {
+        let previous: YouTubeRating = youtubePlayer.currentVideo?.videoId == videoId
+            ? youtubePlayer.currentRating
+            : (isLiked ? .like : .none)
+        let target: YouTubeRating = isLiked ? .none : .like
+        return DigLikeRemote(
+            apply: { try await youtubePlayer.setRating(target, forVideoId: videoId) },
+            revert: { try await youtubePlayer.setRating(previous, forVideoId: videoId) },
+            failureMessage: String(localized: "Couldn't update your like on YouTube.")
         )
     }
 

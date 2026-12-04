@@ -2,10 +2,40 @@ import SwiftUI
 
 struct VideoCard: View {
     let video: YouTubeVideo
+    @Environment(AuthService.self) private var authService: AuthService?
+    @State private var isHovering = false
+    @FocusState private var isHeartFocused: Bool
+
+    private var hasPersonalAccount: Bool {
+        self.authService?.hasPersonalAccount == true
+    }
+
+    private var isLiked: Bool {
+        DiggingLikeController.shared.isYouTubeVideoLiked(self.video, hasPersonalAccount: self.hasPersonalAccount)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             VideoThumbnailView(video: self.video)
+                .overlay(alignment: .topTrailing) {
+                    let isVisible = DigCoverHeartButton.isVisible(
+                        isHovering: self.isHovering,
+                        isFocused: self.isHeartFocused,
+                        isLiked: self.isLiked
+                    )
+                    DigCoverHeartButton(
+                        isLiked: self.isLiked,
+                        help: DiggingLikeController.likeHelp(service: self.hasPersonalAccount ? .video : nil)
+                    ) {
+                        DiggingLikeController.shared.toggleYouTubeVideo(self.video, hasPersonalAccount: self.hasPersonalAccount)
+                    }
+                    .focused(self.$isHeartFocused)
+                    .padding(6)
+                    .opacity(isVisible ? 1 : 0)
+                    .allowsHitTesting(isVisible)
+                }
+                .animation(AppAnimation.quick, value: self.isHovering)
+                .animation(AppAnimation.quick, value: self.isHeartFocused)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.video.title)
@@ -31,8 +61,14 @@ struct VideoCard: View {
             .padding(.horizontal, 2)
         }
         .contentShape(Rectangle())
+        .onHover { hovering in
+            self.isHovering = hovering
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(self.accessibilityText)
+        .accessibilityAction(named: Text(self.isLiked ? String(localized: "Unlike") : String(localized: "Like"))) {
+            DiggingLikeController.shared.toggleYouTubeVideo(self.video, hasPersonalAccount: self.hasPersonalAccount)
+        }
     }
 
     private var metaText: String? {

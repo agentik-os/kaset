@@ -94,7 +94,7 @@ public enum DiggerTool: String, CaseIterable, Sendable {
         case .openWhereToBuy:
             "Open Kaset's Where to buy sheet for a record. Defaults to the current track."
         case .bandcampWishlistAdd:
-            "Add a Bandcamp release to the user's wishlist. Within the daily quota the user allowed, Kaset adds it on its own and shows an Undo toast; otherwise it asks for confirmation first. The result status is added, already_wishlisted, declined or not_signed_in."
+            "Add a Bandcamp release to the user's wishlist. Within the daily quota the user allowed, Kaset adds it on its own and shows an Undo toast; otherwise it asks for confirmation first. The result status is added, already_wishlisted, declined, not_signed_in or unreachable."
         case .memorySearch:
             "Search the user's digging memory: saved finds (tracks, releases, mix moments) and crates. Private why notes are left out unless the user allows them."
         case .memorySave:

@@ -54,7 +54,7 @@ struct BandcampParserTests {
                 ["id": 10, "type_id": 3, "type_name": "Compact Disc (CD)", "price": 12.0, "currency": "CAD", "quantity_available": 0],
             ],
         ]
-        let json = String(decoding: try JSONSerialization.data(withJSONObject: tralbum), as: UTF8.self)
+        let json = try String(decoding: JSONSerialization.data(withJSONObject: tralbum), as: UTF8.self)
             .replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "\"", with: "&quot;")
         let html = """
@@ -156,7 +156,7 @@ struct BandcampParserTests {
             "current": ["title": "T", "id": 99, "type": "album", "band_id": 5],
             "trackinfo": [],
         ]
-        let json = String(decoding: try JSONSerialization.data(withJSONObject: tralbum), as: UTF8.self)
+        let json = try String(decoding: JSONSerialization.data(withJSONObject: tralbum), as: UTF8.self)
             .replacingOccurrences(of: "\"", with: "&quot;")
         let url = try #require(URL(string: "https://a.bandcamp.com/album/t"))
         let album = try #require(BandcampParser.album(fromHTML: #"<div data-tralbum=""# + json + #""></div>"#, url: url))
@@ -167,6 +167,26 @@ struct BandcampParserTests {
         let bandHTML = #"<meta property="og:site_name" content="A"><div data-band="{&quot;id&quot;:1273258240,&quot;name&quot;:&quot;A&quot;}"></div>"#
         let root = try #require(URL(string: "https://a.bandcamp.com"))
         #expect(BandcampParser.band(fromHTML: bandHTML, root: root)?.bandID == 1_273_258_240)
+    }
+
+    @Test("Album pages give the action crumbs from js-crumbs-data, either attribute order")
+    func crumbs() throws {
+        let crumbs = #"{&quot;collect_item_cb&quot;:&quot;|collect_item_cb|1|synthetic-a&quot;,&quot;uncollect_item_cb&quot;:&quot;|uncollect_item_cb|1|synthetic-b&quot;,&quot;count&quot;:3}"#
+        let idFirst = #"<meta id="js-crumbs-data" data-crumbs=""# + crumbs + #"">"#
+        #expect(BandcampParser.crumbs(fromHTML: idFirst) == [
+            "collect_item_cb": "|collect_item_cb|1|synthetic-a",
+            "uncollect_item_cb": "|uncollect_item_cb|1|synthetic-b",
+        ])
+        let dataFirst = #"<meta data-crumbs=""# + crumbs + #"" id="js-crumbs-data">"#
+        #expect(BandcampParser.crumbs(fromHTML: dataFirst)["collect_item_cb"] == "|collect_item_cb|1|synthetic-a")
+        #expect(BandcampParser.crumbs(fromHTML: "<html></html>").isEmpty)
+        #expect(BandcampParser.crumbs(fromHTML: #"<meta id="js-crumbs-data" data-crumbs="not json">"#).isEmpty)
+
+        let tralbum = #"{&quot;id&quot;:7,&quot;item_type&quot;:&quot;album&quot;,&quot;current&quot;:{&quot;title&quot;:&quot;S&quot;,&quot;id&quot;:7,&quot;type&quot;:&quot;album&quot;},&quot;trackinfo&quot;:[]}"#
+        let page = idFirst + #"<div data-tralbum=""# + tralbum + #""></div>"#
+        let url = try #require(URL(string: "https://synthetic-artist.bandcamp.com/album/s"))
+        let album = try #require(BandcampParser.album(fromHTML: page, url: url))
+        #expect(album.crumbs["collect_item_cb"] == "|collect_item_cb|1|synthetic-a")
     }
 
     @Test("Action forms are percent-encoded")
@@ -185,7 +205,7 @@ struct BandcampParserTests {
             "collection_data": ["item_count": 52],
             "wishlist_data": ["item_count": 7],
         ]
-        let json = String(decoding: try JSONSerialization.data(withJSONObject: blob), as: UTF8.self)
+        let json = try String(decoding: JSONSerialization.data(withJSONObject: blob), as: UTF8.self)
             .replacingOccurrences(of: "\"", with: "&quot;")
         let url = try #require(URL(string: "https://bandcamp.com/ramangill"))
         let profile = try #require(BandcampParser.fanProfile(fromHTML: #"<div id="pagedata" data-blob=""# + json + #""></div>"#, url: url))

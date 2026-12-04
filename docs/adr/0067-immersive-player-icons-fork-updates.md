@@ -35,3 +35,8 @@ Accepted (Agentik fork)
 
   `Scripts/agentik-sync-upstream.sh` runs it after each successful weekly push.
 - Builds are ad hoc signed. The first install needs a right-click → Open, and later updates come through Sparkle.
+
+## Player bar entry points (2026-12-04)
+
+- The Bandcamp player bar gains a Full Screen Player button that calls `ImmersivePlayerPresenter.shared.toggle(source: .bandcamp)`.
+- The YouTube player bar's existing Full view button now goes through `ImmersivePlayerPresenter.shared.toggle(source: .video)` (configuring the presenter's video handler if the Playback menu has not done so yet), so the menu item, `⇧⌘F` and both bars share one path. Its behaviour, customization key (`.fullView`) and accessibility identifier are unchanged.
