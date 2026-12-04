@@ -213,6 +213,49 @@ struct ScriptCommandsTests {
         PlayerService.shared = nil
     }
 
+    @Test("SetVolume changes the player volume, clamped to 0...100")
+    func setVolumeChangesPlayerVolume() async {
+        let savedVolume = UserDefaults.standard.object(forKey: "playerVolume")
+        defer { UserDefaults.standard.set(savedVolume, forKey: "playerVolume") }
+        let playerService = PlayerService()
+        playerService.applyMusicPlaybackVolume = { _ in }
+        PlayerService.shared = playerService
+
+        let command = SetVolumeCommand()
+        command.directParameter = 40 as NSNumber
+        _ = command.performDefaultImplementation()
+        #expect(await self.waitUntil { playerService.volume == 0.4 })
+        #expect(command.scriptErrorNumber == 0)
+
+        let loud = SetVolumeCommand()
+        loud.directParameter = 250 as NSNumber
+        _ = loud.performDefaultImplementation()
+        #expect(await self.waitUntil { playerService.volume == 1.0 })
+
+        PlayerService.shared = nil
+    }
+
+    @Test("ToggleMute mutes, then restores the previous volume")
+    func toggleMuteMutesThenRestoresVolume() async {
+        let savedVolume = UserDefaults.standard.object(forKey: "playerVolume")
+        defer { UserDefaults.standard.set(savedVolume, forKey: "playerVolume") }
+        let playerService = PlayerService()
+        playerService.applyMusicPlaybackVolume = { _ in }
+        PlayerService.shared = playerService
+        playerService.setVolumeImmediately(0.6)
+
+        let command = ToggleMuteCommand()
+        _ = command.performDefaultImplementation()
+        #expect(await self.waitUntil { playerService.isMuted })
+        #expect(playerService.volume == 0)
+
+        _ = ToggleMuteCommand().performDefaultImplementation()
+        #expect(await self.waitUntil { playerService.volume == 0.6 })
+        #expect(!playerService.isMuted)
+
+        PlayerService.shared = nil
+    }
+
     @Test("Play sets error when PlayerService is nil")
     func playSetsErrorWhenNil() {
         PlayerService.shared = nil
