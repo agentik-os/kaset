@@ -228,7 +228,12 @@ struct CommandExecutor {
 
     private func toggleLike() {
         if let playerService = self.playerService as? PlayerService {
-            DiggingLikeController.shared.toggleMusicLike(playerService: playerService)
+            let controller = DiggingLikeController.shared
+            if controller.nowPlayingSource != nil {
+                controller.toggleNowPlaying()
+            } else {
+                controller.toggleMusicLike(playerService: playerService)
+            }
         } else {
             HapticService.toggle()
             self.playerService.likeCurrentTrack()

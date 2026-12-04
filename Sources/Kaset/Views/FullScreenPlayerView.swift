@@ -145,9 +145,10 @@ struct FullScreenPlayerView: View {
             if let track = self.playerService.currentTrack {
                 if self.authService.hasPersonalAccount {
                     self.circleButton(
-                        systemName: self.playerService.currentTrackLikeStatus == .like ? "hand.thumbsup.fill" : "hand.thumbsup",
+                        systemName: self.playerService.currentTrackLikeStatus == .like ? "heart.fill" : "heart",
                         label: String(localized: "Like"),
-                        accessibilityValue: Self.likeAccessibilityValue(for: self.playerService.currentTrackLikeStatus)
+                        accessibilityValue: Self.likeAccessibilityValue(for: self.playerService.currentTrackLikeStatus),
+                        help: String(localized: "Like on YouTube Music and save to Finds")
                     ) {
                         DiggingLikeController.shared.toggleMusicLike(playerService: self.playerService)
                     }
@@ -305,6 +306,7 @@ struct FullScreenPlayerView: View {
         systemName: String,
         label: String,
         accessibilityValue: String,
+        help: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -316,7 +318,7 @@ struct FullScreenPlayerView: View {
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
-        .help(label)
+        .help(help ?? label)
         .accessibilityLabel(label)
         .accessibilityValue(accessibilityValue)
     }

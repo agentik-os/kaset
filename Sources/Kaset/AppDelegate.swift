@@ -47,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if !UITestConfig.isRunningUnitTests, !UITestConfig.isUITestMode {
             ExtensionsManager.shared.startAutomaticUpdates()
+            BandcampAccount.shared.restore()
         }
 
         if SettingsManager.shared.appExperience.includesMusic {
@@ -224,8 +225,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func dockMenuToggleLike() {
-        guard let playerService = self.playerService else { return }
-        DiggingLikeController.shared.toggleMusicLike(playerService: playerService)
+        let controller = DiggingLikeController.shared
+        if controller.nowPlayingSource != nil {
+            controller.toggleNowPlaying()
+        } else if let playerService = self.playerService {
+            controller.toggleMusicLike(playerService: playerService)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool {

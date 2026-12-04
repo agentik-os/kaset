@@ -57,6 +57,16 @@ final class KasetWidgetBridge {
         self.arbiter?.activeSource == .bandcamp && BandcampPlayerService.shared.currentTrack != nil
     }
 
+    private var likeSource: AppSource? {
+        if self.routesToBandcamp {
+            return .bandcamp
+        }
+        if self.routesToVideo {
+            return .video
+        }
+        return self.playerService?.currentTrack == nil ? nil : .music
+    }
+
     private var currentVideoId: String? {
         if self.routesToBandcamp {
             return nil
@@ -75,7 +85,7 @@ final class KasetWidgetBridge {
                 title: track.title,
                 subtitle: [track.artist, track.albumTitle].compactMap(\.self).joined(separator: " — "),
                 isPlaying: bandcamp.isPlaying,
-                isLiked: false,
+                isLiked: DiggingLikeController.shared.isBandcampLiked(track),
                 isSubscribed: nil,
                 canSubscribe: false,
                 volume: bandcamp.volume,
@@ -93,7 +103,10 @@ final class KasetWidgetBridge {
                 title: video.title,
                 subtitle: video.channelName,
                 isPlaying: youtube.isPlaying,
-                isLiked: youtube.currentRating == .like,
+                isLiked: DiggingLikeController.shared.isYouTubeLiked(
+                    youtubePlayer: youtube,
+                    hasPersonalAccount: self.playerService?.canPerformAccountMutation ?? false
+                ),
                 isSubscribed: channel?.isSubscribed,
                 canSubscribe: channel != nil || video.channelId != nil,
                 volume: youtube.volume,
@@ -110,7 +123,7 @@ final class KasetWidgetBridge {
             title: track.title,
             subtitle: artists.isEmpty ? nil : artists.joined(separator: ", "),
             isPlaying: player.isPlaying,
-            isLiked: player.currentTrackLikeStatus == .like,
+            isLiked: DiggingLikeController.shared.isMusicLiked(playerService: player),
             isSubscribed: channel?.isSubscribed,
             canSubscribe: channel != nil || track.artists.contains { $0.publicChannelId != nil },
             volume: player.volume,
@@ -223,14 +236,7 @@ final class KasetWidgetBridge {
         case .previous:
             try? AppIntentsBridge.shared.sendTransportCommand(.trackNavigation(direction: .backward))
         case .toggleLike:
-            if self.routesToVideo, let youtubePlayer = self.youtubePlayerService {
-                await DiggingLikeController.shared.toggleYouTubeLike(
-                    youtubePlayer: youtubePlayer,
-                    hasPersonalAccount: self.playerService?.canPerformAccountMutation ?? false
-                )?.value
-            } else if let playerService = self.playerService {
-                await DiggingLikeController.shared.toggleMusicLike(playerService: playerService)?.value
-            }
+            await DiggingLikeController.shared.toggleNowPlaying(self.likeSource)?.value
         case .toggleSubscribe:
             await self.toggleSubscription()
         case .volumeUp:

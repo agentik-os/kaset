@@ -14,6 +14,11 @@ extension KasetApp {
             youtubePlayerService: youtubePlayerService,
             arbiter: arbiter
         )
+        DiggingLikeController.shared.configureNowPlaying(
+            playerService: playerService,
+            youtubePlayer: youtubePlayerService,
+            arbiter: arbiter
+        )
         return arbiter
     }
 }

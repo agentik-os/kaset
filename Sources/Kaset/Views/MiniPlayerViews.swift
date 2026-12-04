@@ -477,14 +477,14 @@ struct MiniPlayerWindow: View {
     }
 
     private var likeButton: some View {
-        let isLiked = self.playerService.currentTrackLikeStatus == .like
+        let isLiked = DiggingLikeController.shared.isMusicLiked(playerService: self.playerService)
         let label = isLiked ? String(localized: "Remove Like") : String(localized: "Like")
 
         return Button {
             guard self.hasPersonalAccount else { return }
             DiggingLikeController.shared.toggleMusicLike(playerService: self.playerService)
         } label: {
-            MiniPlayerGlassIconLabel(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup", isActive: isLiked, size: 23, fontSize: 12)
+            MiniPlayerGlassIconLabel(systemName: isLiked ? "heart.fill" : "heart", isActive: isLiked, size: 23, fontSize: 12)
         }
         .buttonStyle(.plain)
         .compatGlass(interactive: true, in: .circle)
@@ -493,7 +493,7 @@ struct MiniPlayerWindow: View {
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.likeButton)
         .accessibilityLabel(label)
         .accessibilityValue(isLiked ? String(localized: "Liked") : String(localized: "Not liked"))
-        .help(label)
+        .help(String(localized: "Like on YouTube Music and save to Finds"))
     }
 
     private var moreMenu: some View {
