@@ -215,6 +215,7 @@ final class BandcampPlayerService {
             return
         }
         self.trace.begin(trackID: track.id, cacheHit: false)
+        self.engine.pause()
         self.loadTask = Task { [weak self] in
             guard let self else { return }
             let url = await self.resolveURL(for: track, forceRefresh: forceRefresh)

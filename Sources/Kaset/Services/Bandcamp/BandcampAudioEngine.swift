@@ -85,6 +85,7 @@ final class AVBandcampAudioEngine: BandcampAudioEngine {
                     guard let item = notification.object as? AVPlayerItem, let tag = self.tracked[ObjectIdentifier(item)]?.tag else {
                         continue
                     }
+                    self.tracked[ObjectIdentifier(item)] = nil
                     self.delegate?.audioEngineItemEnded(tag)
                 }
             },
@@ -198,8 +199,6 @@ final class AVBandcampAudioEngine: BandcampAudioEngine {
     }
 
     private func currentItemChanged(_ identifier: ObjectIdentifier?) {
-        let live = Set(self.player.items().map(ObjectIdentifier.init))
-        self.tracked = self.tracked.filter { live.contains($0.key) }
         guard let identifier, let tag = self.tracked[identifier]?.tag else { return }
         self.delegate?.audioEngineItemBecameCurrent(tag)
     }
