@@ -267,7 +267,7 @@ struct HomeItemCellTests {
 
             let isRTL = direction == .rightToLeft
             let likeFrame = try #require(cell.likeButtonFrame)
-            #expect(likeFrame.minX == (isRTL ? 6 : 132))
+            #expect(likeFrame.minX == (isRTL ? 28 : 110))
             let layers = Self.layers(in: cell.layer)
             let likeLayer = try #require(layers.first { $0.contentsGravity == .center && $0.bounds.width == 22 })
             #expect(likeLayer.frame == likeFrame)
@@ -366,5 +366,39 @@ private final class HomeItemTestWindow: NSWindow {
 
     override var firstResponder: NSResponder? {
         self.simulatedFirstResponder ?? super.firstResponder
+    }
+
+    @Test("Album and playlist covers put the heart beside quick play and keep it while liked")
+    func collectionHeartNextToPlay() throws {
+        let cell = HomeItemCell(frame: NSRect(x: 0, y: 0, width: 160, height: HomeItemCell.height))
+        let album = Album(id: "MPREb_synthetic", title: "Synthetic Album", artists: nil, thumbnailURL: nil, year: nil, trackCount: nil)
+        var likes = 0
+        cell.likeAction = { likes += 1 }
+        cell.configure(item: .album(album), rank: nil, allowsLikeActions: true, playlistPlayAction: {}, environment: EnvironmentValues())
+        #expect(cell.likeButtonFrame == nil)
+        cell.setHovered(true, animated: false)
+        let like = try #require(cell.likeButtonFrame)
+        let play = try #require(cell.quickPlayFrame)
+        #expect(like.maxX <= play.minX)
+        #expect(abs(like.midY - play.midY) < 0.5)
+        #expect(!like.intersects(play))
+        cell.toggleLike()
+        #expect(likes == 1)
+        cell.setHovered(false, animated: false)
+        #expect(cell.likeButtonFrame == nil)
+        cell.setLiked(true)
+        #expect(cell.likeButtonFrame != nil)
+        #expect(cell.accessibilityCustomActions()?.map(\.name).contains(String(localized: "Unlike")) == true)
+    }
+
+    @Test("Artist covers have no heart")
+    func artistHasNoHeart() {
+        let cell = HomeItemCell(frame: NSRect(x: 0, y: 0, width: 160, height: HomeItemCell.height))
+        cell.configure(
+            item: .artist(Artist(id: "UCsynthetic", name: "Synthetic Artist")),
+            rank: nil, allowsLikeActions: true, playlistPlayAction: nil, environment: EnvironmentValues()
+        )
+        cell.setHovered(true, animated: false)
+        #expect(cell.likeButtonFrame == nil)
     }
 }

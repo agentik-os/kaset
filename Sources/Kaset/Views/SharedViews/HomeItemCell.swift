@@ -73,7 +73,9 @@ final class HomeItemCell: NSView {
 
     var quickPlayFrame: NSRect? {
         guard self.isHovered, self.playlistPlayAction != nil, let item else { return nil }
-        if case .song = item { return nil }
+        if case .song = item {
+            return nil
+        }
         let width = Self.width(for: item)
         return NSRect(
             x: self.isRightToLeft ? Self.quickPlayInset : width - Self.quickPlayInset - Self.quickPlaySize,
@@ -91,17 +93,34 @@ final class HomeItemCell: NSView {
         self.environment.layoutDirection == .rightToLeft
     }
 
+    static let likeSpacing: CGFloat = 6
+
     private func likeControlFrame(width: CGFloat) -> NSRect {
-        NSRect(
-            x: self.isRightToLeft ? Self.likeButtonInset : width - Self.likeButtonInset - Self.likeButtonSize,
-            y: Self.likeButtonInset,
-            width: Self.likeButtonSize,
-            height: Self.likeButtonSize
+        let size = Self.likeButtonSize
+        if let item, case .song = item {
+            let playRadius: CGFloat = 24
+            let leading = width / 2 + playRadius + Self.likeSpacing
+            return NSRect(
+                x: self.isRightToLeft ? width - leading - size : leading,
+                y: Self.artworkHeight / 2 - size / 2,
+                width: size,
+                height: size
+            )
+        }
+        let playEdge = Self.quickPlayInset + (self.playlistPlayAction == nil ? 0 : Self.quickPlaySize + Self.likeSpacing)
+        return NSRect(
+            x: self.isRightToLeft ? playEdge : width - playEdge - size,
+            y: Self.artworkHeight - Self.quickPlayInset - Self.quickPlaySize / 2 - size / 2,
+            width: size,
+            height: size
         )
     }
 
     private var supportsLikeAction: Bool {
-        guard let item, case .song = item else { return false }
+        guard let item else { return false }
+        if case .artist = item {
+            return false
+        }
         return self.allowsLikeActions
     }
 
@@ -173,13 +192,15 @@ final class HomeItemCell: NSView {
         if let cached = Self.likeImages[key] {
             return cached
         }
-        let symbol = liked ? "hand.thumbsup.fill" : "hand.thumbsup"
-        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
-            .applying(.init(paletteColors: [liked ? .systemRed : .secondaryLabelColor]))
+        let symbol = liked ? "heart.fill" : "heart"
+        let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
+            .applying(.init(paletteColors: [liked ? .systemRed : .white]))
         guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(config) else {
             return nil
         }
         let rendered = HomeItemLayerImage.render(size: NSSize(width: Self.likeButtonSize, height: Self.likeButtonSize), scale: scale) { rect in
+            NSColor.black.withAlphaComponent(0.55).setFill()
+            NSBezierPath(ovalIn: rect).fill()
             let size = image.size
             image.draw(in: NSRect(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2, width: size.width, height: size.height))
         }
@@ -287,7 +308,7 @@ final class HomeItemCell: NSView {
                 return true
             })
         }
-        if let item, case .song = item, self.allowsLikeActions {
+        if self.supportsLikeAction {
             let name = self.isLiked ? String(localized: "Unlike") : String(localized: "Like")
             actions.append(NSAccessibilityCustomAction(name: name) { [weak self] in
                 self?.toggleLike()
@@ -432,7 +453,12 @@ final class HomeItemCell: NSView {
     }
 
     func toggleLike() {
-        guard let item, case let .song(song) = item, self.allowsLikeActions else { return }
+        guard self.supportsLikeAction else { return }
+        if let likeAction {
+            likeAction()
+            return
+        }
+        guard let item, case let .song(song) = item else { return }
         HapticService.success()
         let manager = SongLikeStatusManager.shared
         if self.isLiked {

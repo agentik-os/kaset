@@ -263,7 +263,6 @@ final class HomeItemShelfView: NSObject {
         }
         while self.cells.count < items.count {
             let cell = HomeItemCell(frame: .zero)
-            cell.likeAction = { [weak cell] in cell?.toggleLike() }
             self.documentView.addSubview(cell)
             self.cells.append(cell)
         }
@@ -305,14 +304,23 @@ final class HomeItemShelfView: NSObject {
 
     private func configureCells() {
         let environment = self.configuration.environment
-        let allowsLikeActions = environment[AuthService.self]?.hasPersonalAccount == true
+        let hasPersonalAccount = environment[AuthService.self]?.hasPersonalAccount == true
         for (index, item) in self.configuration.items.enumerated() where index < self.cells.count {
             let cell = self.cells[index]
             cell.activateAction = { [weak self] in self?.activate(index) }
+            cell.likeAction = { [weak self, weak cell] in
+                let task = DiggingLikeController.shared.toggleMusicItem(item, hasPersonalAccount: hasPersonalAccount)
+                self?.pushLikedState()
+                Task { @MainActor in
+                    await task?.value
+                    self?.pushLikedState()
+                    cell?.needsDisplay = true
+                }
+            }
             cell.configure(
                 item: item,
                 rank: self.configuration.isChart ? index + 1 : nil,
-                allowsLikeActions: allowsLikeActions,
+                allowsLikeActions: true,
                 playlistPlayAction: self.configuration.playlistPlayAction(item),
                 environment: environment
             )
@@ -359,10 +367,10 @@ final class HomeItemShelfView: NSObject {
     }
 
     private func pushLikedState() {
-        let manager = SongLikeStatusManager.shared
+        let hasPersonalAccount = self.configuration.environment[AuthService.self]?.hasPersonalAccount == true
+        let controller = DiggingLikeController.shared
         for (index, item) in self.configuration.items.enumerated() where index < self.cells.count {
-            guard case let .song(song) = item else { continue }
-            self.cells[index].setLiked(manager.isLiked(song))
+            self.cells[index].setLiked(controller.isMusicItemLiked(item, hasPersonalAccount: hasPersonalAccount))
         }
     }
 

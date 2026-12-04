@@ -159,6 +159,10 @@ struct YouTubePlaylistCard: View {
     @State private var isHovering = false
     @State private var isStarting = false
 
+    private var isLiked: Bool {
+        DiggingLikeController.shared.isYouTubePlaylistLiked(self.playlist)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             CachedAsyncImage(
@@ -204,6 +208,18 @@ struct YouTubePlaylistCard: View {
                     .buttonStyle(.plain)
                     .help(String(localized: "Play"))
                     .accessibilityLabel(String(localized: "Play \(self.playlist.title)"))
+                    .transition(.opacity)
+                }
+            }
+            .overlay {
+                if self.isHovering || self.isLiked {
+                    DigCoverHeartButton(
+                        isLiked: self.isLiked,
+                        help: String(localized: "Like: saves to Finds with where you heard it")
+                    ) {
+                        DiggingLikeController.shared.toggleYouTubePlaylist(self.playlist)
+                    }
+                    .offset(x: self.onPlay == nil ? 0 : 46)
                     .transition(.opacity)
                 }
             }

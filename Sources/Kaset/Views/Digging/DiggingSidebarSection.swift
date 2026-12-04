@@ -100,6 +100,8 @@ extension AccessibilityID {
         static let inspector = "digging.finds.inspector"
         static let cratesGrid = "digging.crates.grid"
         static let likeButton = "digging.likeButton"
+        static let coverLikeButton = "digging.coverLikeButton"
+        static let immersiveButton = "digging.immersiveButton"
 
         static func sidebarItem(_ destination: DiggingDestination) -> String {
             "digging.sidebar.\(destination.rawValue)"
