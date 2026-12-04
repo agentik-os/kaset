@@ -969,6 +969,7 @@ ytm.fullScreen.queuePane
 ytm.fullScreen.repeat
 ytm.fullScreen.seek
 ytm.fullScreen.shuffle
+ytm.fullScreen.sliderArrowKeys
 ytm.fullScreen.toMini
 ytm.fullScreen.volume
 ytm.history.refresh

@@ -35,6 +35,7 @@ struct ControlRegistryTests {
         let titleKeys: [String]?
         let shortcut: String?
         let shortcutScope: String?
+        let shortcutSource: String?
         let duplicateOK: Bool?
         let accessibilityId: String?
         let sdefCommand: String?
@@ -65,7 +66,10 @@ struct ControlRegistryTests {
     private static let priorities: Set = ["P0", "P1", "P2", "P3"]
     private static let assertions: Set = ["presence", "effect"]
     private static let tiers: Set = ["U", "S", "X", "K", "C", "L", "M"]
-    private static let dialogKeys: Set = ["cancelAction", "defaultAction", "escape", "return"]
+    private static let dialogKeys = ["cancelAction": "escape", "defaultAction": "return"]
+    private static let unscannedShortcutSources = ["onSubmit": ".onSubmit", "onExitCommand": ".onExitCommand", "keyMonitor": "KeyMonitor", "system": nil, "planned": nil] as [String: String?]
+    private static let titledSurfaces: Set = ["menu", "dock"]
+    private static let maxRowsPerPlainProof = 4
 
     @Test("The registry decodes, ids are unique and well formed")
     func registryIsWellFormed() throws {
@@ -215,6 +219,25 @@ struct ControlRegistryTests {
         #expect(weak.isEmpty, "Presence-only proofs on primary controls: \(weak.map(\.id))")
     }
 
+    @Test("An effect proof shared by more than four controls is a parameterized test")
+    func sharedEffectProofsAreParameterized() throws {
+        let effects = try Self.registry().controls.filter { $0.status == "active" && $0.proof?.asserts == "effect" }
+        let groups = Dictionary(grouping: effects) { "\($0.proof?.file ?? "")|\($0.proof?.test ?? "")" }
+        var problems: [String] = []
+        for (key, controls) in groups.sorted(by: { $0.key < $1.key }) where controls.count > Self.maxRowsPerPlainProof {
+            let parts = key.split(separator: "|").map(String.init)
+            let text = try Self.readSource(parts[0])
+            guard let function = text.range(of: "func \(parts[1])("),
+                  let attribute = text.range(of: "@Test(", options: .backwards, range: text.startIndex ..< function.lowerBound),
+                  text[attribute.lowerBound ..< function.lowerBound].contains("arguments:")
+            else {
+                problems.append("\(key) proves \(controls.count) controls but takes no arguments")
+                continue
+            }
+        }
+        #expect(problems.isEmpty, "\(problems.joined(separator: "\n"))")
+    }
+
     @Test("Shortcuts are unique within their scope")
     func shortcutsAreUnique() throws {
         let controls = try Self.registry().controls.filter { $0.status != "deprecated" && $0.shortcut != nil }
@@ -226,35 +249,44 @@ struct ControlRegistryTests {
         #expect(clashes.isEmpty, "Shortcut clashes:\n\(clashes.joined(separator: "\n"))")
     }
 
-    @Test("Every keyboard shortcut in the app is registered")
+    @Test("Every keyboard shortcut in the app is registered, and every registered shortcut is in the code")
     func everyKeyboardShortcutIsRegistered() throws {
+        let problems = try Self.shortcutProblems(sources: Self.sourceTexts(), controls: Self.registry().controls)
+        #expect(problems.isEmpty, "Shortcut mismatches:\n\(problems.joined(separator: "\n"))")
+    }
+
+    @Test("Deleting a shortcut from the code fails the shortcut check")
+    func removedShortcutIsCaught() throws {
         let controls = try Self.registry().controls
-        let filesInRegistry = Set(controls.compactMap(\.code?.file))
-        let registered = Dictionary(grouping: controls.filter { $0.shortcut != nil && $0.code != nil }) {
-            "\($0.code?.file ?? "")|\($0.shortcut ?? "")"
-        }
-        var occurrences: [String: Int] = [:]
-        var problems: [String] = []
-        for url in Self.swiftFiles(under: "Sources/Kaset") {
-            let relative = Self.relativePath(url)
-            let text = try String(contentsOf: url, encoding: .utf8)
-            for shortcut in try Self.keyboardShortcuts(in: text) {
-                if Self.dialogKeys.contains(shortcut) {
-                    if !filesInRegistry.contains(relative) {
-                        problems.append("\(relative): dialog key .\(shortcut) in a file no control references")
-                    }
-                    continue
-                }
-                occurrences["\(relative)|\(shortcut)", default: 0] += 1
-            }
-        }
-        for (key, count) in occurrences.sorted(by: { $0.key < $1.key }) {
-            let rows = registered[key]?.count ?? 0
-            if rows < count {
-                problems.append("\(key): \(count) in code, \(rows) registered")
-            }
-        }
-        #expect(problems.isEmpty, "Unregistered shortcuts:\n\(problems.joined(separator: "\n"))")
+        var sources = try Self.sourceTexts()
+        let file = "Sources/Kaset/KasetApp.swift"
+        let text = try #require(sources[file])
+        let shortcut = #".keyboardShortcut("l", modifiers: .command)"#
+        #expect(text.contains(shortcut))
+        sources[file] = text.replacingOccurrences(of: shortcut, with: "")
+        let problems = Self.shortcutProblems(sources: sources, controls: controls)
+        #expect(problems.contains { $0.hasPrefix("\(file)|cmd+l:") }, "\(problems)")
+
+        var keyPresses = try Self.sourceTexts()
+        let immersive = "Sources/Kaset/Views/Immersive/BandcampImmersivePlayerView.swift"
+        let immersiveText = try #require(keyPresses[immersive])
+        keyPresses[immersive] = immersiveText.replacingOccurrences(of: #"CharacterSet(charactersIn: "qQ")"#, with: #"CharacterSet(charactersIn: "wW")"#)
+        let rebound = Self.shortcutProblems(sources: keyPresses, controls: controls)
+        #expect(rebound.contains { $0.hasPrefix("\(immersive)|q:") }, "\(rebound)")
+        #expect(rebound.contains { $0.hasPrefix("\(immersive)|w:") }, "\(rebound)")
+    }
+
+    @Test("Shortcuts default to Command when no modifiers are given")
+    func shortcutModifiersDefaultToCommand() throws {
+        #expect(try Self.keyboardShortcuts(in: #".keyboardShortcut("d")"#) == ["cmd+d"])
+        #expect(try Self.keyboardShortcuts(in: #".keyboardShortcut("d", modifiers: [])"#) == ["d"])
+        #expect(try Self.keyboardShortcuts(in: ".keyboardShortcut(.escape)") == ["cmd+escape"])
+        #expect(try Self.keyboardShortcuts(in: ".keyboardShortcut(.cancelAction)") == ["escape"])
+        #expect(try Self.keyboardShortcuts(in: ".keyboardShortcut(.defaultAction)") == ["return"])
+        #expect(try Self.keyboardShortcuts(in: ".keyboardShortcut(self.playbackShortcut(.space, modifiers: []))") == ["space"])
+        #expect(try Self.keyboardShortcuts(in: #".keyboardShortcut("f", modifiers: [.command, .shift])"#) == ["cmd+shift+f"])
+        #expect(try Self.keyPresses(in: #".onKeyPress(characters: CharacterSet(charactersIn: "pdxPDX ")) { _ in"#) == ["p", "d", "x", "space"])
+        #expect(try Self.keyPresses(in: ".onKeyPress(keys: [.leftArrow, .rightArrow]) { press in") == ["left", "right"])
     }
 
     @Test("Every AppleScript command is registered")
@@ -340,12 +372,23 @@ struct ControlRegistryTests {
         #expect(both.isEmpty, "Listed as control and non-control: \(both.sorted())")
     }
 
-    @Test("Every menu and Dock title is registered")
+    @Test("Every menu and Dock title is registered, and every registered menu title is in the code")
     func everyMenuTitleIsRegistered() throws {
-        let registered = try Set(Self.registry().controls.flatMap { $0.titleKeys ?? [] })
-        let titles = try Self.menuTitles()
+        let titles = try Self.menuTitles(Self.readSource)
         #expect(titles.count > 25)
-        #expect(titles.subtracting(registered).isEmpty, "Unregistered menu titles: \(titles.subtracting(registered).sorted())")
+        let problems = try Self.titleProblems(titles: titles, controls: Self.registry().controls)
+        #expect(problems.isEmpty, "Menu title mismatches:\n\(problems.joined(separator: "\n"))")
+    }
+
+    @Test("Deleting a menu title from the code fails the title check")
+    func removedMenuTitleIsCaught() throws {
+        let titles = try Self.menuTitles { path in
+            let text = try Self.readSource(path)
+            guard path == "Sources/Kaset/KasetApp.swift" else { return text }
+            return text.replacingOccurrences(of: #"String(localized: "Volume Up")"#, with: "")
+        }
+        let problems = try Self.titleProblems(titles: titles, controls: Self.registry().controls)
+        #expect(problems.contains { $0.contains("\"Volume Up\"") }, "\(problems)")
     }
 
     @Test("Every view file with controls is referenced by the registry")
@@ -470,23 +513,108 @@ struct ControlRegistryTests {
         }
     }
 
+    private static func shortcutProblems(sources: [String: String], controls: [Control]) -> [String] {
+        var problems: [String] = []
+        var occurrences: [String: Int] = [:]
+        for (file, text) in sources {
+            let keys: [String]
+            do {
+                keys = try Self.keyboardShortcuts(in: text) + Self.keyPresses(in: text)
+            } catch {
+                return ["\(file): \(error)"]
+            }
+            for key in keys {
+                occurrences["\(file)|\(key)", default: 0] += 1
+            }
+        }
+        var registered: [String: [String]] = [:]
+        for control in controls where control.status != "deprecated" {
+            guard let shortcut = control.shortcut, let file = control.code?.file else { continue }
+            if let source = control.shortcutSource {
+                guard let marker = Self.unscannedShortcutSources[source] else {
+                    problems.append("\(control.id): unknown shortcutSource \(source)")
+                    continue
+                }
+                if let marker, sources[file]?.contains(marker) != true {
+                    problems.append("\(control.id): shortcutSource \(source) but \(file) has no \(marker)")
+                }
+                continue
+            }
+            for key in Self.expandedKeys(shortcut) {
+                registered["\(file)|\(key)", default: []].append(control.id)
+            }
+        }
+        for key in Set(occurrences.keys).union(registered.keys).sorted() {
+            let inCode = occurrences[key] ?? 0
+            let rows = registered[key] ?? []
+            if inCode > rows.count {
+                problems.append("\(key): \(inCode) in code, \(rows.count) registered")
+            } else if inCode < rows.count {
+                problems.append("\(key): \(inCode) in code, \(rows.count) registered (\(rows.sorted().joined(separator: ", ")))")
+            }
+        }
+        return problems
+    }
+
+    private static func titleProblems(titles: Set<String>, controls: [Control]) throws -> [String] {
+        let all = Set(controls.flatMap { $0.titleKeys ?? [] })
+        var problems = titles.subtracting(all).sorted().map { "\"\($0)\": in the menus but not registered" }
+        for control in controls where control.status != "deprecated" && Self.titledSurfaces.contains(control.surface) {
+            for key in control.titleKeys ?? [] where !titles.contains(key) {
+                problems.append("\(control.id): \"\(key)\" is registered but no menu or Dock item has it")
+            }
+        }
+        return problems
+    }
+
+    private static func expandedKeys(_ shortcut: String) -> [String] {
+        let parts = shortcut.split(separator: "/").map(String.init)
+        guard parts.count > 1, parts.allSatisfy({ !$0.isEmpty && !$0.contains("+") }) else { return [shortcut] }
+        return parts
+    }
+
     private static func keyboardShortcuts(in text: String) throws -> [String] {
         let pattern = try Regex(
-            #"\.keyboardShortcut\((?:self\.playbackShortcut\()?(?:"(.)"|\.([A-Za-z]+))(?:,\s*modifiers:\s*(\[[^\]]*\]|\.[a-z]+))?\)"#
+            #"\.keyboardShortcut\((?:self\.playbackShortcut\()?(?:"(.)"|\.([A-Za-z]+))(,\s*modifiers:\s*(\[[^\]]*\]|\.[a-z]+))?\)"#
         )
         return text.matches(of: pattern).map { match in
             let character = match.output[1].substring.map(String.init)
             let named = match.output[2].substring.map(String.init) ?? ""
+            if character == nil, let dialog = Self.dialogKeys[named] {
+                return dialog
+            }
             let key = character ?? Self.keyName(named)
-            let modifiers = match.output[3].substring.map(String.init) ?? ""
+            guard match.output[3].substring != nil else {
+                return "cmd+\(key)"
+            }
+            let modifiers = match.output[4].substring.map(String.init) ?? ""
             let parts = [("command", "cmd"), ("shift", "shift"), ("option", "opt"), ("control", "ctrl")]
                 .filter { modifiers.contains(".\($0.0)") }
                 .map(\.1)
-            if parts.isEmpty, character == nil, Self.dialogKeys.contains(named) {
-                return named
-            }
             return (parts + [key]).joined(separator: "+")
         }
+    }
+
+    private static func keyPresses(in text: String) throws -> [String] {
+        let pattern = try Regex(#"\.onKeyPress\((?:\.([A-Za-z]+)|keys:\s*\[([^\]]*)\]|characters:\s*CharacterSet\(charactersIn:\s*"([^"]*)"\))"#)
+        var keys: [String] = []
+        for match in text.matches(of: pattern) {
+            if let single = match.output[1].substring {
+                keys.append(Self.keyName(String(single)))
+            } else if let list = match.output[2].substring {
+                keys += list.split(separator: ",").map { Self.keyName($0.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "."))) }
+            } else if let characters = match.output[3].substring {
+                var seen: [String] = []
+                for character in characters.lowercased() {
+                    let key = character == " " ? "space" : String(character)
+                    if !seen.contains(key) {
+                        seen.append(key)
+                    }
+                }
+                keys += seen
+            }
+        }
+        return keys
     }
 
     private static func keyName(_ named: String) -> String {
@@ -499,7 +627,19 @@ struct ControlRegistryTests {
         }
     }
 
-    private static func menuTitles() throws -> Set<String> {
+    private static func readSource(_ path: String) throws -> String {
+        try String(contentsOf: self.repositoryRoot.appendingPathComponent(path), encoding: .utf8)
+    }
+
+    private static func sourceTexts() throws -> [String: String] {
+        var texts: [String: String] = [:]
+        for url in self.swiftFiles(under: "Sources/Kaset") {
+            texts[self.relativePath(url)] = try String(contentsOf: url, encoding: .utf8)
+        }
+        return texts
+    }
+
+    private static func menuTitles(_ read: (String) throws -> String) throws -> Set<String> {
         let literal = try Regex(#"(CommandMenu\()?String\(localized: "([^"]+)"\)"#)
         var titles: Set<String> = []
         func collect(_ text: Substring) {
@@ -509,19 +649,18 @@ struct ControlRegistryTests {
                 }
             }
         }
-        let app = try String(contentsOf: self.repositoryRoot.appendingPathComponent("Sources/Kaset/KasetApp.swift"), encoding: .utf8)
+        let app = try read("Sources/Kaset/KasetApp.swift")
         let start = try #require(app.range(of: ".commands {"))
         let end = app.range(of: "private func handleAppExperienceChange", range: start.upperBound ..< app.endIndex)?.lowerBound ?? app.endIndex
         collect(app[start.upperBound ..< end])
         for path in ["Sources/Kaset/Views/Digger/DiggerCommands.swift", "Sources/Kaset/Views/Digging/DiggingCommands.swift"] {
-            let text = try String(contentsOf: self.repositoryRoot.appendingPathComponent(path), encoding: .utf8)
-            collect(text[...])
+            try collect(read(path)[...])
         }
-        let digger = try String(contentsOf: self.repositoryRoot.appendingPathComponent("Sources/Kaset/KasetApp+Digger.swift"), encoding: .utf8)
+        let digger = try read("Sources/Kaset/KasetApp+Digger.swift")
         if let range = digger.range(of: "var commandTitle") {
             collect(digger[range.lowerBound...].prefix(400))
         }
-        let delegate = try String(contentsOf: self.repositoryRoot.appendingPathComponent("Sources/Kaset/AppDelegate.swift"), encoding: .utf8)
+        let delegate = try read("Sources/Kaset/AppDelegate.swift")
         for line in delegate.split(separator: "\n") where line.contains("title:") {
             collect(line)
         }

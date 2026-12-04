@@ -736,15 +736,18 @@
       "proof": {
         "file": "Tests/KasetTests/AppAppearanceTests.swift",
         "test": "changingAppearancePersistsAndApplies",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "View menu",
         "diggerPlace": "MENU:View + SET:Appearance",
         "board": "shown (SET)"
-      }
+      },
+      "gapReason": "The proof covers the bound appearance setting, not the View menu picker itself.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "shell.menu.view.toggleSidebar",
@@ -4372,7 +4375,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/SidebarPinnedItemsManagerTests.swift",
-        "test": "movesPins",
+        "test": "movesPin",
         "asserts": "effect",
         "tier": "U"
       },
@@ -4394,7 +4397,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/SidebarPinnedItemsManagerTests.swift",
-        "test": "movesPins",
+        "test": "movesPin",
         "asserts": "effect",
         "tier": "U"
       },
@@ -4416,7 +4419,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/SidebarPinnedItemsManagerTests.swift",
-        "test": "movesPins",
+        "test": "movesPin",
         "asserts": "effect",
         "tier": "U"
       },
@@ -4438,7 +4441,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/SidebarPinnedItemsManagerTests.swift",
-        "test": "movesPins",
+        "test": "movesPin",
         "asserts": "effect",
         "tier": "U"
       },
@@ -4460,7 +4463,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/SidebarPinnedItemsManagerTests.swift",
-        "test": "movesPins",
+        "test": "movesPin",
         "asserts": "effect",
         "tier": "U"
       },
@@ -4867,7 +4870,8 @@
         "currentPlace": "Search page",
         "diggerPlace": "PG (and ⌘F)",
         "board": "NOT SHOWN"
-      }
+      },
+      "shortcutSource": "onSubmit"
     },
     {
       "id": "ytm.search.arrowKeys",
@@ -5670,7 +5674,7 @@
       "code": {
         "file": "Sources/Kaset/Views/PlaylistDetailView+RefineSheet.swift"
       },
-      "shortcut": "escape",
+      "shortcut": "cmd+escape",
       "shortcutScope": "sheet:refine",
       "status": "known-gap",
       "gapReason": "No automated effect proof yet; the page and surface UI suites cover it.",
@@ -5691,7 +5695,7 @@
       "code": {
         "file": "Sources/Kaset/Views/PlaylistDetailView+RefineSheet.swift"
       },
-      "shortcut": "return",
+      "shortcut": "cmd+return",
       "shortcutScope": "sheet:refine",
       "status": "known-gap",
       "gapReason": "No automated effect proof yet; the page and surface UI suites cover it.",
@@ -5731,7 +5735,7 @@
       "code": {
         "file": "Sources/Kaset/Views/PlaylistDetailView+RefineSheet.swift"
       },
-      "shortcut": "escape",
+      "shortcut": "cmd+escape",
       "shortcutScope": "sheet:refineResult",
       "status": "known-gap",
       "gapReason": "No automated effect proof yet; the page and surface UI suites cover it.",
@@ -7906,8 +7910,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -7929,8 +7933,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -7952,8 +7956,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -7975,8 +7979,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -7998,8 +8002,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8021,8 +8025,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8044,8 +8048,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8067,8 +8071,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8090,8 +8094,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8113,8 +8117,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8136,8 +8140,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8159,8 +8163,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8182,8 +8186,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "musicToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8205,8 +8209,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "showAll",
         "asserts": "effect",
         "tier": "U"
       },
@@ -8559,6 +8563,22 @@
         "diggerPlace": "IM (←/→ seek kept)",
         "board": "shown (seek keys) / volume, mute, AirPlay NOT SHOWN"
       }
+    },
+    {
+      "id": "ytm.fullScreen.sliderArrowKeys",
+      "label": "Left and Right arrow keys on the focused full-screen capsule slider (seek, volume)",
+      "area": "youtubeMusic",
+      "surface": "fullScreenPlayer",
+      "priority": "P1",
+      "code": {
+        "file": "Sources/Kaset/Views/FullScreenPlayerControls.swift"
+      },
+      "shortcut": "left/right",
+      "shortcutScope": "fullScreenPlayer.slider",
+      "status": "known-gap",
+      "gapReason": "The arrow keys act through onKeyPress on a focused SwiftUI slider; their effect needs the player UI suite.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "ytm.mini.close",
@@ -10136,7 +10156,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/AppIntentsBridgeTests.swift",
-        "test": "transportUsesHandler",
+        "test": "transportIntentReachesHandler",
         "asserts": "effect",
         "tier": "U"
       },
@@ -10160,7 +10180,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/AppIntentsBridgeTests.swift",
-        "test": "transportUsesHandler",
+        "test": "transportIntentReachesHandler",
         "asserts": "effect",
         "tier": "U"
       },
@@ -10184,7 +10204,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/AppIntentsBridgeTests.swift",
-        "test": "transportUsesHandler",
+        "test": "transportIntentReachesHandler",
         "asserts": "effect",
         "tier": "U"
       },
@@ -10208,7 +10228,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/AppIntentsBridgeTests.swift",
-        "test": "transportUsesHandler",
+        "test": "transportIntentReachesHandler",
         "asserts": "effect",
         "tier": "U"
       },
@@ -10232,7 +10252,7 @@
       },
       "proof": {
         "file": "Tests/KasetTests/AppIntentsBridgeTests.swift",
-        "test": "transportUsesHandler",
+        "test": "transportIntentReachesHandler",
         "asserts": "effect",
         "tier": "U"
       },
@@ -11956,7 +11976,8 @@
         "currentPlace": "Floating panel",
         "diggerPlace": "Same",
         "board": "NOT SHOWN"
-      }
+      },
+      "shortcutSource": "keyMonitor"
     },
     {
       "id": "yt.comments.field",
@@ -12156,7 +12177,8 @@
         "currentPlace": "Inline",
         "diggerPlace": "PG",
         "board": "NOT SHOWN"
-      }
+      },
+      "shortcutSource": "onExitCommand"
     },
     {
       "id": "yt.comments.viewReplies",
@@ -12727,8 +12749,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12750,8 +12772,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12773,8 +12795,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12796,8 +12818,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12819,8 +12841,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12842,8 +12864,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12865,8 +12887,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12888,8 +12910,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12911,8 +12933,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12934,8 +12956,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12957,8 +12979,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -12980,8 +13002,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -13003,8 +13025,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -13026,8 +13048,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -13049,8 +13071,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -13072,8 +13094,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "youtubeToggle",
         "asserts": "effect",
         "tier": "U"
       },
@@ -13095,8 +13117,8 @@
         "file": "Sources/Kaset/Views/PlayerBarCustomizationMenu.swift"
       },
       "proof": {
-        "file": "Tests/KasetTests/SettingsManagerTests.swift",
-        "test": "hiddenPlayerBarControlsPersist",
+        "file": "Tests/KasetTests/PlayerBarCustomizationMenuTests.swift",
+        "test": "showAll",
         "asserts": "effect",
         "tier": "U"
       },
@@ -17278,16 +17300,19 @@
       "proof": {
         "file": "Tests/KasetTests/DiggerToolboxTests.swift",
         "test": "wishlistConfirmed",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "sdef",
         "diggerPlace": "EXT",
         "board": "NOT SHOWN"
       },
-      "sdefCommand": "add to bandcamp wishlist"
+      "sdefCommand": "add to bandcamp wishlist",
+      "gapReason": "The proof calls the Digger toolbox tool directly; the scripted entry point that reaches it is not exercised yet.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.applescript.diggerTool",
@@ -17350,7 +17375,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17374,7 +17399,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17398,7 +17423,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17422,7 +17447,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17446,7 +17471,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17470,16 +17495,19 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "play"
+      "kasetctlVerb": "play",
+      "gapReason": "The proof parses the argv only; reaching the app's tool executor needs the scripted entry-point suite.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.kasetctl.open",
@@ -17494,7 +17522,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17518,16 +17546,19 @@
       "proof": {
         "file": "Tests/KasetTests/DiggerToolboxTests.swift",
         "test": "wishlistConfirmed",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "wishlist-add"
+      "kasetctlVerb": "wishlist-add",
+      "gapReason": "The proof calls the Digger toolbox tool directly; the scripted entry point that reaches it is not exercised yet.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.kasetctl.pause",
@@ -17542,16 +17573,19 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "pause"
+      "kasetctlVerb": "pause",
+      "gapReason": "The proof parses the argv only; reaching the app's tool executor needs the scripted entry-point suite.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.kasetctl.resume",
@@ -17566,16 +17600,19 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "resume"
+      "kasetctlVerb": "resume",
+      "gapReason": "The proof parses the argv only; reaching the app's tool executor needs the scripted entry-point suite.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.kasetctl.toggle",
@@ -17590,16 +17627,19 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "toggle"
+      "kasetctlVerb": "toggle",
+      "gapReason": "The proof parses the argv only; reaching the app's tool executor needs the scripted entry-point suite.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.kasetctl.next",
@@ -17614,16 +17654,19 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "next"
+      "kasetctlVerb": "next",
+      "gapReason": "The proof parses the argv only; reaching the app's tool executor needs the scripted entry-point suite.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.kasetctl.previous",
@@ -17638,16 +17681,19 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "previous"
+      "kasetctlVerb": "previous",
+      "gapReason": "The proof parses the argv only; reaching the app's tool executor needs the scripted entry-point suite.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "bc.kasetctl.nowPlaying",
@@ -17662,7 +17708,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17686,7 +17732,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17710,7 +17756,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17734,7 +17780,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17758,7 +17804,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "modes",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17782,7 +17828,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "modes",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -17806,7 +17852,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "call",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -18461,15 +18507,18 @@
       "proof": {
         "file": "Tests/KasetTests/DiggerToolboxDiggingTests.swift",
         "test": "likeConfirmed",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "Many",
         "diggerPlace": "see per-source rows; routing B1e",
         "board": "shown (Like)"
-      }
+      },
+      "gapReason": "The proof calls the Digger toolbox tool directly; the scripted entry point that reaches it is not exercised yet.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "dig.like.commandBar",
@@ -20462,7 +20511,8 @@
         "currentPlace": "Sheet",
         "diggerPlace": "Same",
         "board": "NOT SHOWN"
-      }
+      },
+      "shortcutSource": "onExitCommand"
     },
     {
       "id": "dig.crates.new",
@@ -21895,15 +21945,18 @@
       "proof": {
         "file": "Tests/KasetTests/DiggerToolboxDiggingTests.swift",
         "test": "likeConfirmed",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "sdef",
         "diggerPlace": "EXT",
         "board": "NOT SHOWN"
-      }
+      },
+      "gapReason": "The proof calls the Digger toolbox tool directly; the scripted entry point that reaches it is not exercised yet.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "digger.kasetctl.memory",
@@ -21918,7 +21971,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlDiggingArgumentsTests.swift",
         "test": "memory",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -21942,7 +21995,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlDiggingArgumentsTests.swift",
         "test": "memorySave",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -21966,7 +22019,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlDiggingArgumentsTests.swift",
         "test": "crateSuggest",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -21990,16 +22043,19 @@
       "proof": {
         "file": "Tests/KasetTests/DiggerToolboxDiggingTests.swift",
         "test": "likeConfirmed",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
-      "status": "active",
+      "status": "known-gap",
       "plan": {
         "currentPlace": "CLI",
         "diggerPlace": "EXT (+ diggerctl)",
         "board": "NOT SHOWN"
       },
-      "kasetctlVerb": "like"
+      "kasetctlVerb": "like",
+      "gapReason": "The proof calls the Digger toolbox tool directly; the scripted entry point that reaches it is not exercised yet.",
+      "targetItem": "T8",
+      "waiverUntil": "2027-03-31"
     },
     {
       "id": "digger.kasetctl.influence",
@@ -22014,7 +22070,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlDiggingArgumentsTests.swift",
         "test": "others",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22038,7 +22094,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlDiggingArgumentsTests.swift",
         "test": "others",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22086,7 +22142,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/DiggerSceneToolsTests.swift",
         "test": "kasetctl",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22110,7 +22166,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/DiggerSceneToolsTests.swift",
         "test": "kasetctl",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22134,7 +22190,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/DiggerSceneToolsTests.swift",
         "test": "kasetctl",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22158,7 +22214,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/DiggerSceneToolsTests.swift",
         "test": "kasetctl",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22182,7 +22238,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/DiggerSceneToolsTests.swift",
         "test": "kasetctl",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22230,7 +22286,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "readVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22254,7 +22310,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22278,7 +22334,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "actionVerbs",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -22325,7 +22381,7 @@
       "proof": {
         "file": "Tests/DiggerKitTests/KasetctlArgumentsTests.swift",
         "test": "usageErrors",
-        "asserts": "effect",
+        "asserts": "presence",
         "tier": "U"
       },
       "status": "active",
@@ -23254,7 +23310,9 @@
       "status": "known-gap",
       "gapReason": "Added by the completeness scan after the plan inventory (Scenes, Versions and pages merged in wave 1); no effect test yet.",
       "targetItem": "T7",
-      "waiverUntil": "2027-03-31"
+      "waiverUntil": "2027-03-31",
+      "shortcut": "return",
+      "shortcutScope": "sheet:homePlaces"
     },
     {
       "id": "scene.nights.places.cancel",
@@ -23417,7 +23475,9 @@
         "asserts": "effect",
         "tier": "U"
       },
-      "status": "active"
+      "status": "active",
+      "shortcut": "return",
+      "shortcutScope": "popover:sceneWhy"
     },
     {
       "id": "scene.event.day",
@@ -23652,7 +23712,9 @@
         "asserts": "effect",
         "tier": "U"
       },
-      "status": "active"
+      "status": "active",
+      "shortcut": "escape/return",
+      "shortcutScope": "alert:residentAdvisor"
     },
     {
       "id": "settings.digging.scenes.clearCache",
@@ -23696,7 +23758,9 @@
         "asserts": "effect",
         "tier": "U"
       },
-      "status": "active"
+      "status": "active",
+      "shortcut": "return",
+      "shortcutScope": "sheet:versionCheck"
     },
     {
       "id": "vinyl.versions.format",
@@ -23858,7 +23922,9 @@
       "status": "known-gap",
       "gapReason": "Added by the completeness scan after the plan inventory (Scenes, Versions and pages merged in wave 1); no effect test yet.",
       "targetItem": "T7",
-      "waiverUntil": "2027-03-31"
+      "waiverUntil": "2027-03-31",
+      "shortcut": "escape",
+      "shortcutScope": "sheet:versionCheck"
     },
     {
       "id": "vinyl.versions.candidate.check",
