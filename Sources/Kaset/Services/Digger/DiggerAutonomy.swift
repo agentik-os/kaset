@@ -8,6 +8,7 @@ final class DiggerAutonomy {
         case like
         case wishlist
         case follow
+        case playlist
 
         var id: String {
             self.rawValue
@@ -18,6 +19,7 @@ final class DiggerAutonomy {
             case .like: 30
             case .wishlist: 15
             case .follow: 10
+            case .playlist: 3
             }
         }
 
@@ -26,6 +28,23 @@ final class DiggerAutonomy {
             case .like: String(localized: "Likes per day")
             case .wishlist: String(localized: "Wishlist adds per day")
             case .follow: String(localized: "Follows per day")
+            case .playlist: String(localized: "Playlists per day")
+            }
+        }
+    }
+
+    enum Mode: String, CaseIterable, Identifiable, Sendable {
+        case withinLimits
+        case askFirst
+
+        var id: String {
+            self.rawValue
+        }
+
+        var settingsLabel: String {
+            switch self {
+            case .withinLimits: String(localized: "On its own, within daily limits")
+            case .askFirst: String(localized: "Ask first")
             }
         }
     }
@@ -49,6 +68,7 @@ final class DiggerAutonomy {
 
     static let shared = DiggerAutonomy()
     static let quotaRange = 0 ... 200
+    static let enabledByDefault = true
 
     static let quotaCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -90,7 +110,7 @@ final class DiggerAutonomy {
         self.defaults = defaults
         self.calendar = calendar
         self.now = now
-        self.isEnabled = defaults.object(forKey: Keys.enabled) as? Bool ?? false
+        self.isEnabled = defaults.object(forKey: Keys.enabled) as? Bool ?? Self.enabledByDefault
         var quotas: [Action: Int] = [:]
         var counts: [Action: Int] = [:]
         var days: [Action: String] = [:]
@@ -103,6 +123,11 @@ final class DiggerAutonomy {
         self.quotas = quotas
         self.counts = counts
         self.days = days
+    }
+
+    var mode: Mode {
+        get { self.isEnabled ? .withinLimits : .askFirst }
+        set { self.isEnabled = newValue == .withinLimits }
     }
 
     func quota(_ action: Action) -> Int {

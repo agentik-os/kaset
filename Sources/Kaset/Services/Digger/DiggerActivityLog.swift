@@ -16,13 +16,49 @@ struct DiggerActivityEntry: Identifiable, Hashable, Sendable {
     }
 }
 
+enum DiggerUndoError: LocalizedError, Equatable {
+    case trackChanged
+
+    var errorDescription: String? {
+        String(localized: "The track changed, so Kaset can't undo this like here. Remove it from your likes instead.")
+    }
+}
+
+@MainActor
+final class DiggerUndoAction {
+    let message: String
+    private let action: @MainActor () async throws -> Void
+    private(set) var isDone = false
+
+    init(message: String, action: @escaping @MainActor () async throws -> Void) {
+        self.message = message
+        self.action = action
+    }
+
+    func run() async throws {
+        guard !self.isDone else { return }
+        self.isDone = true
+        do {
+            try await self.action()
+        } catch {
+            self.isDone = false
+            throw error
+        }
+    }
+}
+
 @MainActor
 @Observable
 final class DiggerActivityLog {
     static let shared = DiggerActivityLog()
     static let capacity = 200
 
+    @TaskLocal static var currentEntryID: UUID?
+
     private(set) var entries: [DiggerActivityEntry] = []
+    private(set) var undoneIDs: Set<UUID> = []
+    private(set) var undoMessages: [UUID: String] = [:]
+    @ObservationIgnored private var undoActions: [UUID: DiggerUndoAction] = [:]
 
     @discardableResult
     func begin(tool: String, arguments: DiggerJSON, origin: DiggerOrigin, date: Date = Date()) -> UUID {
@@ -37,7 +73,13 @@ final class DiggerActivityLog {
         )
         self.entries.append(entry)
         if self.entries.count > Self.capacity {
-            self.entries.removeFirst(self.entries.count - Self.capacity)
+            let dropped = self.entries.prefix(self.entries.count - Self.capacity).map(\.id)
+            self.entries.removeFirst(dropped.count)
+            for id in dropped {
+                self.undoActions.removeValue(forKey: id)
+                self.undoMessages.removeValue(forKey: id)
+                self.undoneIDs.remove(id)
+            }
         }
         return entry.id
     }
@@ -50,6 +92,34 @@ final class DiggerActivityLog {
 
     func clear() {
         self.entries.removeAll()
+        self.undoActions.removeAll()
+        self.undoMessages.removeAll()
+        self.undoneIDs.removeAll()
+    }
+
+    func attachUndo(_ action: DiggerUndoAction, to id: UUID) {
+        guard self.entries.contains(where: { $0.id == id }) else { return }
+        self.undoActions[id] = action
+        self.undoMessages[id] = action.message
+    }
+
+    func canUndo(_ id: UUID) -> Bool {
+        self.undoActions[id] != nil && !self.undoneIDs.contains(id)
+    }
+
+    func isUndone(_ id: UUID) -> Bool {
+        self.undoneIDs.contains(id)
+    }
+
+    func undo(_ id: UUID) async throws {
+        guard let action = self.undoActions[id], !self.undoneIDs.contains(id) else { return }
+        try await action.run()
+        self.markUndone(id)
+    }
+
+    func markUndone(_ id: UUID) {
+        guard self.undoActions[id] != nil else { return }
+        self.undoneIDs.insert(id)
     }
 
     static func summary(of arguments: DiggerJSON) -> String {

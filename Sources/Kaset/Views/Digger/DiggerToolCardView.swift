@@ -26,6 +26,7 @@ struct DiggerToolCardView: View {
                     ProgressView()
                         .controlSize(.mini)
                 }
+                self.undoControl
             }
             if !self.entry.argumentsSummary.isEmpty {
                 Text(verbatim: self.entry.argumentsSummary)
@@ -48,6 +49,30 @@ struct DiggerToolCardView: View {
         }
         .padding(10)
         .background(.primary.opacity(0.05), in: .rect(cornerRadius: 10))
+    }
+
+    @ViewBuilder
+    private var undoControl: some View {
+        let log = DiggerActivityLog.shared
+        if log.isUndone(self.entry.id) {
+            Text(String(localized: "Undone"))
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+        } else if log.canUndo(self.entry.id) {
+            Button(String(localized: "Undo")) {
+                Task { @MainActor in
+                    do {
+                        try await log.undo(self.entry.id)
+                    } catch {
+                        UndoToastCenter.shared.showError(error.localizedDescription)
+                    }
+                }
+            }
+            .buttonStyle(.borderless)
+            .font(.system(size: 10, weight: .semibold))
+            .help(log.undoMessages[self.entry.id] ?? "")
+            .accessibilityIdentifier("diggerActivity.undo.\(self.entry.id.uuidString)")
+        }
     }
 
     static func displayMessage(for error: DiggerToolError) -> String {
