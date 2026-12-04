@@ -41,9 +41,9 @@ struct DiggerHelperProtocolTests {
     @Test("Chats default to tools on, and only a completion-only chat sends tools=false")
     func toolsFlag() throws {
         let plain = try DiggerHelperCodec.line(DiggerHelperClientMessage.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p")))
-        #expect(!String(decoding: plain, as: UTF8.self).contains("\"tools\""))
+        #expect(String(bytes: plain, encoding: .utf8)?.contains("\"tools\"") == false)
         let completion = try DiggerHelperCodec.line(DiggerHelperClientMessage.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p", toolsEnabled: false)))
-        #expect(String(decoding: completion, as: UTF8.self).contains("\"tools\":false"))
+        #expect(String(bytes: completion, encoding: .utf8)?.contains("\"tools\":false") == true)
         guard case let .chat(decoded) = try self.roundTripClient(.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p"))) else {
             Issue.record("expected a chat")
             return
