@@ -59,8 +59,19 @@ final class UndoToastCenter {
         self.show(Toast(message: message, systemImage: systemImage, isError: isError, actions: actions, undo: undo))
     }
 
-    func showError(_ message: String) {
-        self.show(Toast(message: message, systemImage: "exclamationmark.triangle.fill", isError: true, duration: .seconds(4)))
+    func showError(_ message: String, actions: [Action] = []) {
+        self.show(Toast(
+            message: message,
+            systemImage: "exclamationmark.triangle.fill",
+            isError: true,
+            actions: actions,
+            duration: actions.isEmpty ? .seconds(4) : .seconds(10)
+        ))
+    }
+
+    @discardableResult
+    func showPending(_ message: String, undo: (@MainActor () -> Void)? = nil) -> UUID {
+        self.show(Toast(message: message, systemImage: "ellipsis.circle", undo: undo, duration: .seconds(30)))
     }
 
     func dismiss(_ id: UUID) {

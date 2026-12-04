@@ -36,19 +36,29 @@ final class DigBandcampAlbumCache {
         self.fetch = fetch
     }
 
-    func cachedAlbum(for url: URL) -> BandcampAlbum? {
+    static func key(for url: URL) -> URL {
+        BandcampClient.stripTracking(url)
+    }
+
+    func cachedAlbum(for rawURL: URL) -> BandcampAlbum? {
+        let url = Self.key(for: rawURL)
         guard let entry = self.entries[url], Date().timeIntervalSince(entry.fetchedAt) < Self.timeToLive else { return nil }
         return entry.album
     }
 
-    func album(at url: URL) async throws -> BandcampAlbum {
+    func remember(_ album: BandcampAlbum) {
+        self.store(album, for: Self.key(for: album.url))
+    }
+
+    func album(at rawURL: URL, bypassingCooldown: Bool = false) async throws -> BandcampAlbum {
+        let url = Self.key(for: rawURL)
         if let cached = self.cachedAlbum(for: url) {
             return cached
         }
         if let task = self.inFlight[url] {
             return try await task.value
         }
-        if let until = self.coolingDownUntil, Date() < until {
+        if !bypassingCooldown, let until = self.coolingDownUntil, Date() < until {
             throw CacheError.coolingDown
         }
         let fetch = self.fetch
@@ -59,7 +69,7 @@ final class DigBandcampAlbumCache {
             let album = try await task.value
             self.store(album, for: url)
             return album
-        } catch let BandcampError.badResponse(code) where code == 429 {
+        } catch let BandcampError.badResponse(code) where BandcampRequestLimiter.isThrottleStatus(code) {
             self.coolingDownUntil = Date().addingTimeInterval(Self.backoff)
             throw BandcampError.badResponse(code)
         }
