@@ -75,6 +75,12 @@ public struct DiggerChoreResult: Codable, Hashable, Sendable {
 }
 
 public enum DiggerChores {
+    private struct RankedItem {
+        let index: Int
+        let item: DiggerChoreItem
+        let matches: [String]
+    }
+
     public static let builtinEngine = "builtin"
     public static let maxSummaryLength = 1200
     public static let maxReasonLength = 200
@@ -198,15 +204,14 @@ public enum DiggerChores {
     public static func rank(_ items: [DiggerChoreItem], goal: String?) -> [DiggerChoreEntry] {
         let words = Self.words(goal ?? "")
         guard !words.isEmpty else { return items.map { Self.entry($0, reason: nil) } }
-        let scored = items.enumerated().map { index, item -> (Int, Int, DiggerChoreItem, [String]) in
+        let scored = items.enumerated().map { index, item in
             let haystack = Self.words(([item.title, item.artist ?? "", item.detail ?? ""] + item.tags).joined(separator: " "))
-            let matches = words.filter(haystack.contains).sorted()
-            return (matches.count, index, item, matches)
+            return RankedItem(index: index, item: item, matches: words.filter(haystack.contains).sorted())
         }
         return scored
-            .sorted { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 < $1.1 }
-            .map { score, _, item, matches in
-                Self.entry(item, reason: score > 0 ? "Matches \(matches.joined(separator: ", "))." : nil)
+            .sorted { $0.matches.count != $1.matches.count ? $0.matches.count > $1.matches.count : $0.index < $1.index }
+            .map { ranked in
+                Self.entry(ranked.item, reason: ranked.matches.isEmpty ? nil : "Matches \(ranked.matches.joined(separator: ", ")).")
             }
     }
 

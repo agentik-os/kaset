@@ -6,7 +6,7 @@ import Testing
 @Suite("Version check model", .serialized)
 @MainActor
 struct VersionCheckModelTests {
-    private final class Recorder: Sendable {
+    final class Recorder: Sendable {
         let urls = Mutex<[URL]>([])
 
         func record(_ url: URL?) {
@@ -19,7 +19,7 @@ struct VersionCheckModelTests {
         }
     }
 
-    private nonisolated static func response(_ url: URL?, status: Int = 200) -> HTTPURLResponse {
+    nonisolated static func response(_ url: URL?, status: Int = 200) -> HTTPURLResponse {
         HTTPURLResponse(url: url ?? URL(fileURLWithPath: "/"), statusCode: status, httpVersion: nil, headerFields: nil) ?? HTTPURLResponse()
     }
 
@@ -34,7 +34,7 @@ struct VersionCheckModelTests {
         VersionCheckRequest(artist: "Ricardo Villalobos", rawTitle: title, source: .youtubeMusic)
     }
 
-    private nonisolated static func handler(
+    nonisolated static func handler(
         recorder: Recorder,
         rateLimitExcept: Set<Int>? = nil,
         searchRateLimits: Int = 0,
