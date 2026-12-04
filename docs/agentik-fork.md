@@ -6,6 +6,7 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 - **Now Playing widget** for Notification Center and the desktop ([ADR-0042](adr/0042-desktop-widget.md)).
 - **Bandcamp** as a third source: search, Discover and Vinyl by tag and format, album and artist/label pages, native playback ([ADR-0043](adr/0043-bandcamp-source.md)).
 - YouTube player bar previous/next buttons.
+- **One heart everywhere**: player bars, widget, Dock, AppleScript, command bar and cover hearts next to ▶ reach the service of what is playing (Bandcamp wishlist, YouTube Music or YouTube like) plus Finds; "Adding…" while pending, success only after the service answers, the real reason and Retry on failure ([ADR-0060](adr/0060-digging-memory-and-like.md), [ADR-0043](adr/0043-bandcamp-source.md)).
 - Watch page links to every channel of a collaboration video; the player bar's channel name falls back to the watch page's channel.
 
 ## Following official updates
