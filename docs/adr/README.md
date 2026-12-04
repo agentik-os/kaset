@@ -103,9 +103,9 @@ The fork (`agentik-os/kaset`) numbers its own ADRs after upstream's. Upstream fi
 | [0059](0059-bandcamp-influence-catalog-core.md) | Bandcamp Influence and the shared Bandcamp catalog core | Accepted |
 | [0060](0060-digging-memory-and-like.md) | Digging memory, the Digging sidebar section and the single Like control | Accepted |
 | [0061](0061-bandcamp-for-you-v2.md) | Bandcamp For you v2 | Accepted |
-| 0062 | Version check and Discogs wantlist (branch `version-check`) | Reserved |
-| 0063 | Events and scenes (branch `scenes-explorer`) | Reserved |
-| 0064 | DIGGER digging tools and the Codex engine (branch `digger-tools-digging`) | Reserved |
+| [0062](0062-version-check-and-discogs-wantlist.md) | "Which record?" version check and the optional Discogs wantlist action | Accepted |
+| [0063](0063-events-and-scenes.md) | Events and scenes ("Next nights" and "Scenes") | Accepted |
+| [0064](0064-digger-digging-tools-and-codex-engine.md) | DIGGER digging tools, data chores and the Codex engine | Accepted |
 | [0065](0065-quick-play-and-purchase-downloads.md) | Quick play on covers, and downloading Bandcamp purchases | Accepted |
 | 0066 | AI provider tab replacing Intelligence | Reserved |
 | [0067](0067-immersive-player-icons-fork-updates.md) | Immersive player, Lucide sidebar icons, and fork auto-updates | Accepted |
