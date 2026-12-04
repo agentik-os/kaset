@@ -26,13 +26,15 @@ struct DiggerToolSchemaTests {
         }
     }
 
-    @Test("Only the wishlist and like tools write to an account, and both are confirmed")
+    @Test("Only wishlist, like and follow write to an account, under a quota or a confirmation")
     func accountWritesAreConfirmed() {
         let account = DiggerTool.allCases.filter { $0.writeScope == .account }
-        #expect(account == [.bandcampWishlistAdd, .likeCurrent])
+        #expect(account == [.bandcampWishlistAdd, .likeCurrent, .bandcampFollow])
         for tool in account {
             #expect(tool.requiresConfirmation, "\(tool.rawValue)")
             #expect(tool.description.contains("confirmation"), "\(tool.rawValue)")
+            #expect(tool.description.contains("daily quota"), "\(tool.rawValue)")
+            #expect(tool.description.contains("Undo"), "\(tool.rawValue)")
             #expect(tool.defaultTimeout >= 300, "\(tool.rawValue) waits for the user")
         }
         #expect(DiggerTool.allCases.filter(\.requiresConfirmation) == account)
@@ -47,12 +49,15 @@ struct DiggerToolSchemaTests {
             #expect(tool.requiredKeys.contains("reason"), "\(tool.rawValue) needs a reason")
             #expect(tool.requiredKeys.contains("source"), "\(tool.rawValue) needs a source")
         }
-        #expect(DiggerTool.allCases.filter(\.isMutating) == [.bandcampWishlistAdd, .memorySave, .crateSuggest, .likeCurrent])
+        #expect(DiggerTool.allCases.filter(\.isMutating) == [.bandcampWishlistAdd, .memorySave, .crateSuggest, .likeCurrent, .bandcampFollow])
     }
 
     @Test("Reading tools write nothing")
     func readersWriteNothing() {
-        for tool: DiggerTool in [.memorySearch, .influenceList, .foryouList, .dataChores, .nowPlaying, .bandcampSearch, .findVinyl] {
+        for tool: DiggerTool in [
+            .memorySearch, .influenceList, .foryouList, .dataChores, .nowPlaying, .bandcampSearch, .findVinyl,
+            .versionCheck, .sceneSearch, .sceneArtist, .sceneLabel, .sceneNextNights,
+        ] {
             #expect(tool.writeScope == .none, "\(tool.rawValue)")
             #expect(!tool.isMutating)
         }
@@ -67,10 +72,10 @@ struct DiggerToolSchemaTests {
         }
     }
 
-    @Test("No tool buys, follows, unlikes, removes, deletes or posts")
+    @Test("No tool buys, unfollows, unlikes, removes, deletes or posts")
     func noForbiddenTools() {
         let forbidden: Set = [
-            "buy", "purchase", "pay", "order", "follow", "unfollow", "unlike", "remove", "delete", "edit", "post", "checkout", "cart",
+            "buy", "purchase", "pay", "order", "unfollow", "unlike", "remove", "delete", "edit", "post", "checkout", "cart",
         ]
         for tool in DiggerTool.allCases {
             let words = Set(tool.rawValue.split(separator: "_").map(String.init))
@@ -94,6 +99,12 @@ struct DiggerToolSchemaTests {
         #expect(DiggerTool.influenceList.requiredKeys.isEmpty)
         #expect(DiggerTool.foryouList.requiredKeys.isEmpty)
         #expect(DiggerTool.dataChores.requiredKeys == ["chore"])
+        #expect(DiggerTool.versionCheck.requiredKeys.isEmpty)
+        #expect(DiggerTool.sceneSearch.requiredKeys == ["query"])
+        #expect(DiggerTool.sceneArtist.requiredKeys == ["name"])
+        #expect(DiggerTool.sceneLabel.requiredKeys == ["name"])
+        #expect(DiggerTool.sceneNextNights.requiredKeys.isEmpty)
+        #expect(DiggerTool.bandcampFollow.requiredKeys == ["url"])
     }
 
     @Test("like_current takes no arguments, so it can only like what is playing")
@@ -123,6 +134,10 @@ struct DiggerToolSchemaTests {
         #expect(DiggerTool.influenceList.defaultTimeout == 180)
         #expect(DiggerTool.foryouList.defaultTimeout == 180)
         #expect(DiggerTool.memorySearch.defaultTimeout == 60)
+        #expect(DiggerTool.versionCheck.defaultTimeout == 180)
+        #expect(DiggerTool.sceneNextNights.defaultTimeout == 180)
+        #expect(DiggerTool.sceneArtist.defaultTimeout == 120)
+        #expect(DiggerTool.bandcampFollow.defaultTimeout == 300)
     }
 }
 

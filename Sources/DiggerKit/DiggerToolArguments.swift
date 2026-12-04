@@ -52,6 +52,12 @@ public enum DiggerToolCall: Hashable, Sendable {
     case influenceList(DiggerInfluenceQuery)
     case foryouList(limit: Int, refresh: Bool)
     case dataChores(DiggerChoreRequest)
+    case versionCheck(DiggerVersionQuery)
+    case sceneSearch(query: String, limit: Int)
+    case sceneArtist(DiggerSceneSubject)
+    case sceneLabel(DiggerSceneSubject)
+    case sceneNextNights(limit: Int, refresh: Bool)
+    case bandcampFollow(url: URL)
 
     public var tool: DiggerTool {
         switch self {
@@ -78,6 +84,12 @@ public enum DiggerToolCall: Hashable, Sendable {
         case .influenceList: .influenceList
         case .foryouList: .foryouList
         case .dataChores: .dataChores
+        case .versionCheck: .versionCheck
+        case .sceneSearch: .sceneSearch
+        case .sceneArtist: .sceneArtist
+        case .sceneLabel: .sceneLabel
+        case .sceneNextNights: .sceneNextNights
+        case .bandcampFollow: .bandcampFollow
         }
     }
 
@@ -90,6 +102,9 @@ public enum DiggerToolCall: Hashable, Sendable {
             return call
         }
         if let call = try Self.parseDigging(tool, reader) {
+            return call
+        }
+        if let call = try Self.parseScenes(tool, reader) {
             return call
         }
         return try Self.parseOther(tool, reader)

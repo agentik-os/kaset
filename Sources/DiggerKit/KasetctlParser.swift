@@ -16,6 +16,11 @@ extension KasetctlArguments {
         "influence": ["--section", "--limit"],
         "foryou": ["--limit"],
         "chores": ["--scope", "--goal", "--query", "--engine", "--limit"],
+        "versions": ["--artist", "--title", "--format", "--limit"],
+        "scene-search": ["--limit"],
+        "scene-artist": ["--bandcamp-url", "--discogs-id", "--ra-slug", "--mbid", "--limit"],
+        "scene-label": ["--bandcamp-url", "--discogs-id", "--limit"],
+        "nights": ["--limit"],
     ]
 
     private static let booleanFlags: [String: Set<String>] = [
@@ -23,9 +28,10 @@ extension KasetctlArguments {
         "memory-save": ["--now-playing"],
         "influence": ["--heard", "--refresh"],
         "foryou": ["--refresh"],
+        "nights": ["--refresh"],
     ]
 
-    private static let integerFlags: Set<String> = ["--limit", "--track", "--start"]
+    private static let integerFlags: Set<String> = ["--limit", "--track", "--start", "--discogs-id"]
 
     private static let flagKeys: [String: String] = [
         "--start": "startingAt",
@@ -33,6 +39,9 @@ extension KasetctlArguments {
         "--find": "find_id",
         "--video-id": "video_id",
         "--new": "new_crate_name",
+        "--bandcamp-url": "bandcamp_url",
+        "--discogs-id": "discogs_id",
+        "--ra-slug": "ra_slug",
     ]
 
     private static let plainVerbs: [String: DiggerTool] = [
@@ -43,6 +52,8 @@ extension KasetctlArguments {
         "where-to-buy": .openWhereToBuy,
         "like": .likeCurrent,
         "foryou": .foryouList,
+        "versions": .versionCheck,
+        "nights": .sceneNextNights,
     ]
 
     private static let urlVerbs: [String: DiggerTool] = [
@@ -51,11 +62,13 @@ extension KasetctlArguments {
         "play": .playBandcamp,
         "open": .openBandcamp,
         "wishlist-add": .bandcampWishlistAdd,
+        "follow": .bandcampFollow,
     ]
 
     private static let queryVerbs: [String: DiggerTool] = [
         "search": .bandcampSearch,
         "music-search": .musicSearch,
+        "scene-search": .sceneSearch,
     ]
 
     private static let videoVerbs: [String: DiggerTool] = [
@@ -266,14 +279,7 @@ extension KasetctlArguments {
             }
             return KasetctlInvocation(mode: .call, tool: .memorySave, arguments: .object(arguments))
         case "crate-suggest":
-            var ids = positionals
-            if arguments["new_crate_name"] == nil {
-                guard !ids.isEmpty else { throw KasetctlUsageError("crate-suggest needs a crate id or --new NAME.") }
-                arguments["crate_id"] = .string(ids.removeFirst())
-            }
-            guard !ids.isEmpty else { throw KasetctlUsageError("crate-suggest needs at least one find id.") }
-            arguments["find_ids"] = .array(ids.map(DiggerJSON.string))
-            return KasetctlInvocation(mode: .call, tool: .crateSuggest, arguments: .object(arguments))
+            return try Self.crateSuggestInvocation(positionals: positionals, arguments: arguments)
         case "influence":
             guard positionals.isEmpty else { throw KasetctlUsageError("Too many arguments for influence.") }
             if parsed.switches.contains("--heard") {
@@ -283,6 +289,8 @@ extension KasetctlArguments {
                 arguments["refresh"] = .bool(true)
             }
             return KasetctlInvocation(mode: .call, tool: .influenceList, arguments: .object(arguments))
+        case "scene-artist", "scene-label":
+            return try Self.sceneInvocation(verb: verb, positionals: positionals, arguments: arguments)
         case "chores":
             guard positionals.count == 1 else { throw KasetctlUsageError("chores needs one chore: rank, dedup, tags or summary.") }
             arguments["chore"] = .string(positionals[0])
@@ -290,6 +298,33 @@ extension KasetctlArguments {
         default:
             return nil
         }
+    }
+
+    private static func crateSuggestInvocation(
+        positionals: [String],
+        arguments: [String: DiggerJSON]
+    ) throws(KasetctlUsageError) -> KasetctlInvocation {
+        var arguments = arguments
+        var ids = positionals
+        if arguments["new_crate_name"] == nil {
+            guard !ids.isEmpty else { throw KasetctlUsageError("crate-suggest needs a crate id or --new NAME.") }
+            arguments["crate_id"] = .string(ids.removeFirst())
+        }
+        guard !ids.isEmpty else { throw KasetctlUsageError("crate-suggest needs at least one find id.") }
+        arguments["find_ids"] = .array(ids.map(DiggerJSON.string))
+        return KasetctlInvocation(mode: .call, tool: .crateSuggest, arguments: .object(arguments))
+    }
+
+    private static func sceneInvocation(
+        verb: String,
+        positionals: [String],
+        arguments: [String: DiggerJSON]
+    ) throws(KasetctlUsageError) -> KasetctlInvocation {
+        var arguments = arguments
+        let name = positionals.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { throw KasetctlUsageError("\(verb) needs a name.") }
+        arguments["name"] = .string(name)
+        return KasetctlInvocation(mode: .call, tool: verb == "scene-artist" ? .sceneArtist : .sceneLabel, arguments: .object(arguments))
     }
 
     private static func callInvocation(_ positionals: [String]) throws(KasetctlUsageError) -> KasetctlInvocation {

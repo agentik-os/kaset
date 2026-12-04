@@ -510,6 +510,11 @@ public enum DiggerToolPayload: Hashable, Sendable {
     case influence(DiggerInfluenceList)
     case forYou(DiggerForYouList)
     case chores(DiggerChoreResult)
+    case versions(DiggerVersionCheck)
+    case sceneSearch(DiggerSceneSearch)
+    case sceneArtist(DiggerSceneArtistPage)
+    case sceneLabel(DiggerSceneLabelPage)
+    case sceneNights(DiggerSceneNights)
 
     public init?(tool: DiggerTool, result: DiggerJSON) {
         do {
@@ -530,21 +535,35 @@ public enum DiggerToolPayload: Hashable, Sendable {
                 self = try .nowPlaying(result.decode(DiggerNowPlaying.self))
             case .currentPage:
                 self = try .page(result.decode(DiggerPage.self))
-            case .playBandcamp, .openBandcamp, .playMusic, .queueMusic, .playback, .openWhereToBuy, .bandcampWishlistAdd, .likeCurrent:
+            case .playBandcamp, .openBandcamp, .playMusic, .queueMusic, .playback, .openWhereToBuy, .bandcampWishlistAdd, .likeCurrent, .bandcampFollow:
                 self = try .action(result.decode(DiggerActionResult.self))
-            case .memorySearch:
-                self = try .memory(result.decode(DiggerMemoryResults.self))
-            case .memorySave, .crateSuggest:
-                self = try .memoryWrite(result.decode(DiggerMemoryWrite.self))
-            case .influenceList:
-                self = try .influence(result.decode(DiggerInfluenceList.self))
-            case .foryouList:
-                self = try .forYou(result.decode(DiggerForYouList.self))
-            case .dataChores:
-                self = try .chores(result.decode(DiggerChoreResult.self))
+            case .memorySearch, .memorySave, .crateSuggest, .influenceList, .foryouList, .dataChores:
+                self = try Self.digging(tool: tool, result: result)
+            case .versionCheck, .sceneSearch, .sceneArtist, .sceneLabel, .sceneNextNights:
+                self = try Self.scene(tool: tool, result: result)
             }
         } catch {
             return nil
+        }
+    }
+
+    private static func digging(tool: DiggerTool, result: DiggerJSON) throws -> DiggerToolPayload {
+        switch tool {
+        case .memorySearch: try .memory(result.decode(DiggerMemoryResults.self))
+        case .memorySave, .crateSuggest: try .memoryWrite(result.decode(DiggerMemoryWrite.self))
+        case .influenceList: try .influence(result.decode(DiggerInfluenceList.self))
+        case .foryouList: try .forYou(result.decode(DiggerForYouList.self))
+        default: try .chores(result.decode(DiggerChoreResult.self))
+        }
+    }
+
+    private static func scene(tool: DiggerTool, result: DiggerJSON) throws -> DiggerToolPayload {
+        switch tool {
+        case .versionCheck: try .versions(result.decode(DiggerVersionCheck.self))
+        case .sceneSearch: try .sceneSearch(result.decode(DiggerSceneSearch.self))
+        case .sceneArtist: try .sceneArtist(result.decode(DiggerSceneArtistPage.self))
+        case .sceneLabel: try .sceneLabel(result.decode(DiggerSceneLabelPage.self))
+        default: try .sceneNights(result.decode(DiggerSceneNights.self))
         }
     }
 }

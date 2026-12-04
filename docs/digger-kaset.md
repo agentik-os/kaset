@@ -42,22 +42,28 @@ kasetctl music-play VIDEO_ID VIDEO_ID --start 1 # play YouTube Music videoIds fr
 kasetctl queue VIDEO_ID --next                  # queue videoIds, at the end or next
 kasetctl pause | resume | toggle | next | previous   # control playback of the active source
 kasetctl where-to-buy --artist A --title T      # open Kaset's Where to buy sheet
-kasetctl wishlist-add https://x.bandcamp.com/album/y   # ask the user to add a release to their Bandcamp wishlist
+kasetctl wishlist-add https://x.bandcamp.com/album/y   # add a release to the Bandcamp wishlist (Kaset asks the user past the daily quota)
+kasetctl follow https://x.bandcamp.com          # follow a Bandcamp artist or label (Kaset asks the user past the daily quota)
 kasetctl memory "dub" --status all --limit 20   # search the digging memory: finds (with ids and links) and crates
 kasetctl memory-save --url https://x.bandcamp.com/track/y --reason "why" --source "bandcamp_similar on Z"   # save a find; or --now-playing, --video-id V, --find ID (adds a note)
 kasetctl crate-suggest --new "Sunday set" FIND_ID FIND_ID --reason "why" --source "memory"   # suggest finds for a crate (or give a crate id); the user accepts in Kaset
-kasetctl like                                   # ask the user to like what is playing (Bandcamp wishlist, YouTube Music or YouTube like)
+kasetctl like                                   # like what is playing (Bandcamp wishlist, YouTube Music or YouTube like; Kaset asks past the daily quota)
 kasetctl influence --section all                # new releases from followed artists and labels, and influences to follow; --heard includes heard ones, --refresh reloads
 kasetctl foryou --limit 20                      # Bandcamp For you picks with reasons and sources
 kasetctl chores rank --scope memory --goal "peak-time techno"   # data chores on the local model: rank, dedup, tags or summary; --scope memory|influence|foryou
+kasetctl versions --format vinyl                # which Discogs records carry the current track's exact version; or --artist A --title T
+kasetctl scene-search "basic channel"           # artists, labels, venues and promoters in Scenes, with their ids
+kasetctl scene-artist "Rhythm & Sound"          # an artist's upcoming and past events, scene neighbours and similar artists; ids from scene-search sharpen it
+kasetctl scene-label "Chain Reaction"           # a label's roster, releases, showcases and similar labels
+kasetctl nights                                 # next nights near the user where artists they follow or dig play; --refresh reloads
 
 Rules:
 - Use only URLs, videoIds and find ids that kasetctl returned. Never invent an artist, a label, a release, an id or a link.
 - Bandcamp commands accept only https://bandcamp.com and https://*.bandcamp.com addresses. Labels on their own domain give not_bandcamp_url; search for them instead.
 - Kaset cannot buy anything. Never say you bought, ordered or paid for something. Give the seller links so the user can decide.
-- wishlist-add and like wait for the user's confirmation inside Kaset. wishlist-add answers added, already_wishlisted, declined or not_signed_in; like answers liked, already_liked, declined, saved_to_memory or pending. Report declined as the user's choice and do not retry, and do not retry pending either.
+- wishlist-add, follow and like act on their own within the daily quotas the user set (Kaset shows an Undo toast) and wait for the user's confirmation past them. wishlist-add answers added, already_wishlisted, declined or not_signed_in; follow answers followed, already_following, declined or not_signed_in; like answers liked, already_liked, declined, saved_to_memory or pending. Report declined as the user's choice and do not retry, and do not retry pending either.
 - Check memory before suggesting records. memory-save always needs --reason and --source. Never claim the user liked, kept or bought something. Private notes stay hidden unless the user allows them.
-- There is no way to follow, unlike, remove from a wishlist, or delete finds and crates. Say so if asked.
+- There is no way to unfollow, unlike, remove from a wishlist, or delete finds and crates. Say so if asked; the user can Undo from the toast in Kaset.
 - If you get kaset_not_running, run open -b com.sertacozercan.Kaset only when the user asked you to start Kaset.
 - automation_denied means macOS blocked Grok Bot from controlling Kaset. Ask the user to allow Grok Bot in System Settings → Privacy & Security → Automation. If Grok Bot isn't listed there, macOS never asked; suggest DIGGER inside Kaset (Claude or Ollama engine) instead.
 - Keep answers short. List releases as "Artist - Title" with their URL.
@@ -88,14 +94,20 @@ Every engine gets the same tools. `kasetctl tools` prints them with their JSON s
 | `queue_music` | `queue` | none | Queue YouTube Music songs |
 | `playback` | `pause`, `resume`, `toggle`, `next`, `previous` | none | Control playback |
 | `open_where_to_buy` | `where-to-buy` | none | Open the Where to buy sheet |
-| `bandcamp_wishlist_add` | `wishlist-add` | account, confirmed | Add a release to the Bandcamp wishlist |
+| `bandcamp_wishlist_add` | `wishlist-add` | account, quota or confirmed | Add a release to the Bandcamp wishlist |
 | `memory_search` | `memory` | none | Search your finds and crates |
 | `memory_save` | `memory-save` | local | Save a find with a reason and a source, or add a DIGGER note to a find |
 | `crate_suggest` | `crate-suggest` | local | Suggest finds for a crate; you accept or dismiss them |
-| `like_current` | `like` | account, confirmed | ♥ what is playing |
+| `like_current` | `like` | account, quota or confirmed | ♥ what is playing |
 | `influence_list` | `influence` | none | New releases from who you follow, and influences to follow |
 | `foryou_list` | `foryou` | none | Bandcamp For you picks with reasons |
 | `data_chores` | `chores` | none | Rank, dedup, tag summary or summary, on the local model |
+| `version_check` | `versions` | none | Which Discogs records carry this exact version |
+| `scene_search` | `scene-search` | none | Artists, labels, venues and promoters in Scenes |
+| `scene_artist` | `scene-artist` | none | An artist's events, scene neighbours and similar artists and labels |
+| `scene_label` | `scene-label` | none | A label's roster, releases, showcases and similar labels and artists |
+| `scene_next_nights` | `nights` | none | Next nights near you where artists you dig play |
+| `bandcamp_follow` | `follow` | account, quota or confirmed | Follow a Bandcamp artist or label |
 
 ### Digging memory
 
@@ -104,13 +116,22 @@ Every engine gets the same tools. `kasetctl tools` prints them with their JSON s
 - `crate_suggest` adds pending suggestions to a crate (or a new crate). Nothing moves into the crate until you accept it.
 - There are no tools to delete finds or crates, or to edit them.
 
+### Acting on its own: like, wishlist and follow
+
+DIGGER may like, add to the Bandcamp wishlist and follow on Bandcamp without asking, within daily quotas you set in Settings → DIGGER → "Act on its own" (by default 30 likes, 15 wishlist adds and 10 follows a day). Each such write shows an Undo toast in Kaset. When a quota is used up, or when you turn "Let DIGGER like, wishlist and follow on its own" off, Kaset shows the confirmation alert instead, with Cancel as the default button. DIGGER never buys, never deletes and never posts as you.
+
 ### Like
 
-`like_current` takes no arguments, so it can only act on what is playing. Kaset shows an alert first, with Cancel as the default button, and checks that the track has not changed when you answer. On Bandcamp the like adds the release to your wishlist, on YouTube Music and YouTube it adds a like, and every like is also saved to Finds. The answer is `liked`, `already_liked`, `declined`, `saved_to_memory` (only Finds changed: signed out, the release is already in your Bandcamp collection, or Bandcamp could not be reached) or `pending` (a like for the same Bandcamp release is still being sent). DIGGER can never unlike.
+`like_current` takes no arguments, so it can only act on what is playing. Within the daily quota Kaset likes it right away; otherwise it shows an alert first and checks that the track has not changed when you answer. On Bandcamp the like adds the release to your wishlist, on YouTube Music and YouTube it adds a like, and every like is also saved to Finds. The answer is `liked`, `already_liked`, `declined`, `saved_to_memory` (only Finds changed: signed out, the release is already in your Bandcamp collection, or Bandcamp could not be reached) or `pending` (a like for the same Bandcamp release is still being sent). DIGGER can never unlike.
 
 ### Influence and For you
 
-`influence_list` and `foryou_list` read the same data as the Influence and For you pages, through the shared Bandcamp request limiter and caches. When nothing is loaded yet, Kaset loads it and waits up to 150 seconds in total, including the influence suggestions; a slower load answers `status: loading` with what is ready so far while Kaset keeps loading. `refresh` is ignored, with a `note` in the answer, while a load is running or when the list is less than 10 minutes old, so an agent cannot undo the per-load Bandcamp request budgets by refreshing in a loop. Following an influence stays a button in Kaset: DIGGER cannot follow.
+`influence_list` and `foryou_list` read the same data as the Influence and For you pages, through the shared Bandcamp request limiter and caches. When nothing is loaded yet, Kaset loads it and waits up to 150 seconds in total, including the influence suggestions; a slower load answers `status: loading` with what is ready so far while Kaset keeps loading. `refresh` is ignored, with a `note` in the answer, while a load is running or when the list is less than 10 minutes old, so an agent cannot undo the per-load Bandcamp request budgets by refreshing in a loop. DIGGER follows with `bandcamp_follow`, under the same quota and Undo rules as likes.
+
+### Versions and scenes
+
+- `version_check` runs the same check as the "Which record?" sheet (ADR-0062): Discogs search by artist and by credit, master versions and up to 12 release pages through the Discogs rate limiter. Each candidate has a verdict (`exact`, `likely`, `other_version`, `not_on_release`, `unchecked`) and the reasons. It reads only: it never pins, never adds to the Discogs wantlist. Without a Discogs token it answers `needs_token`.
+- `scene_search`, `scene_artist`, `scene_label` and `scene_next_nights` read the scenes explorer (ADR-0063) with its caches and source switches: Resident Advisor only when you turned it on in Settings → Digging. Events come with their sources; similar artists and labels come with their reasons.
 
 ### Data chores
 
