@@ -257,6 +257,7 @@ struct AIProviderTests {
         let text = try await backend.complete(system: "System", prompt: "Prompt")
         #expect(text == #"{"summary":"Synthetic."}"#)
         let chat = try #require(sent.first)
+        #expect(!chat.toolsEnabled)
         #expect(chat.engine == .codex)
         #expect(!chat.resume)
         #expect(chat.codexModel == "synthetic-model")
@@ -356,5 +357,27 @@ struct AIProviderTests {
         #expect(try await service.ollamaFeatureModel() == "qwen3.8:27b")
         service.settings.digger.ollamaModel = "gpt-oss:20b"
         #expect(try await service.ollamaFeatureModel() == "gpt-oss:20b")
+    }
+
+    @Test("DIGGER autonomy is suspended while a helper-backed feature request runs")
+    func autonomySuspendedDuringFeatureRequest() async throws {
+        let autonomy = DiggerAutonomy(defaults: self.scratch.defaults)
+        autonomy.isEnabled = true
+        var reservedDuringChat: String?
+        let backend = HelperAIBackend(
+            engine: .claude,
+            startChat: { _ in
+                reservedDuringChat = autonomy.reserve(.like)
+                return AsyncThrowingStream { continuation in
+                    continuation.yield(.text("{}"))
+                    continuation.finish()
+                }
+            },
+            autonomy: autonomy
+        )
+        _ = try await backend.complete(system: "", prompt: "")
+        #expect(reservedDuringChat == nil)
+        #expect(autonomy.suspensions == 0)
+        #expect(autonomy.reserve(.like) != nil)
     }
 }

@@ -30,11 +30,25 @@ struct DiggerHelperProtocolTests {
                 engine: .codex,
                 codexModel: "gpt-6"
             )),
+            .chat(DiggerHelperChat(id: "c4", sessionID: "00000000-0000-0000-0000-000000000000", resume: false, prompt: "json", toolsEnabled: false)),
             .cancel(id: "c1"),
         ]
         for message in messages {
             #expect(try self.roundTripClient(message) == message)
         }
+    }
+
+    @Test("Chats default to tools on, and only a completion-only chat sends tools=false")
+    func toolsFlag() throws {
+        let plain = try DiggerHelperCodec.line(DiggerHelperClientMessage.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p")))
+        #expect(!String(decoding: plain, as: UTF8.self).contains("\"tools\""))
+        let completion = try DiggerHelperCodec.line(DiggerHelperClientMessage.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p", toolsEnabled: false)))
+        #expect(String(decoding: completion, as: UTF8.self).contains("\"tools\":false"))
+        guard case let .chat(decoded) = try self.roundTripClient(.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p"))) else {
+            Issue.record("expected a chat")
+            return
+        }
+        #expect(decoded.toolsEnabled)
     }
 
     @Test("Server messages round-trip")

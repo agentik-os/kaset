@@ -1681,7 +1681,6 @@
 "Open Ollama" = "Open Ollama";
 "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click." = "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click.";
 "Install Qwen" = "Install Qwen";
-"Qwen is installed." = "Qwen is installed.";
 "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off." = "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off.";
 "Features" = "Features";
 "Playlists per day" = "Playlists per day";

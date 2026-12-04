@@ -149,7 +149,7 @@ struct AISettingsView: View {
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
         switch self.installer.phase {
-        case .idle:
+        case .idle, .finished:
             Button(String(localized: "Install Qwen")) {
                 self.installer.start()
             }
@@ -176,9 +176,6 @@ struct AISettingsView: View {
             Button(String(localized: "Cancel")) {
                 self.installer.cancel()
             }
-        case .finished:
-            Label(String(localized: "Qwen is installed."), systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
         case let .failed(message):
             Text(verbatim: message)
                 .font(.system(size: 11))

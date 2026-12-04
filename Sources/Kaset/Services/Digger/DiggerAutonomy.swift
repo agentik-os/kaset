@@ -102,6 +102,7 @@ final class DiggerAutonomy {
         }
     }
 
+    @ObservationIgnored private(set) var suspensions = 0
     private(set) var quotas: [Action: Int]
     private var counts: [Action: Int]
     private var days: [Action: String]
@@ -150,10 +151,18 @@ final class DiggerAutonomy {
     }
 
     func reserve(_ action: Action) -> String? {
-        guard self.isEnabled, self.remaining(action) > 0 else { return nil }
+        guard self.isEnabled, self.suspensions == 0, self.remaining(action) > 0 else { return nil }
         let day = self.today
         self.store(self.used(action) + 1, for: action)
         return day
+    }
+
+    func suspend() {
+        self.suspensions += 1
+    }
+
+    func resume() {
+        self.suspensions = max(self.suspensions - 1, 0)
     }
 
     func release(_ action: Action, day: String) {

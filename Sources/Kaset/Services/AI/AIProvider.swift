@@ -213,14 +213,17 @@ final class HelperAIBackend: AICompletionBackend {
     private let startChat: ChatStarter
     private let claudeModel: @MainActor () -> DiggerHelperModel
     private let codexModel: @MainActor () -> String
+    private let autonomy: DiggerAutonomy
 
     init(
         engine: DiggerHelperEngine,
         startChat: @escaping ChatStarter = { DiggerHelperConnection.shared.chat($0) },
         claudeModel: @escaping @MainActor () -> DiggerHelperModel = { DiggerSettings.shared.claudeModel },
-        codexModel: @escaping @MainActor () -> String = { DiggerSettings.shared.codexModel }
+        codexModel: @escaping @MainActor () -> String = { DiggerSettings.shared.codexModel },
+        autonomy: DiggerAutonomy = .shared
     ) {
         self.engine = engine
+        self.autonomy = autonomy
         self.startChat = startChat
         self.claudeModel = claudeModel
         self.codexModel = codexModel
@@ -235,8 +238,11 @@ final class HelperAIBackend: AICompletionBackend {
             prompt: system + "\n\n" + prompt,
             model: self.engine == .claude ? self.claudeModel() : nil,
             engine: self.engine,
-            codexModel: self.engine == .codex && !codexModel.isEmpty ? codexModel : nil
+            codexModel: self.engine == .codex && !codexModel.isEmpty ? codexModel : nil,
+            toolsEnabled: false
         )
+        self.autonomy.suspend()
+        defer { self.autonomy.resume() }
         var text = ""
         var finalResult: String?
         for try await event in self.startChat(chat) {

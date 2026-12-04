@@ -122,6 +122,20 @@ struct CodexCommandTests {
         #expect(arguments.suffix(2) == ["--", "Kaset context:\nNothing is playing.\n\nRequest: find dub"])
     }
 
+    @Test("A completion-only chat gets no Kaset MCP server, no DIGGER instructions and no shell")
+    func completionOnly() {
+        let chat = DiggerHelperChat(id: "c1", sessionID: "s", resume: false, prompt: "json please", engine: .codex, codexModel: "gpt-6", toolsEnabled: false)
+        let arguments = CodexCommand.arguments(for: chat, kasetctl: "/k", bundleID: "com.example.kaset")
+        let overrides = arguments.indices.filter { arguments[$0] == "-c" }.map { arguments[$0 + 1] }
+        #expect(!overrides.contains { $0.hasPrefix("mcp_servers.") })
+        #expect(!overrides.contains { $0.hasPrefix("developer_instructions=") })
+        #expect(overrides.contains(#"sandbox_mode="read-only""#))
+        #expect(overrides.contains("features.apps=false"))
+        #expect(arguments.contains("shell_tool"))
+        #expect(arguments.suffix(2) == ["--", "json please"])
+        #expect(arguments.contains("gpt-6"))
+    }
+
     @Test("Later turns resume the Codex thread")
     func resume() {
         let arguments = CodexCommand.arguments(for: self.chat(resume: true, context: nil, model: "gpt-6"), kasetctl: "/k", bundleID: nil)
