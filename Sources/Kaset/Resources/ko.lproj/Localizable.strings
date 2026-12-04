@@ -36,12 +36,6 @@
 "An unknown error occurred" = "알 수 없는 오류가 발생했습니다";
 "Analyzing playlist..." = "재생목록 분석 중...";
 "Analyzing..." = "분석 중...";
-"Apple Intelligence" = "Apple Intelligence";
-"Apple Intelligence & Siri Settings" = "Apple Intelligence 및 Siri 설정";
-"Apple Intelligence is currently unavailable." = "Apple Intelligence를 현재 사용할 수 없습니다.";
-"Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence를 다운로드하는 중입니다. 몇 분 정도 걸릴 수 있습니다.";
-"Apple Intelligence is not available" = "Apple Intelligence를 사용할 수 없음";
-"Apple Intelligence is ready to use" = "Apple Intelligence를 사용할 준비가 되었습니다";
 "Apply Changes" = "변경사항 적용";
 "Artist" = "아티스트";
 "Artist not found" = "아티스트를 찾을 수 없음";
@@ -120,7 +114,6 @@
 "Deep" = "딥";
 "Default Page on Launch" = "실행 시 기본 페이지";
 "Delete Playlist…" = "재생목록 삭제…";
-"Disables Liquid Glass, the Command Bar, and Apple Intelligence UI surfaces until toggled off." = "끄기 전까지 Liquid Glass, Command Bar 및 Apple Intelligence UI 요소를 비활성화합니다.";
 "Disconnect" = "연결 해제";
 "Discover" = "둘러보기";
 "Dislike" = "싫어요";
@@ -142,7 +135,6 @@
 "Electronic" = "일렉트로닉";
 "Enable %@ Scrobbling" = "%@ 스크로블링 사용";
 "Enable AI Features" = "AI 기능 활성화";
-"Enable Apple Intelligence in System Settings to use AI features." = "AI 기능을 사용하려면 시스템 설정에서 Apple Intelligence를 활성화하세요.";
 "Enable Equalizer" = "이퀄라이저 사용";
 "Enable Smart Shuffle" = "스마트 셔플 사용";
 "Enable Synced Lyrics" = "실시간 가사 활성화";
@@ -211,7 +203,6 @@
 "Jazz" = "재즈";
 "Jump to chapter: %@" = "챕터로 이동: %@";
 "Kaset can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then toggle the equalizer on again." = "Kaset이 자체 오디오 출력에 접근할 수 없습니다. 시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음에서 Kaset을 활성화한 후 이퀄라이저를 다시 켜주세요.";
-"Kaset creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Kaset은 요청마다 새로운 AI 세션을 만듭니다. 앱이 열려 있는 동안 Apple Intelligence 다운로드가 완료되거나 사용 가능해지면 상태를 새로 고치세요.";
 "Kaset works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Kaset은 로그인 없이 공개 탐색, 검색 및 재생을 사용할 수 있습니다. 개인 음악 모음을 보려면 로그인하세요.";
 "Kaset works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Kaset은 로그인 없이 공개 YouTube 검색, 탐색 및 재생을 사용할 수 있습니다. 개인 동영상 모음을 보려면 로그인하세요.";
 "Kaset could not safely clear saved sign-in data. Retry before signing in again." = "Kaset이 저장된 로그인 데이터를 안전하게 지우지 못했습니다. 다시 로그인하기 전에 재시도하세요.";
@@ -491,14 +482,12 @@
 "Switch to YouTube Music" = "YouTube Music으로 전환";
 "System Default" = "시스템 기본값";
 "Tap to retry" = "탭하여 다시 시도";
-"The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Apple Intelligence가 꺼져 있어도 명령 막대는 계속 사용할 수 있으며, AI는 더 풍부한 해석과 요약만 향상합니다.";
 "The equalizer activates as soon as you press play." = "재생을 시작하면 이퀄라이저가 바로 활성화됩니다.";
 "The equalizer activates as soon as you start playback." = "재생을 시작하면 이퀄라이저가 바로 활성화됩니다.";
 "The equalizer requires macOS 14.2 or later." = "이퀄라이저는 macOS 14.2 이상에서 지원됩니다.";
 "The system didn't report a valid audio format for Kaset's output. Try disabling the equalizer, starting playback, then enabling it again." = "Kaset 출력에 유효한 오디오 형식이 보고되지 않았습니다. 이퀄라이저를 끄고 재생을 시작한 후 다시 켜보세요.";
 "There aren't any lyrics available for this song." = "이 노래에 사용할 수 있는 가사가 없습니다.";
 "This list is empty." = "이 목록은 비어 있습니다.";
-"This Mac doesn't support Apple Intelligence. An Apple Silicon Mac is required." = "이 Mac은 Apple Intelligence를 지원하지 않습니다. Apple Silicon Mac이 필요합니다.";
 "This video is playing in the pop-out player." = "이 비디오는 분리된 플레이어에서 재생 중입니다.";
 "Top songs" = "인기곡";
 "Track" = "트랙";
@@ -1316,3 +1305,13 @@
 "Full Screen Player" = "Full Screen Player";
 "Hide Up Next" = "Hide Up Next";
 "Nothing else in the queue." = "Nothing else in the queue.";
+"AI" = "AI";
+"Choose an AI provider in Settings." = "Choose an AI provider in Settings.";
+"The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries." = "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries.";
+"Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open." = "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open.";
+"The on-device AI model is ready to use" = "The on-device AI model is ready to use";
+"This Mac can't run the on-device AI model. Choose an AI provider in Settings." = "This Mac can't run the on-device AI model. Choose an AI provider in Settings.";
+"The on-device AI model is downloading. This may take a few minutes." = "The on-device AI model is downloading. This may take a few minutes.";
+"The on-device AI model is turned off in System Settings. Choose an AI provider in Settings." = "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.";
+"The on-device AI model is currently unavailable. Choose an AI provider in Settings." = "The on-device AI model is currently unavailable. Choose an AI provider in Settings.";
+"Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off." = "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off.";

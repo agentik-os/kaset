@@ -32,7 +32,6 @@ APP_INTENTS_SWIFT_FLAGS=(
   -Xswiftc -Xfrontend -Xswiftc -const-gather-protocols-file
   -Xswiftc -Xfrontend -Xswiftc "$APP_INTENTS_PROTOCOLS"
 )
-APP_SHORTCUTS_CATALOG="$ROOT/Sources/Kaset/Resources/AppShortcuts.xcstrings"
 SAFARI_EXTENSION_NAME="KasetSafariExtension"
 SAFARI_EXTENSION_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$SAFARI_EXTENSION_NAME.appex"
 SAFARI_MIN_VERSION="18.4"
@@ -212,49 +211,18 @@ generate_app_intents_metadata() {
     exit 1
   fi
 
-  python3 - "$work_dir/ExtractedAppShortcutsMetadata.stringsdata" "$APP_SHORTCUTS_CATALOG" <<'PY'
+  python3 - "$work_dir/ExtractedAppShortcutsMetadata.stringsdata" <<'PY'
 import json
 import pathlib
-import re
 import sys
 
-with open(sys.argv[1], encoding="utf-8") as handle:
-    extracted = json.load(handle)
-with open(sys.argv[2], encoding="utf-8") as handle:
-    catalog = json.load(handle).get("strings", {})
-languages = {path.stem for path in pathlib.Path(sys.argv[2]).parent.glob("*.lproj")}
-
-shortcuts = {entry["key"]: entry["values"] for entry in extracted.get("tables", {}).get("AppShortcuts", [])}
-if not shortcuts:
-    sys.exit("ERROR: no App Shortcut phrases were extracted")
-
-placeholders = re.compile(r"\$\{[A-Za-z]+\}")
-errors = []
-for key, phrases in sorted(shortcuts.items()):
-    entry = catalog.get(key)
-    if entry is None:
-        errors.append(f"missing catalog entry: {key}")
-        continue
-    expected = set(placeholders.findall(key))
-    for language in sorted(languages - set(entry.get("localizations", {}))):
-        errors.append(f"{language}: no phrases for {key}")
-    for language, localization in sorted(entry.get("localizations", {}).items()):
-        values = localization.get("stringSet", {}).get("values", [])
-        if not values:
-            errors.append(f"{language}: no phrases for {key}")
-        for value in values:
-            if set(placeholders.findall(value)) != expected:
-                errors.append(f"{language}: placeholders differ from the key in {value!r}")
-    english = entry.get("localizations", {}).get("en", {}).get("stringSet", {}).get("values", [])
-    if english != phrases:
-        errors.append(f"en: phrases for {key} do not match the code: {phrases}")
-for key in sorted(set(catalog) - set(shortcuts)):
-    errors.append(f"stale catalog entry: {key}")
-
-if errors:
-    print("ERROR: AppShortcuts.xcstrings is out of sync with KasetShortcuts:", file=sys.stderr)
-    for error in errors:
-        print(f"  {error}", file=sys.stderr)
+path = pathlib.Path(sys.argv[1])
+extracted = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+shortcuts = extracted.get("tables", {}).get("AppShortcuts", [])
+if shortcuts:
+    print("ERROR: App Shortcut phrases were extracted; the fork ships no Siri phrases (ADR-0072):", file=sys.stderr)
+    for entry in shortcuts:
+        print(f"  {entry.get('key')}", file=sys.stderr)
     sys.exit(1)
 PY
 
@@ -664,9 +632,6 @@ echo "🎯 Extracting App Intents metadata..."
 generate_app_intents_metadata
 generate_widget_app_intents_metadata
 
-echo "  → Compiling App Shortcuts phrase catalog: $(basename "$APP_SHORTCUTS_CATALOG")"
-xcrun xcstringstool compile "$APP_SHORTCUTS_CATALOG" \
-  --output-directory "$APP_BUNDLE/Contents/Resources"
 
 
 ICON_SOURCE="$ROOT/Sources/Kaset/Resources/AppIcon.icon"

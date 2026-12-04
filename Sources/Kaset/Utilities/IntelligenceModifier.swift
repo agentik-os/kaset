@@ -41,7 +41,7 @@ struct RequiresIntelligenceModifier: ViewModifier {
 extension View {
     func requiresIntelligence(
         hideWhenUnavailable: Bool = true,
-        message: String = "Requires Apple Intelligence",
+        message: String = String(localized: "Choose an AI provider in Settings."),
         showSparkle: Bool = false
     ) -> some View {
         modifier(RequiresIntelligenceModifier(

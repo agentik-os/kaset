@@ -58,7 +58,7 @@ Project rules that differ from standard Swift/SwiftUI conventions and aren't mec
 
 - When adding keys or changing translations, update the catalog first, then the matching `.lproj/Localizable.strings` files in the same change.
 - Run `swift test --skip KasetUITests --filter LocalizationCatalogParityTests` after localization changes.
-- Siri phrases for App Shortcuts live in `Sources/Kaset/Resources/AppShortcuts.xcstrings` (no `.lproj` mirror). `Scripts/build-app.sh` fails if it drifts from `KasetShortcuts`, so update it whenever a phrase changes.
+- The fork ships no Siri phrases and no Siri or Apple Intelligence copy (ADR-0072): there is no `AppShortcutsProvider` and no `AppShortcuts.xcstrings`. `Scripts/build-app.sh` fails if App Shortcut phrases come back, and `NoAppleIntelligenceCopyTests` scans the catalog, the `.lproj` mirrors and the sources.
 - When adding a locale, also register its `.lproj` in `Package.swift`, add the `SettingsManager.ContentLanguage` case, and extend the localization tests.
 
 ## API Discovery

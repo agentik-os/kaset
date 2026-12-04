@@ -103,7 +103,6 @@ final class AppIntentsBridge {
             transportHandler: { NowPlayingManager.shared.handleAppIntentCommand($0) },
             libraryDidChange: { library in
                 spotlightIndexer?.update(library)
-                KasetShortcuts.updateAppShortcutParameters()
             }
         )
     }

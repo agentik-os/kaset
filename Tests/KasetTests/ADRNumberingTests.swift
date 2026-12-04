@@ -17,7 +17,7 @@ struct ADRNumberingTests {
 
     private static let upstreamDuplicateNumbers: Set = ["0033"]
     private static let firstForkNumber = 55
-    private static let nextFreeForkNumber = 72
+    private static let nextFreeForkNumber = 73
 
     @Test("Every ADR file has a unique four-digit number")
     func numbersAreUnique() throws {

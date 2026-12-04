@@ -36,12 +36,6 @@
 "An unknown error occurred" = "Si è verificato un errore sconosciuto";
 "Analyzing playlist..." = "Analisi della playlist…";
 "Analyzing..." = "Analisi…";
-"Apple Intelligence" = "Apple Intelligence";
-"Apple Intelligence & Siri Settings" = "Impostazioni di Apple Intelligence e Siri";
-"Apple Intelligence is currently unavailable." = "Apple Intelligence non è attualmente disponibile.";
-"Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence è in download. Potrebbero volerci alcuni minuti.";
-"Apple Intelligence is not available" = "Apple Intelligence non è disponibile";
-"Apple Intelligence is ready to use" = "Apple Intelligence è pronta per l'uso";
 "Apply Changes" = "Applica modifiche";
 "Artist" = "Artista";
 "Artist not found" = "Artista non trovato";
@@ -120,7 +114,6 @@
 "Deep" = "Deep";
 "Default Page on Launch" = "Pagina predefinita all'avvio";
 "Delete Playlist…" = "Elimina playlist…";
-"Disables Liquid Glass, the Command Bar, and Apple Intelligence UI surfaces until toggled off." = "Disattiva Liquid Glass, la barra dei comandi e le superfici UI di Apple Intelligence finché non viene disattivato.";
 "Disconnect" = "Disconnetti";
 "Discover" = "Scopri";
 "Dislike" = "Non mi piace";
@@ -142,7 +135,6 @@
 "Electronic" = "Elettronica";
 "Enable %@ Scrobbling" = "Abilita Scrobbling %@";
 "Enable AI Features" = "Abilita funzionalità AI";
-"Enable Apple Intelligence in System Settings to use AI features." = "Abilita Apple Intelligence nelle Impostazioni di Sistema per usare le funzionalità AI.";
 "Enable Equalizer" = "Abilita equalizzatore";
 "Enable Smart Shuffle" = "Abilita Shuffle intelligente";
 "Enable Synced Lyrics" = "Abilita testi sincronizzati";
@@ -211,7 +203,6 @@
 "Jazz" = "Jazz";
 "Jump to chapter: %@" = "Vai al capitolo: %@";
 "Kaset can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then toggle the equalizer on again." = "Kaset non può accedere alla propria uscita audio. Apri Impostazioni di Sistema → Privacy e Sicurezza → Registrazione schermo e audio di sistema e abilita Kaset, quindi riattiva l'equalizzatore.";
-"Kaset creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Kaset crea una nuova sessione AI per ogni richiesta. Aggiorna lo stato se Apple Intelligence termina il download o diventa disponibile mentre l'app è aperta.";
 "Kaset works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Kaset funziona senza accesso per navigazione pubblica, ricerca e riproduzione. Accedi per vedere le tue raccolte musicali personali.";
 "Kaset works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Kaset funziona senza accesso per ricerca pubblica, scoperta e riproduzione su YouTube. Accedi per vedere le tue raccolte video personali.";
 "Kaset could not safely clear saved sign-in data. Retry before signing in again." = "Kaset non ha potuto eliminare in modo sicuro i dati di accesso salvati. Riprova prima di accedere di nuovo.";
@@ -491,14 +482,12 @@
 "Switch to YouTube Music" = "Passa a YouTube Music";
 "System Default" = "Predefinito di sistema";
 "Tap to retry" = "Fai clic per riprovare";
-"The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "La barra dei comandi resta disponibile anche se Apple Intelligence è disattivato, con l'IA che migliora solo le interpretazioni e i riepiloghi più ricchi.";
 "The equalizer activates as soon as you press play." = "L'equalizzatore si attiva non appena premi Riproduci.";
 "The equalizer activates as soon as you start playback." = "L'equalizzatore si attiva non appena avvii la riproduzione.";
 "The equalizer requires macOS 14.2 or later." = "L'equalizzatore richiede macOS 14.2 o versioni successive.";
 "The system didn't report a valid audio format for Kaset's output. Try disabling the equalizer, starting playback, then enabling it again." = "Il sistema non ha segnalato un formato audio valido per l'uscita di Kaset. Prova a disabilitare l'equalizzatore, avviare la riproduzione e poi riabilitarlo.";
 "There aren't any lyrics available for this song." = "Non ci sono testi disponibili per questo brano.";
 "This list is empty." = "Questo elenco è vuoto.";
-"This Mac doesn't support Apple Intelligence. An Apple Silicon Mac is required." = "Questo Mac non supporta Apple Intelligence. È richiesto un Mac con Apple Silicon.";
 "This video is playing in the pop-out player." = "Questo video è in riproduzione nel player separato.";
 "Top songs" = "Brani più popolari";
 "Track" = "Brano";
@@ -1316,3 +1305,13 @@
 "Full Screen Player" = "Full Screen Player";
 "Hide Up Next" = "Hide Up Next";
 "Nothing else in the queue." = "Nothing else in the queue.";
+"AI" = "AI";
+"Choose an AI provider in Settings." = "Choose an AI provider in Settings.";
+"The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries." = "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries.";
+"Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open." = "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open.";
+"The on-device AI model is ready to use" = "The on-device AI model is ready to use";
+"This Mac can't run the on-device AI model. Choose an AI provider in Settings." = "This Mac can't run the on-device AI model. Choose an AI provider in Settings.";
+"The on-device AI model is downloading. This may take a few minutes." = "The on-device AI model is downloading. This may take a few minutes.";
+"The on-device AI model is turned off in System Settings. Choose an AI provider in Settings." = "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.";
+"The on-device AI model is currently unavailable. Choose an AI provider in Settings." = "The on-device AI model is currently unavailable. Choose an AI provider in Settings.";
+"Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off." = "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off.";

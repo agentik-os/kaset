@@ -162,7 +162,7 @@ extension PlaylistDetailView {
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
-            .requiresIntelligence()
+            .requiresIntelligence(hideWhenUnavailable: false)
 
             self.deletePlaylistButton(detail, showsTitles: showsTitles)
         }

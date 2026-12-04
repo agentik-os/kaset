@@ -3323,6 +3323,112 @@
         }
       }
     },
+    "AI": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        }
+      }
+    },
     "AI responses follow your system language settings.": {
       "localizations": {
         "ar": {
@@ -11033,642 +11139,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "外觀"
-          }
-        }
-      }
-    },
-    "Apple Intelligence": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ذكاء Apple"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence"
-          }
-        }
-      }
-    },
-    "Apple Intelligence & Siri Settings": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعدادات ذكاء Apple و Siri"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einstellungen für Apple Intelligence und Siri"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configuración de Apple Intelligence y Siri"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglages Apple Intelligence et Siri"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence & Pengaturan Siri"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impostazioni di Apple Intelligence e Siri"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence と Siri の設定"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 및 Siri 설정"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instellingen voor Apple Intelligence en Siri"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ustawienia Apple Intelligence i Siri"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Definições de Apple Intelligence e Siri"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Настройки Apple Intelligence и Siri"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inställningar för Apple Intelligence och Siri"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence ve Siri Ayarları"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Налаштування Apple Intelligence і Siri"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 与 Siri 设置"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 與 Siri 設定"
-          }
-        }
-      }
-    },
-    "Apple Intelligence is currently unavailable.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ذكاء Apple غير متاح حاليًا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence ist derzeit nicht verfügbar."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence no está disponible en este momento."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence est actuellement indisponible."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence saat ini tidak tersedia."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence non è attualmente disponibile."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence は現在利用できません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence를 현재 사용할 수 없습니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence is momenteel niet beschikbaar."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence jest obecnie niedostępne."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Apple Intelligence está indisponível neste momento."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence сейчас недоступна."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence är för närvarande otillgänglig."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence şu anda kullanılamıyor."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence наразі недоступний."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 当前不可用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 目前無法使用。"
-          }
-        }
-      }
-    },
-    "Apple Intelligence is downloading. This may take a few minutes.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ تنزيل ذكاء Apple. قد يستغرق هذا بضع دقائق."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence wird geladen. Das kann ein paar Minuten dauern."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence se está descargando. Esto puede tardar unos minutos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence est en cours de téléchargement. Cela peut prendre quelques minutes."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence sedang diunduh. Ini mungkin memakan waktu beberapa menit."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence è in download. Potrebbero volerci alcuni minuti."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence をダウンロードしています。数分かかる場合があります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence를 다운로드하는 중입니다. 몇 분 정도 걸릴 수 있습니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence wordt gedownload. Dit kan enkele minuten duren."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence jest pobierane. Może to potrwać kilka minut."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Apple Intelligence está a ser transferido. Isto poderá demorar alguns minutos."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence загружается. Это может занять несколько минут."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence laddas ned. Det kan ta några minuter."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence indiriliyor. Bu işlem birkaç dakika sürebilir."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence завантажується. Це може тривати кілька хвилин."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 正在下载，可能需要几分钟。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 正在下載，可能需要幾分鐘。"
-          }
-        }
-      }
-    },
-    "Apple Intelligence is not available": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ذكاء Apple غير متاح"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence ist nicht verfügbar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence no está disponible"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence n'est pas disponible"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence tidak tersedia"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence non è disponibile"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence を利用できません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence를 사용할 수 없음"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence is niet beschikbaar"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence jest niedostępne"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Apple Intelligence não está disponível"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence недоступна"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence är inte tillgänglig"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence kullanılamıyor"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence недоступний"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 不可用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 無法使用"
-          }
-        }
-      }
-    },
-    "Apple Intelligence is ready to use": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ذكاء Apple جاهز للاستخدام"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence ist einsatzbereit"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence está listo para usarse"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence est prêt à être utilisé"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence siap digunakan"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence è pronta per l'uso"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence を利用できます"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence를 사용할 준비가 되었습니다"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence is klaar voor gebruik"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence jest gotowe do użycia"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Apple Intelligence está pronto a utilizar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence готова к использованию"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence är redo att användas"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence kullanıma hazır"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence готовий до використання"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 已可使用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence 已可使用"
           }
         }
       }
@@ -22254,6 +21724,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Choose a record…"
+          }
+        }
+      }
+    },
+    "Choose an AI provider in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un fournisseur d'IA dans les Réglages."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose an AI provider in Settings."
           }
         }
       }
@@ -35239,108 +34815,108 @@
         }
       }
     },
-    "Disables Liquid Glass, the Command Bar, and Apple Intelligence UI surfaces until toggled off.": {
+    "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off.": {
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "يعطّل Liquid Glass وشريط الأوامر وواجهات Apple Intelligence حتى يتم إيقاف هذا الخيار."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Deaktiviert Liquid Glass, die Befehlsleiste und Apple-Intelligence-Oberflächen, bis die Option wieder ausgeschaltet wird."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Desactiva Liquid Glass, la barra de comandos y las superficies de interfaz de Apple Intelligence hasta que se desactive."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Désactive Liquid Glass, la barre de commandes et les surfaces d'interface Apple Intelligence jusqu'à sa désactivation."
+            "value": "Désactive Liquid Glass, la barre de commandes et les surfaces d'interface d'IA jusqu'à sa désactivation."
           }
         },
         "id": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Menonaktifkan Liquid Glass, Command Bar, dan permukaan UI Apple Intelligence sampai dimatikan kembali."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Disattiva Liquid Glass, la barra dei comandi e le superfici UI di Apple Intelligence finché non viene disattivato."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "オフに切り替えるまで、Liquid Glass、コマンドバー、Apple Intelligence の UI を無効にします。"
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "translated",
-            "value": "끄기 전까지 Liquid Glass, Command Bar 및 Apple Intelligence UI 요소를 비활성화합니다."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "nl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Schakelt Liquid Glass, de opdrachtbalk en Apple Intelligence-UI uit tot dit weer wordt uitgeschakeld."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "pl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Wyłącza Liquid Glass, pasek poleceń i elementy interfejsu Apple Intelligence, dopóki opcja nie zostanie wyłączona."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Desativa o Liquid Glass, a Barra de comandos e as superfícies da interface Apple Intelligence até ser desativado."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Отключает Liquid Glass, панель команд и элементы интерфейса Apple Intelligence, пока параметр не будет выключен."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "sv": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Stänger av Liquid Glass, kommandofältet och Apple Intelligence-gränssnitt tills det stängs av igen."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kapatılana kadar Liquid Glass'ı, Komut Çubuğu'nu ve Apple Intelligence arayüzlerini devre dışı bırakır."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "uk": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Вимикає Liquid Glass, панель команд і елементи інтерфейсу Apple Intelligence, доки цей параметр не буде вимкнено."
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "停用 Liquid Glass、命令栏和 Apple Intelligence 界面，直到关闭此选项。"
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "translated",
-            "value": "停用 Liquid Glass、命令列和 Apple Intelligence 介面，直到關閉此選項。"
+            "state": "needs_review",
+            "value": "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off."
           }
         }
       }
@@ -39059,112 +38635,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "啟用 AI 功能"
-          }
-        }
-      }
-    },
-    "Enable Apple Intelligence in System Settings to use AI features.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فعّل ذكاء Apple في إعدادات النظام لاستخدام ميزات الذكاء الاصطناعي."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiviere Apple Intelligence in den Systemeinstellungen, um KI-Funktionen zu verwenden."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa Apple Intelligence en Configuración del Sistema para usar las funciones de IA."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activez Apple Intelligence dans les Réglages Système pour utiliser les fonctionnalités IA."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktifkan Apple Intelligence di Pengaturan Sistem untuk menggunakan fitur AI."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abilita Apple Intelligence nelle Impostazioni di Sistema per usare le funzionalità AI."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI 機能を使用するには、システム設定で Apple Intelligence を有効にしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI 기능을 사용하려면 시스템 설정에서 Apple Intelligence를 활성화하세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schakel Apple Intelligence in Systeeminstellingen in om AI-functies te gebruiken."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Włącz Apple Intelligence w Ustawieniach systemowych, aby korzystać z funkcji AI."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ative o Apple Intelligence nas Definições do Sistema para usar funcionalidades de IA."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Включите Apple Intelligence в Системных настройках, чтобы использовать функции AI."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktivera Apple Intelligence i Systeminställningar för att använda AI-funktioner."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yapay zeka özelliklerini kullanmak için Sistem Ayarları'nda Apple Intelligence'ı etkinleştirin."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Увімкніть Apple Intelligence у Системних налаштуваннях, щоб використовувати функції ШІ."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在系统设置中启用 Apple Intelligence 以使用 AI 功能。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請在系統設定中啟用 Apple Intelligence 以使用 AI 功能。"
           }
         }
       }
@@ -55798,108 +55268,108 @@
         }
       }
     },
-    "Kaset creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open.": {
+    "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open.": {
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "ينشئ Kaset جلسات ذكاء اصطناعي جديدة لكل طلب. حدّث الحالة إذا انتهى تنزيل Apple Intelligence أو أصبح متاحًا أثناء فتح التطبيق."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset erstellt für jede Anfrage eine neue KI-Sitzung. Aktualisiere den Status, wenn Apple Intelligence fertig geladen ist oder verfügbar wird, während die App geöffnet ist."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset crea sesiones nuevas de IA para cada solicitud. Actualiza el estado si Apple Intelligence termina de descargarse o pasa a estar disponible mientras la app está abierta."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaset crée une nouvelle session d'IA pour chaque demande. Actualisez l'état si Apple Intelligence finit de se télécharger ou devient disponible pendant que l'app est ouverte."
+            "value": "Kaset crée une nouvelle session d'IA à chaque requête. Actualisez l'état si le modèle d'IA local finit de se télécharger ou devient disponible pendant que l'app est ouverte."
           }
         },
         "id": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset membuat sesi AI baru untuk setiap permintaan. Segarkan status jika Apple Intelligence selesai diunduh atau menjadi tersedia saat app terbuka."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset crea una nuova sessione AI per ogni richiesta. Aggiorna lo stato se Apple Intelligence termina il download o diventa disponibile mentre l'app è aperta."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset はリクエストごとに新しい AI セッションを作成します。アプリを開いたまま Apple Intelligence のダウンロードが完了したり利用可能になったりした場合は、ステータスを更新してください。"
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset은 요청마다 새로운 AI 세션을 만듭니다. 앱이 열려 있는 동안 Apple Intelligence 다운로드가 완료되거나 사용 가능해지면 상태를 새로 고치세요."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "nl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset maakt voor elk verzoek een nieuwe AI-sessie aan. Vernieuw de status als Apple Intelligence klaar is met downloaden of beschikbaar wordt terwijl de app geopend is."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "pl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset tworzy nową sesję SI dla każdego żądania. Odśwież stan, jeśli Apple Intelligence zakończy pobieranie lub stanie się dostępne, gdy aplikacja jest otwarta."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "translated",
-            "value": "O Kaset cria novas sessões de IA para cada pedido. Atualize o estado se o Apple Intelligence terminar a transferência ou ficar disponível enquanto a app estiver aberta."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset создаёт новую сессию ИИ для каждого запроса. Обновите статус, если Apple Intelligence завершит загрузку или станет доступен, пока приложение открыто."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "sv": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset skapar nya AI-sessioner för varje förfrågan. Uppdatera statusen om Apple Intelligence laddas klart eller blir tillgängligt medan appen är öppen."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset her istek için yeni bir yapay zeka oturumu oluşturur. Uygulama açıkken Apple Intelligence indirmesi tamamlanırsa veya kullanılabilir hale gelirse durumu yenileyin."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "uk": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset створює нові сесії ШІ для кожного запиту. Оновіть стан, якщо Apple Intelligence завершить завантаження або стане доступним, поки застосунок відкрито."
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset 会为每个请求创建全新的 AI 会话。如果 Apple Intelligence 在应用运行期间完成下载或变为可用，请刷新状态。"
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kaset 會為每個請求建立全新的 AI 工作階段。如果 Apple Intelligence 在應用程式執行期間完成下載或變為可用，請重新整理狀態。"
+            "state": "needs_review",
+            "value": "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."
           }
         }
       }
@@ -121848,108 +121318,108 @@
         }
       }
     },
-    "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries.": {
+    "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries.": {
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "يبقى شريط الأوامر متاحًا حتى إذا كان Apple Intelligence متوقفًا، حيث يعزّز الذكاء الاصطناعي فقط التفسيرات والملخصات الأكثر ثراءً."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Die Befehlsleiste bleibt auch dann verfügbar, wenn Apple Intelligence deaktiviert ist. KI verbessert dann nur umfangreichere Interpretationen und Zusammenfassungen."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "La barra de comandos sigue disponible aunque Apple Intelligence esté desactivado; la IA solo mejora las interpretaciones y los resúmenes más avanzados."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La barre de commandes reste disponible même si Apple Intelligence est désactivé, l'IA n'améliorant que les interprétations et résumés plus riches."
+            "value": "La barre de commandes reste disponible même si l'IA est désactivée ; l'IA n'enrichit que les interprétations et les résumés plus élaborés."
           }
         },
         "id": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Command Bar tetap tersedia meskipun Apple Intelligence dimatikan, dengan AI hanya meningkatkan interpretasi dan ringkasan yang lebih kaya."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "La barra dei comandi resta disponibile anche se Apple Intelligence è disattivato, con l'IA che migliora solo le interpretazioni e i riepiloghi più ricchi."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence がオフでもコマンドバーは利用でき、AI はより詳しい解釈と要約のみを強化します。"
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence가 꺼져 있어도 명령 막대는 계속 사용할 수 있으며, AI는 더 풍부한 해석과 요약만 향상합니다."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "nl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "De opdrachtbalk blijft beschikbaar, zelfs als Apple Intelligence uit staat; AI verbetert dan alleen rijkere interpretaties en samenvattingen."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "pl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Pasek poleceń pozostaje dostępny nawet wtedy, gdy Apple Intelligence jest wyłączone, a SI ulepsza jedynie bogatsze interpretacje i podsumowania."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "translated",
-            "value": "A barra de comandos continua disponível mesmo que o Apple Intelligence esteja desativado, com a IA a melhorar apenas as interpretações e resumos mais ricos."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Панель команд остаётся доступной даже при выключенном Apple Intelligence, а ИИ лишь улучшает более сложные интерпретации и сводки."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "sv": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kommandofältet förblir tillgängligt även om Apple Intelligence är avstängt, och AI förbättrar då bara fylligare tolkningar och sammanfattningar."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence kapalı olsa bile Komut Çubuğu kullanılabilir kalır; yapay zeka yalnızca daha zengin yorumları ve özetleri geliştirir."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "uk": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Панель команд залишається доступною навіть коли Apple Intelligence вимкнено, а ШІ лише покращує змістовніші інтерпретації та підсумки."
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "即使关闭 Apple Intelligence，命令栏依然可用；AI 只会增强更丰富的理解和摘要能力。"
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "translated",
-            "value": "即使關閉 Apple Intelligence，命令列依然可用；AI 只會增強更豐富的理解和摘要能力。"
+            "state": "needs_review",
+            "value": "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."
           }
         }
       }
@@ -123259,6 +122729,430 @@
         }
       }
     },
+    "The on-device AI model is currently unavailable. Choose an AI provider in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d'IA local est actuellement indisponible. Choisissez un fournisseur d'IA dans les Réglages."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is currently unavailable. Choose an AI provider in Settings."
+          }
+        }
+      }
+    },
+    "The on-device AI model is downloading. This may take a few minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d'IA local est en cours de téléchargement. Cela peut prendre quelques minutes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is downloading. This may take a few minutes."
+          }
+        }
+      }
+    },
+    "The on-device AI model is ready to use": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d'IA local est prêt à l'emploi"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is ready to use"
+          }
+        }
+      }
+    },
+    "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d'IA local est désactivé dans les Réglages Système. Choisissez un fournisseur d'IA dans les Réglages."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings."
+          }
+        }
+      }
+    },
     "The system didn't report a valid audio format for Kaset's output. Try disabling the equalizer, starting playback, then enabling it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -123791,108 +123685,108 @@
         }
       }
     },
-    "This Mac doesn't support Apple Intelligence. An Apple Silicon Mac is required.": {
+    "This Mac can't run the on-device AI model. Choose an AI provider in Settings.": {
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "هذا الـ Mac لا يدعم ذكاء Apple. يتطلب Mac بمعالج Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Mac unterstützt Apple Intelligence nicht. Ein Mac mit Apple Silicon ist erforderlich."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Este Mac no es compatible con Apple Intelligence. Se requiere un Mac con Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce Mac ne prend pas en charge Apple Intelligence. Un Mac avec puce Apple Silicon est requis."
+            "value": "Ce Mac ne peut pas exécuter le modèle d'IA local. Choisissez un fournisseur d'IA dans les Réglages."
           }
         },
         "id": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Mac ini tidak mendukung Apple Intelligence. Diperlukan Mac dengan chip Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Questo Mac non supporta Apple Intelligence. È richiesto un Mac con Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "この Mac は Apple Intelligence に対応していません。Apple Silicon Mac が必要です。"
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "translated",
-            "value": "이 Mac은 Apple Intelligence를 지원하지 않습니다. Apple Silicon Mac이 필요합니다."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "nl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Deze Mac ondersteunt Apple Intelligence niet. Een Mac met Apple Silicon is vereist."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "pl": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Ten Mac nie obsługuje Apple Intelligence. Wymagany jest Mac z Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Este Mac não suporta Apple Intelligence. É necessário um Mac com Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Этот Mac не поддерживает Apple Intelligence. Требуется Mac с Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "sv": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Den här Mac-datorn stöder inte Apple Intelligence. En Mac med Apple Silicon krävs."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bu Mac Apple Intelligence'ı desteklemiyor. Apple Silicon özellikli bir Mac gerekiyor."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "uk": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Цей Mac не підтримує Apple Intelligence. Потрібен Mac з чіпом Apple Silicon."
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "此 Mac 不支持 Apple Intelligence，需要搭载 Apple 芯片的 Mac。"
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "translated",
-            "value": "此 Mac 不支援 Apple Intelligence，需要搭載 Apple 晶片的 Mac。"
+            "state": "needs_review",
+            "value": "This Mac can't run the on-device AI model. Choose an AI provider in Settings."
           }
         }
       }

@@ -32,7 +32,7 @@ enum AIError: LocalizedError {
         case .cancelled:
             "Request was cancelled"
         case let .notAvailable(reason):
-            "Apple Intelligence unavailable: \(reason)"
+            "AI unavailable: \(reason)"
         case .modelNotReady:
             "AI is still loading, please try again"
         case .sessionBusy:
@@ -55,7 +55,7 @@ enum AIError: LocalizedError {
         case .cancelled:
             nil
         case .notAvailable:
-            "Check that Apple Intelligence is enabled in System Settings."
+            "Choose an AI provider in Settings."
         case .modelNotReady:
             "The model is downloading. Try again in a moment."
         case .sessionBusy:

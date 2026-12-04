@@ -50,7 +50,6 @@ let package = Package(
                 "Resources/AppIcon.icon",
                 "Resources/kaset.icns",
                 "Resources/Localizable.xcstrings",
-                "Resources/AppShortcuts.xcstrings",
             ],
             resources: [
                 .process("Resources/Assets.xcassets"),

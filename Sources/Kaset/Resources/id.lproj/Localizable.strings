@@ -36,12 +36,6 @@
 "An unknown error occurred" = "Terjadi kesalahan yang tidak diketahui";
 "Analyzing playlist..." = "Menganalisis daftar putar...";
 "Analyzing..." = "Menganalisis...";
-"Apple Intelligence" = "Apple Intelligence";
-"Apple Intelligence & Siri Settings" = "Apple Intelligence & Pengaturan Siri";
-"Apple Intelligence is currently unavailable." = "Apple Intelligence saat ini tidak tersedia.";
-"Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence sedang diunduh. Ini mungkin memakan waktu beberapa menit.";
-"Apple Intelligence is not available" = "Apple Intelligence tidak tersedia";
-"Apple Intelligence is ready to use" = "Apple Intelligence siap digunakan";
 "Apply Changes" = "Terapkan Perubahan";
 "Artist" = "Artis";
 "Artist not found" = "Artis tidak ditemukan";
@@ -120,7 +114,6 @@
 "Deep" = "Deep";
 "Default Page on Launch" = "Halaman Default Saat Buka";
 "Delete Playlist…" = "Hapus Playlist…";
-"Disables Liquid Glass, the Command Bar, and Apple Intelligence UI surfaces until toggled off." = "Menonaktifkan Liquid Glass, Command Bar, dan permukaan UI Apple Intelligence sampai dimatikan kembali.";
 "Disconnect" = "Putuskan";
 "Discover" = "Jelajahi";
 "Dislike" = "Tidak suka";
@@ -142,7 +135,6 @@
 "Electronic" = "Elektronik";
 "Enable %@ Scrobbling" = "Aktifkan Scrobbling %@";
 "Enable AI Features" = "Aktifkan Fitur AI";
-"Enable Apple Intelligence in System Settings to use AI features." = "Aktifkan Apple Intelligence di Pengaturan Sistem untuk menggunakan fitur AI.";
 "Enable Equalizer" = "Aktifkan Equalizer";
 "Enable Smart Shuffle" = "Aktifkan Acak Cerdas";
 "Enable Synced Lyrics" = "Aktifkan Lirik Tersinkron";
@@ -211,7 +203,6 @@
 "Jazz" = "Jazz";
 "Jump to chapter: %@" = "Lompat ke bab: %@";
 "Kaset can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then toggle the equalizer on again." = "Kaset tidak dapat mengakses output audio-nya sendiri. Buka Pengaturan Sistem → Privasi & Keamanan → Perekaman Layar & Audio Sistem dan aktifkan Kaset, lalu aktifkan kembali equalizer.";
-"Kaset creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Kaset membuat sesi AI baru untuk setiap permintaan. Segarkan status jika Apple Intelligence selesai diunduh atau menjadi tersedia saat app terbuka.";
 "Kaset works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Kaset berfungsi tanpa login untuk penelusuran, pencarian, dan pemutaran publik. Masuk untuk mengakses koleksi musik pribadi.";
 "Kaset works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Kaset berfungsi tanpa login untuk pencarian, penemuan, dan pemutaran YouTube publik. Masuk untuk mengakses koleksi video pribadi.";
 "Kaset could not safely clear saved sign-in data. Retry before signing in again." = "Kaset tidak dapat menghapus data masuk yang tersimpan dengan aman. Coba lagi sebelum masuk kembali.";
@@ -491,14 +482,12 @@
 "Switch to YouTube Music" = "Beralih ke YouTube Music";
 "System Default" = "Default Sistem";
 "Tap to retry" = "Ketuk untuk mencoba lagi";
-"The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Command Bar tetap tersedia meskipun Apple Intelligence dimatikan, dengan AI hanya meningkatkan interpretasi dan ringkasan yang lebih kaya.";
 "The equalizer activates as soon as you press play." = "Equalizer akan aktif segera setelah Anda menekan putar.";
 "The equalizer activates as soon as you start playback." = "Equalizer akan aktif segera setelah Anda mulai pemutaran.";
 "The equalizer requires macOS 14.2 or later." = "Equalizer membutuhkan macOS 14.2 atau yang lebih baru.";
 "The system didn't report a valid audio format for Kaset's output. Try disabling the equalizer, starting playback, then enabling it again." = "Sistem tidak melaporkan format audio yang valid untuk output Kaset. Coba nonaktifkan equalizer, mulai pemutaran, lalu aktifkan kembali.";
 "There aren't any lyrics available for this song." = "Tidak ada lirik yang tersedia untuk lagu ini.";
 "This list is empty." = "Daftar ini kosong.";
-"This Mac doesn't support Apple Intelligence. An Apple Silicon Mac is required." = "Mac ini tidak mendukung Apple Intelligence. Diperlukan Mac dengan chip Apple Silicon.";
 "This video is playing in the pop-out player." = "Video ini sedang diputar di pemutar pop-out.";
 "Top songs" = "Lagu teratas";
 "Track" = "Trek";
@@ -1316,3 +1305,13 @@
 "Full Screen Player" = "Full Screen Player";
 "Hide Up Next" = "Hide Up Next";
 "Nothing else in the queue." = "Nothing else in the queue.";
+"AI" = "AI";
+"Choose an AI provider in Settings." = "Choose an AI provider in Settings.";
+"The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries." = "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries.";
+"Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open." = "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open.";
+"The on-device AI model is ready to use" = "The on-device AI model is ready to use";
+"This Mac can't run the on-device AI model. Choose an AI provider in Settings." = "This Mac can't run the on-device AI model. Choose an AI provider in Settings.";
+"The on-device AI model is downloading. This may take a few minutes." = "The on-device AI model is downloading. This may take a few minutes.";
+"The on-device AI model is turned off in System Settings. Choose an AI provider in Settings." = "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.";
+"The on-device AI model is currently unavailable. Choose an AI provider in Settings." = "The on-device AI model is currently unavailable. Choose an AI provider in Settings.";
+"Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off." = "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off.";

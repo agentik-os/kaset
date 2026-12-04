@@ -130,7 +130,7 @@ struct LyricsView: View {
                 .foregroundStyle(self.showExplanation ? .purple : .secondary)
                 .help(String(localized: "Explain lyrics with AI"))
                 .accessibilityLabel(self.showExplanation ? String(localized: "Hide lyrics explanation") : String(localized: "Explain lyrics with AI"))
-                .requiresIntelligence()
+                .requiresIntelligence(hideWhenUnavailable: false)
                 .disabled(self.isExplaining)
             }
         }
@@ -454,8 +454,8 @@ struct LyricsView: View {
         self.logger.debug("Using Foundation Models lyrics prompt version \(promptVersion.logDescription)")
 
         guard let session = FoundationModelsService.shared.createAnalysisSession(instructions: instructions) else {
-            self.logger.warning("Apple Intelligence not available for lyrics explanation")
-            self.explanationError = "Apple Intelligence is not available"
+            self.logger.warning("On-device AI model not available for lyrics explanation")
+            self.explanationError = String(localized: "Choose an AI provider in Settings.")
             self.isExplaining = false
             return
         }

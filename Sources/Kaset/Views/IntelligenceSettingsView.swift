@@ -20,17 +20,8 @@ struct IntelligenceSettingsView: View {
                     Spacer()
                 }
                 .padding(.vertical, 4)
-
-                Link(destination: URL(string: "x-apple.systempreferences:com.apple.preference.AppleIntelligence")!) {
-                    HStack {
-                        Text(String(localized: "Apple Intelligence & Siri Settings"))
-                        Spacer()
-                        Image(systemName: "arrow.up.forward.square")
-                            .foregroundStyle(.secondary)
-                    }
-                }
             } header: {
-                Text(String(localized: "Apple Intelligence"))
+                Text(String(localized: "AI"))
             } footer: {
                 Text(String(localized: "AI responses follow your system language settings."))
                     .font(.caption)
@@ -68,7 +59,7 @@ struct IntelligenceSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                Text(String(localized: "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries."))
+                Text(String(localized: "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries."))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             } header: {
@@ -80,7 +71,7 @@ struct IntelligenceSettingsView: View {
                     self.aiService.refreshAvailability()
                 }
 
-                Text(String(localized: "Kaset creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open."))
+                Text(String(localized: "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -126,7 +117,7 @@ struct IntelligenceSettingsView: View {
     private var availabilityDescription: String {
         switch self.aiService.availability {
         case .available:
-            String(localized: "Apple Intelligence is ready to use")
+            String(localized: "The on-device AI model is ready to use")
         case let .unavailable(reason):
             self.descriptionForUnavailableReason(reason)
         @unknown default:
@@ -167,15 +158,15 @@ struct IntelligenceSettingsView: View {
     private func descriptionForUnavailableReason(_ reason: some Any) -> String {
         let reasonString = String(describing: reason)
         if reasonString.contains("deviceNotSupported") {
-            return String(localized: "This Mac doesn't support Apple Intelligence. An Apple Silicon Mac is required.")
+            return String(localized: "This Mac can't run the on-device AI model. Choose an AI provider in Settings.")
         } else if reasonString.contains("modelNotReady") {
-            return String(localized: "Apple Intelligence is downloading. This may take a few minutes.")
+            return String(localized: "The on-device AI model is downloading. This may take a few minutes.")
         } else if reasonString.contains("appleIntelligenceNotEnabled") {
-            return String(localized: "Enable Apple Intelligence in System Settings to use AI features.")
+            return String(localized: "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.")
         } else if reasonString.contains("languageNotSupported") {
             return String(localized: "Change your system language to English or another supported language.")
         } else {
-            return String(localized: "Apple Intelligence is currently unavailable.")
+            return String(localized: "The on-device AI model is currently unavailable. Choose an AI provider in Settings.")
         }
     }
 }

@@ -7,6 +7,7 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 - **Bandcamp** as a third source: search, Discover and Vinyl by tag and format, album and artist/label pages, native playback ([ADR-0070](adr/0070-bandcamp-source.md)).
 - YouTube player bar previous/next buttons.
 - Watch page links to every channel of a collaboration video; the player bar's channel name falls back to the watch page's channel.
+- No Siri phrases and no Siri or Apple Intelligence copy on screen; AI features say "Choose an AI provider in Settings." until the AI tab lands ([ADR-0072](adr/0072-no-siri-no-apple-intelligence-on-screen.md)).
 
 ## Following official updates
 

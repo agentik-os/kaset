@@ -493,7 +493,7 @@ struct PlaylistDetailView: View {
             instructions: instructions
         )
         else {
-            self.refineError = "Apple Intelligence is not available"
+            self.refineError = String(localized: "Choose an AI provider in Settings.")
             self.isRefining = false
             return
         }

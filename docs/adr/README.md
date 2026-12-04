@@ -113,5 +113,6 @@ The fork (`agentik-os/kaset`) numbers its own ADRs after upstream's. Upstream fi
 | [0069](0069-desktop-widget.md) | Now Playing widget, was fork 0042 | Accepted |
 | [0070](0070-bandcamp-source.md) | Bandcamp as a third source, was fork 0043 | Accepted |
 | 0071 | AI Digger (branch `ai-digger-wp1`, was its 0064) | Reserved |
+| [0072](0072-no-siri-no-apple-intelligence-on-screen.md) | No Siri and no Apple Intelligence on screen | Accepted |
 
-New fork ADRs start at 0072.
+The next free fork number is 0073.

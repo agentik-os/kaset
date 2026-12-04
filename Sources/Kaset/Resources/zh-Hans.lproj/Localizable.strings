@@ -36,12 +36,6 @@
 "An unknown error occurred" = "发生未知错误";
 "Analyzing playlist..." = "正在分析播放列表…";
 "Analyzing..." = "正在分析…";
-"Apple Intelligence" = "Apple Intelligence";
-"Apple Intelligence & Siri Settings" = "Apple Intelligence 与 Siri 设置";
-"Apple Intelligence is currently unavailable." = "Apple Intelligence 当前不可用。";
-"Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence 正在下载，可能需要几分钟。";
-"Apple Intelligence is not available" = "Apple Intelligence 不可用";
-"Apple Intelligence is ready to use" = "Apple Intelligence 已可使用";
 "Apply Changes" = "应用更改";
 "Artist" = "艺人";
 "Artist not found" = "未找到该艺人";
@@ -127,7 +121,6 @@
 "Deep" = "深沉";
 "Default Page on Launch" = "启动时的默认页面";
 "Delete Playlist…" = "删除播放列表…";
-"Disables Liquid Glass, the Command Bar, and Apple Intelligence UI surfaces until toggled off." = "停用 Liquid Glass、命令栏和 Apple Intelligence 界面，直到关闭此选项。";
 "Disconnect" = "断开连接";
 "Discover" = "发现";
 "Dislike" = "不喜欢";
@@ -147,7 +140,6 @@
 "Electronic" = "电子";
 "Enable %@ Scrobbling" = "启用 %@ Scrobbling";
 "Enable AI Features" = "启用 AI 功能";
-"Enable Apple Intelligence in System Settings to use AI features." = "请在系统设置中启用 Apple Intelligence 以使用 AI 功能。";
 "Enable Equalizer" = "启用均衡器";
 "Enable Smart Shuffle" = "启用智能随机播放";
 "Enable Synced Lyrics" = "启用同步歌词";
@@ -223,7 +215,6 @@
 "Playback speed" = "播放速度";
 "Sign-In Temporarily Unavailable" = "暂时无法登录";
 "Kaset could not read saved sign-in data. Retry to restore your session." = "Kaset 无法读取已保存的登录数据。请重试以恢复会话。";
-"Kaset creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Kaset 会为每个请求创建全新的 AI 会话。如果 Apple Intelligence 在应用运行期间完成下载或变为可用，请刷新状态。";
 "Kaset works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "无需登录即可使用 Kaset 进行公开的 YouTube 搜索、发现和播放。登录后可访问个人视频收藏。";
 "Kaset works without login for public browsing, search, and playback. Sign in to access personal music collections." = "无需登录即可使用 Kaset 进行公开浏览、搜索和播放。登录后可访问个人音乐收藏。";
 "Keep Mini Player on Top" = "迷你播放器置顶";
@@ -505,13 +496,11 @@
 "Switch to YouTube Music" = "切换到 YouTube Music";
 "System Default" = "跟随系统";
 "Tap to retry" = "点按以重试";
-"The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "即使关闭 Apple Intelligence，命令栏依然可用；AI 只会增强更丰富的理解和摘要能力。";
 "The equalizer activates as soon as you press play." = "按下播放后均衡器即会启用。";
 "The equalizer activates as soon as you start playback." = "开始播放后均衡器即会启用。";
 "The equalizer requires macOS 14.2 or later." = "均衡器需要 macOS 14.2 或更高版本。";
 "The system didn't report a valid audio format for Kaset's output. Try disabling the equalizer, starting playback, then enabling it again." = "系统未报告 Kaset 输出的有效音频格式。请尝试关闭均衡器，开始播放后再重新启用。";
 "There aren't any lyrics available for this song." = "这首歌曲暂无可用的歌词。";
-"This Mac doesn't support Apple Intelligence. An Apple Silicon Mac is required." = "此 Mac 不支持 Apple Intelligence，需要搭载 Apple 芯片的 Mac。";
 "This list is empty." = "此列表为空。";
 "This video is playing in the pop-out player." = "此视频正在弹出播放器中播放。";
 "Top songs" = "热门歌曲";
@@ -1315,3 +1304,13 @@
 "Full Screen Player" = "Full Screen Player";
 "Hide Up Next" = "Hide Up Next";
 "Nothing else in the queue." = "Nothing else in the queue.";
+"AI" = "AI";
+"Choose an AI provider in Settings." = "Choose an AI provider in Settings.";
+"The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries." = "The command bar stays available even if AI is off, with AI enhancing only the richer interpretations and summaries.";
+"Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open." = "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open.";
+"The on-device AI model is ready to use" = "The on-device AI model is ready to use";
+"This Mac can't run the on-device AI model. Choose an AI provider in Settings." = "This Mac can't run the on-device AI model. Choose an AI provider in Settings.";
+"The on-device AI model is downloading. This may take a few minutes." = "The on-device AI model is downloading. This may take a few minutes.";
+"The on-device AI model is turned off in System Settings. Choose an AI provider in Settings." = "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.";
+"The on-device AI model is currently unavailable. Choose an AI provider in Settings." = "The on-device AI model is currently unavailable. Choose an AI provider in Settings.";
+"Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off." = "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off.";
