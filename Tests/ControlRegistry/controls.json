@@ -2932,6 +2932,146 @@
       }
     },
     {
+      "id": "settings.ai.provider",
+      "label": "DIGGER and in-app AI provider picker",
+      "area": "settings",
+      "surface": "settings",
+      "priority": "P2",
+      "code": {
+        "file": "Sources/Kaset/Views/AISettingsView.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No click test for this AI tab control yet; AIProviderTests covers the model behind it.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "aiSettings.provider",
+      "plan": {
+        "currentPlace": "AI",
+        "diggerPlace": "SET:AI (F1)",
+        "board": "NOT SHOWN"
+      }
+    },
+    {
+      "id": "settings.ai.featureProvider",
+      "label": "In-app features provider picker (shown when Grok Bot + DIGGER is chosen)",
+      "area": "settings",
+      "surface": "settings",
+      "priority": "P2",
+      "code": {
+        "file": "Sources/Kaset/Views/AISettingsView.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No click test for this AI tab control yet; AIProviderTests covers the model behind it.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "aiSettings.featureProvider",
+      "plan": {
+        "currentPlace": "AI",
+        "diggerPlace": "SET:AI (F1)",
+        "board": "NOT SHOWN"
+      }
+    },
+    {
+      "id": "settings.ai.refresh",
+      "label": "Refresh provider status",
+      "area": "settings",
+      "surface": "settings",
+      "priority": "P2",
+      "code": {
+        "file": "Sources/Kaset/Views/AISettingsView.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No click test for this AI tab control yet; AIProviderTests covers the model behind it.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "aiSettings.refresh",
+      "plan": {
+        "currentPlace": "AI",
+        "diggerPlace": "SET:AI (F1)",
+        "board": "NOT SHOWN"
+      }
+    },
+    {
+      "id": "settings.ai.ollama.get",
+      "label": "Get Ollama",
+      "area": "settings",
+      "surface": "settings",
+      "priority": "P2",
+      "code": {
+        "file": "Sources/Kaset/Views/AISettingsView.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No click test for this AI tab control yet; AIProviderTests covers the model behind it.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "aiSettings.ollama.get",
+      "plan": {
+        "currentPlace": "AI",
+        "diggerPlace": "SET:AI (F1)",
+        "board": "NOT SHOWN"
+      }
+    },
+    {
+      "id": "settings.ai.ollama.open",
+      "label": "Open Ollama",
+      "area": "settings",
+      "surface": "settings",
+      "priority": "P2",
+      "code": {
+        "file": "Sources/Kaset/Views/AISettingsView.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No click test for this AI tab control yet; AIProviderTests covers the model behind it.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "aiSettings.ollama.open",
+      "plan": {
+        "currentPlace": "AI",
+        "diggerPlace": "SET:AI (F1)",
+        "board": "NOT SHOWN"
+      }
+    },
+    {
+      "id": "settings.ai.ollama.installQwen",
+      "label": "Install Qwen through Ollama",
+      "area": "settings",
+      "surface": "settings",
+      "priority": "P2",
+      "code": {
+        "file": "Sources/Kaset/Views/AISettingsView.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No click test for this AI tab control yet; AIProviderTests covers the model behind it.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "aiSettings.ollama.installQwen",
+      "plan": {
+        "currentPlace": "AI",
+        "diggerPlace": "SET:AI (F1)",
+        "board": "NOT SHOWN"
+      }
+    },
+    {
+      "id": "settings.ai.enable",
+      "label": "Enable AI Features",
+      "area": "settings",
+      "surface": "settings",
+      "priority": "P2",
+      "code": {
+        "file": "Sources/Kaset/Views/AISettingsView.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No click test for this AI tab control yet; AIProviderTests covers the model behind it.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "aiSettings.enable",
+      "plan": {
+        "currentPlace": "AI",
+        "diggerPlace": "SET:AI (F1)",
+        "board": "NOT SHOWN"
+      }
+    },
+    {
       "id": "settings.digging.discogsToken",
       "label": "Discogs token",
       "area": "settings",

@@ -435,6 +435,13 @@ scene.similar.explore
 scene.similar.moreReasons
 scene.similar.openBandcamp
 scene.why
+settings.ai.enable
+settings.ai.featureProvider
+settings.ai.ollama.get
+settings.ai.ollama.installQwen
+settings.ai.ollama.open
+settings.ai.provider
+settings.ai.refresh
 settings.appearance.accent
 settings.appearance.backgroundBlur
 settings.appearance.backgroundDim
