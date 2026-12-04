@@ -28,6 +28,8 @@ final class KasetWidgetBridge {
     private var channelLookups: Set<String> = []
     private var isStarted = false
     private let logger = DiagnosticsLogger.app
+    var likeController: DiggingLikeController = .shared
+    var bandcampTrack: @MainActor () -> BandcampTrack? = { BandcampPlayerService.shared.currentTrack }
 
     func start(
         playerService: PlayerService,
@@ -36,16 +38,30 @@ final class KasetWidgetBridge {
         youtubeClient: any YouTubeClientProtocol,
         isMusicEnabled: @escaping () -> Bool
     ) {
-        self.playerService = playerService
-        self.youtubePlayerService = youtubePlayerService
-        self.arbiter = arbiter
+        self.attach(
+            playerService: playerService,
+            youtubePlayerService: youtubePlayerService,
+            arbiter: arbiter,
+            isMusicEnabled: isMusicEnabled
+        )
         self.youtubeClient = youtubeClient
-        self.isMusicEnabled = isMusicEnabled
         guard !self.isStarted else { return }
         self.isStarted = true
         self.registerActionObservers()
         self.observe()
         self.logger.info("Widget bridge started")
+    }
+
+    func attach(
+        playerService: PlayerService,
+        youtubePlayerService: YouTubePlayerService,
+        arbiter: PlaybackArbiter,
+        isMusicEnabled: @escaping () -> Bool
+    ) {
+        self.playerService = playerService
+        self.youtubePlayerService = youtubePlayerService
+        self.arbiter = arbiter
+        self.isMusicEnabled = isMusicEnabled
     }
 
     private var routesToVideo: Bool {
@@ -54,7 +70,7 @@ final class KasetWidgetBridge {
     }
 
     private var routesToBandcamp: Bool {
-        self.arbiter?.activeSource == .bandcamp && BandcampPlayerService.shared.currentTrack != nil
+        self.arbiter?.activeSource == .bandcamp && self.bandcampTrack() != nil
     }
 
     private var likeSource: AppSource? {
@@ -78,14 +94,14 @@ final class KasetWidgetBridge {
     }
 
     func makeSnapshot() -> KasetWidgetSnapshot? {
-        if self.routesToBandcamp, let track = BandcampPlayerService.shared.currentTrack {
+        if self.routesToBandcamp, let track = self.bandcampTrack() {
             let bandcamp = BandcampPlayerService.shared
             return KasetWidgetSnapshot(
                 source: .bandcamp,
                 title: track.title,
                 subtitle: [track.artist, track.albumTitle].compactMap(\.self).joined(separator: " — "),
                 isPlaying: bandcamp.isPlaying,
-                isLiked: DiggingLikeController.shared.isBandcampLiked(track),
+                isLiked: self.likeController.isBandcampLiked(track),
                 isSubscribed: nil,
                 canSubscribe: false,
                 volume: bandcamp.volume,
@@ -103,7 +119,7 @@ final class KasetWidgetBridge {
                 title: video.title,
                 subtitle: video.channelName,
                 isPlaying: youtube.isPlaying,
-                isLiked: DiggingLikeController.shared.isYouTubeLiked(
+                isLiked: self.likeController.isYouTubeLiked(
                     youtubePlayer: youtube,
                     hasPersonalAccount: self.playerService?.canPerformAccountMutation ?? false
                 ),
@@ -123,7 +139,7 @@ final class KasetWidgetBridge {
             title: track.title,
             subtitle: artists.isEmpty ? nil : artists.joined(separator: ", "),
             isPlaying: player.isPlaying,
-            isLiked: DiggingLikeController.shared.isMusicLiked(playerService: player),
+            isLiked: self.likeController.isMusicLiked(playerService: player),
             isSubscribed: channel?.isSubscribed,
             canSubscribe: channel != nil || track.artists.contains { $0.publicChannelId != nil },
             volume: player.volume,
@@ -226,6 +242,10 @@ final class KasetWidgetBridge {
         }
     }
 
+    func toggleLike() async {
+        await self.likeController.toggleNowPlaying(self.likeSource)?.value
+    }
+
     func perform(_ action: KasetWidgetAction) async {
         self.logger.info("Widget action: \(action.rawValue)")
         switch action {
@@ -236,7 +256,7 @@ final class KasetWidgetBridge {
         case .previous:
             try? AppIntentsBridge.shared.sendTransportCommand(.trackNavigation(direction: .backward))
         case .toggleLike:
-            await DiggingLikeController.shared.toggleNowPlaying(self.likeSource)?.value
+            await self.toggleLike()
         case .toggleSubscribe:
             await self.toggleSubscription()
         case .volumeUp:
