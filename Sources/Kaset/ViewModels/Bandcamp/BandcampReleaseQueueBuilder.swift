@@ -25,6 +25,8 @@ final class BandcampReleaseQueueBuilder {
 
     @ObservationIgnored private var cache: [URL: BandcampAlbum] = [:]
     @ObservationIgnored private var runID = 0
+    @ObservationIgnored private var runOrder: BandcampReleaseOrder = .newest
+    @ObservationIgnored private var runVinylOnly = false
     @ObservationIgnored private let player: BandcampPlayerService
     @ObservationIgnored private let fetch: Fetch
     @ObservationIgnored private let waitForRoom: @MainActor () async -> Void
@@ -50,9 +52,7 @@ final class BandcampReleaseQueueBuilder {
         if let cached = DigBandcampAlbumCache.shared.cachedAlbum(for: url) {
             return cached
         }
-        let album = try? await BandcampRequestLimiter.$isInteractive.withValue(interactive) {
-            try await BandcampClient.shared.album(at: url, interactive: interactive)
-        }
+        let album = try? await BandcampClient.shared.album(at: url, interactive: interactive)
         if let album {
             DigBandcampAlbumCache.shared.remember(album)
         }
@@ -77,7 +77,9 @@ final class BandcampReleaseQueueBuilder {
     func playAll(_ releases: [BandcampItem]) async {
         self.runID += 1
         let runID = self.runID
-        let targets = Self.preordered(Array(releases.filter(\.kind.isRelease).prefix(Self.maxReleases)), by: self.order)
+        self.runOrder = self.order
+        self.runVinylOnly = self.vinylOnly
+        let targets = Self.preordered(Array(releases.filter(\.kind.isRelease).prefix(Self.maxReleases)), by: self.runOrder)
         guard !targets.isEmpty else {
             self.state = .empty
             return
@@ -99,21 +101,32 @@ final class BandcampReleaseQueueBuilder {
         var next = 0
         var failures = 0
         while next < targets.count {
-            let item = targets[next]
-            next += 1
-            let album = await self.album(for: item.url, interactive: true)
+            let start = next
+            let count = start == 0 ? 1 : min(Self.batchSize, targets.count - start)
+            next = start + count
+            let interactive = start == 0
+            let tasks = (start ..< next).map { position in
+                (position: position, task: Task { await self.album(for: targets[position].url, interactive: interactive) })
+            }
+            var loaded: [(position: Int, album: BandcampAlbum?)] = []
+            for entry in tasks {
+                let album = await entry.task.value
+                loaded.append((entry.position, album))
+            }
             guard runID == self.runID else { return nil }
             self.state = .loading(done: next, total: targets.count)
-            guard let album else {
-                failures += 1
-                continue
+            for entry in loaded {
+                guard let album = entry.album else {
+                    failures += 1
+                    continue
+                }
+                let tracks = self.tracks(of: [(entry.position, album)])
+                guard !tracks.isEmpty else { continue }
+                HapticService.playback()
+                self.player.play(tracks)
+                self.queuedTrackCount = self.player.queue.count
+                return entry.position + 1
             }
-            let tracks = self.tracks(of: [(next - 1, album)])
-            guard !tracks.isEmpty else { continue }
-            HapticService.playback()
-            self.player.play(tracks)
-            self.queuedTrackCount = self.player.queue.count
-            return next
         }
         self.state = failures == targets.count
             ? .failed(String(localized: "Bandcamp did not answer. Try again in a moment."))
@@ -142,7 +155,7 @@ final class BandcampReleaseQueueBuilder {
                 }
             }
             guard runID == self.runID, self.player.queueID == queueID else { return }
-            for album in BandcampReleaseQueue.ordered(loaded, by: self.order, vinylOnly: self.vinylOnly) {
+            for album in BandcampReleaseQueue.ordered(loaded, by: self.runOrder, vinylOnly: self.runVinylOnly) {
                 let before = self.player.queue.count
                 self.player.append(BandcampReleaseQueue.tracks(of: [album]))
                 if self.player.queue.count > before {
@@ -160,7 +173,7 @@ final class BandcampReleaseQueueBuilder {
     }
 
     private func tracks(of albums: [(position: Int, album: BandcampAlbum)]) -> [BandcampTrack] {
-        BandcampReleaseQueue.tracks(of: BandcampReleaseQueue.ordered(albums, by: self.order, vinylOnly: self.vinylOnly))
+        BandcampReleaseQueue.tracks(of: BandcampReleaseQueue.ordered(albums, by: self.runOrder, vinylOnly: self.runVinylOnly))
     }
 
     private func releasesAhead(_ starts: [Int]) -> Int {
@@ -172,7 +185,9 @@ final class BandcampReleaseQueueBuilder {
         if let cached = self.cache[url] {
             return cached
         }
-        let album = await self.fetch(url, interactive)
+        let album = await BandcampRequestLimiter.$isInteractive.withValue(interactive) {
+            await self.fetch(url, interactive)
+        }
         if let album {
             self.cache[url] = album
         }

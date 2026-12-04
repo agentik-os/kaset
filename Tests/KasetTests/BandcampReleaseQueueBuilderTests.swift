@@ -13,7 +13,7 @@ struct BandcampReleaseQueueBuilderTests {
         BandcampItem(id: "synthetic-\(index)", kind: .album, title: "Synthetic Release \(index)", url: self.releaseURL(index))
     }
 
-    private static func album(_ index: Int, streamable: Bool = true) -> BandcampAlbum {
+    private static func album(_ index: Int, streamable: Bool = true, vinyl: Bool = false) -> BandcampAlbum {
         let url = Self.releaseURL(index)
         let stream = BandcampStreamURLCacheTests.syntheticStreamURL(
             trackID: "\(index)",
@@ -25,19 +25,30 @@ struct BandcampReleaseQueueBuilderTests {
         )
         return BandcampAlbum(
             title: "Synthetic Release \(index)", artist: "Synthetic Artist", url: url, artURL: nil, releaseDate: nil,
-            about: nil, tags: [], tracks: [track], packages: [], bandURL: nil, digitalPriceText: nil
+            about: nil, tags: [], tracks: [track], packages: vinyl ? [Self.vinylPackage(index)] : [], bandURL: nil,
+            digitalPriceText: nil
+        )
+    }
+
+    private static func vinylPackage(_ index: Int) -> BandcampPackage {
+        BandcampPackage(
+            id: "synthetic-package-\(index)", typeID: nil, typeName: "Vinyl LP", title: "Synthetic LP \(index)",
+            price: nil, currency: nil, isSoldOut: false
         )
     }
 
     @MainActor
     private final class Fetcher {
         var calls: [(url: URL, interactive: Bool)] = []
+        var laneAtCall: [Bool] = []
         var gate: AsyncGate?
         var unstreamable: Set<Int> = []
         var failing: Set<Int> = []
+        var vinyl: Set<Int> = []
 
         func fetch(_ url: URL, interactive: Bool) async -> BandcampAlbum? {
             self.calls.append((url, interactive))
+            self.laneAtCall.append(BandcampRequestLimiter.isInteractive)
             guard let index = Int(url.lastPathComponent.replacingOccurrences(of: "synthetic-release-", with: "")) else { return nil }
             if !interactive, let gate {
                 await gate.wait()
@@ -45,7 +56,9 @@ struct BandcampReleaseQueueBuilderTests {
             if self.failing.contains(index) {
                 return nil
             }
-            return BandcampReleaseQueueBuilderTests.album(index, streamable: !self.unstreamable.contains(index))
+            return BandcampReleaseQueueBuilderTests.album(
+                index, streamable: !self.unstreamable.contains(index), vinyl: self.vinyl.contains(index)
+            )
         }
     }
 
@@ -91,7 +104,7 @@ struct BandcampReleaseQueueBuilderTests {
         #expect(player.currentIndex == 0)
     }
 
-    @Test("A first release without a stream is skipped interactively until one plays")
+    @Test("A first release without a stream is skipped; only the first fetch is interactive")
     func skipsUnstreamableFirstRelease() async {
         let fetcher = Fetcher()
         fetcher.unstreamable = [0]
@@ -100,8 +113,71 @@ struct BandcampReleaseQueueBuilderTests {
         let builder = harness.builder
         let player = harness.player
         await builder.playAll((0 ..< 4).map(Self.item))
-        #expect(Array(fetcher.calls.prefix(3).map(\.interactive)) == [true, true, true])
+        #expect(fetcher.calls.first?.interactive == true)
+        #expect(fetcher.calls.dropFirst().allSatisfy { !$0.interactive })
         #expect(player.queue.map(\.id) == ["synthetic-track-2", "synthetic-track-3"])
+    }
+
+    @Test("With vinyl only, the search for a first vinyl release runs in the normal lane after the first fetch")
+    func vinylSearchIsNotInteractive() async {
+        let fetcher = Fetcher()
+        fetcher.vinyl = [9, 11]
+        let harness = self.makeBuilder(fetcher)
+        let builder = harness.builder
+        let player = harness.player
+        builder.vinylOnly = true
+        await builder.playAll((0 ..< 12).map(Self.item))
+        #expect(fetcher.calls.count(where: \.interactive) == 1)
+        #expect(fetcher.calls.first?.interactive == true)
+        #expect(fetcher.laneAtCall.count(where: { $0 }) == 1)
+        #expect(player.queue.map(\.id) == ["synthetic-track-9", "synthetic-track-11"])
+    }
+
+    @Test("The limiter lane seen by the fetch is interactive for the first release only")
+    func laneSeenByFetch() async {
+        let fetcher = Fetcher()
+        let harness = self.makeBuilder(fetcher)
+        await harness.builder.playAll((0 ..< 5).map(Self.item))
+        #expect(fetcher.laneAtCall == [true, false, false, false, false])
+    }
+
+    @Test("Cancel during the fill stops appending")
+    func cancelStopsFill() async {
+        let fetcher = Fetcher()
+        let gate = AsyncGate()
+        fetcher.gate = gate
+        let harness = self.makeBuilder(fetcher)
+        let builder = harness.builder
+        let player = harness.player
+        let run = Task { await builder.playAll((0 ..< 5).map(Self.item)) }
+        for _ in 0 ..< 200 where !builder.isFilling {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(builder.isFilling)
+        builder.cancel()
+        #expect(builder.isFilling == false)
+        await gate.open()
+        await run.value
+        #expect(player.queue.map(\.id) == ["synthetic-track-0"])
+    }
+
+    @Test("Order and vinyl only are fixed for a run")
+    func settingsFrozenPerRun() async {
+        let fetcher = Fetcher()
+        let gate = AsyncGate()
+        fetcher.gate = gate
+        let harness = self.makeBuilder(fetcher)
+        let builder = harness.builder
+        let player = harness.player
+        let run = Task { await builder.playAll((0 ..< 4).map(Self.item)) }
+        for _ in 0 ..< 200 where !builder.isFilling {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        builder.vinylOnly = true
+        builder.order = .titleDescending
+        await gate.open()
+        await run.value
+        #expect(player.queue.map(\.id) == (0 ..< 4).map { "synthetic-track-\($0)" })
     }
 
     @Test("When every release fails, Play all reports that Bandcamp did not answer")
