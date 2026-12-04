@@ -174,4 +174,81 @@ struct BandcampRequestLimiterTests {
         let peak = await limiter.peakActive
         #expect(peak == 1)
     }
+
+    @Test("An interactive request skips a background pause and is not retried on 429")
+    func interactiveSkipsPause() async throws {
+        let attempts = Counter()
+        let sleeps = Sleeps()
+        let limiter = BandcampRequestLimiter(sleep: { sleeps.record($0) })
+        _ = try await limiter.perform(status: { $0 }, { 429 })
+        #expect(await limiter.isPaused)
+        let before = sleeps.durations.withLock { $0.count }
+        let status = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+            try await limiter.perform(status: { $0 }, {
+                attempts.next() == 1 ? 429 : 200
+            })
+        }
+        #expect(status == 429)
+        #expect(attempts.value.withLock { $0 } == 1)
+        #expect(sleeps.durations.withLock { $0.count } == before)
+    }
+
+    @Test("An interactive request gets the reserved slot when the pool is full")
+    func interactiveReservedSlot() async throws {
+        let limiter = BandcampRequestLimiter(sleep: { _ in })
+        let gate = AsyncGate()
+        let blockers = (0 ..< 3).map { _ in
+            Task {
+                try await limiter.perform(status: { _ in 200 }, {
+                    await gate.wait()
+                    return 0
+                })
+            }
+        }
+        for _ in 0 ..< 100 where await limiter.peakActive < 3 {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let value = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+            try await limiter.perform(status: { _ in 200 }, { 7 })
+        }
+        #expect(value == 7)
+        #expect(await limiter.peakActive == 4)
+        await gate.open()
+        for blocker in blockers {
+            _ = try await blocker.value
+        }
+    }
+
+    @Test("Background requests wait while a user request is pending")
+    func backgroundPausesForInteractive() async throws {
+        let limiter = BandcampRequestLimiter(sleep: { _ in })
+        let gate = AsyncGate()
+        let order = Mutex<[String]>([])
+        let interactive = Task {
+            try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+                try await limiter.perform(status: { _ in 200 }, {
+                    await gate.wait()
+                    order.withLock { $0.append("interactive") }
+                    return 0
+                })
+            }
+        }
+        for _ in 0 ..< 100 where await limiter.interactiveDemand == 0 {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let background = Task {
+            try await BandcampRequestLimiter.$isBackground.withValue(true) {
+                try await limiter.perform(status: { _ in 200 }, {
+                    order.withLock { $0.append("background") }
+                    return 0
+                })
+            }
+        }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(order.withLock { $0 }.isEmpty)
+        await gate.open()
+        _ = try await interactive.value
+        _ = try await background.value
+        #expect(order.withLock { $0 } == ["interactive", "background"])
+    }
 }
