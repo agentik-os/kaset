@@ -309,7 +309,7 @@ struct DiggerToolboxDiggingTests {
             "current": ["title": "Mango Drive (Dub)", "id": 77, "type": "track", "band_id": 5],
             "trackinfo": [["title": "Mango Drive (Dub)", "track_id": 77, "duration": 412.5]],
         ]
-        let json = try String(bytes: JSONSerialization.data(withJSONObject: tralbum), encoding: .utf8) ?? ""
+        let json = try (String(bytes: JSONSerialization.data(withJSONObject: tralbum), encoding: .utf8) ?? "")
             .replacingOccurrences(of: "\"", with: "&quot;")
         let html = #"<span class="fromAlbum">Showcase</span><div data-tralbum=""# + json + #""></div>"#
         let url = try #require(URL(string: "https://rhythmandsound.bandcamp.com/track/mango-drive-dub"))
