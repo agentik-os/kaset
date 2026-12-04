@@ -11,6 +11,8 @@ struct BandcampInfluenceView: View {
             } else if self.account.state == .unknown {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let reason = self.account.unreachableReason {
+                BandcampUnreachableView(reason: reason)
             } else {
                 ContentUnavailableView {
                     Label(String(localized: "Influence"), systemImage: BandcampSection.influence.icon)

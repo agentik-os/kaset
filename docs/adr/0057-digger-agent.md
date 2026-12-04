@@ -71,9 +71,10 @@ Grok Bot only takes remote MCP connector URLs and does not support stdio servers
 - There are deliberately no tools to buy, follow, remove from a wishlist, delete or edit playlists, or post. "Buy" and "Open seller page" only open the seller's page in the browser.
 - `bandcamp_wishlist_add` is the only mutating tool, and it is confirmation-gated:
   - signed out → `not_signed_in`, with no alert and no request;
+  - Bandcamp unreachable when the account is restored → `unreachable` with the reason, with no alert and no request;
   - the release page is fetched, and if it is already wishlisted → `already_wishlisted`, with no request;
   - otherwise Kaset activates and shows an alert ("Add to your Bandcamp wishlist?", with Cancel as the default button). Cancel → `declined`;
-  - only after "Add to Wishlist" does it call `BandcampAccount.toggleWishlist`, after checking the state again, so the toggle can only add.
+  - only after "Add to Wishlist" does it call `BandcampAccount.setWishlisted(true, album:)`, after checking the state again; the call names the wanted state, so it can only add.
 
   There is no setting to skip the alert. Alerts are serialized, so two requests never stack.
 - Bandcamp URLs must be `https` on `bandcamp.com` or a `*.bandcamp.com` subdomain, with no credentials or port. Query and fragment are stripped. Labels on their own domain are rejected with `not_bandcamp_url`. Accepting custom domains after a page-fingerprint GET was considered and deferred: it adds a request to every call and lets an agent point Kaset at any host.

@@ -10,6 +10,7 @@ struct DiggerToolboxTests {
         let log = DiggerActivityLog()
         let toolbox = DiggerToolbox(log: log)
         toolbox.isBandcampSignedIn = { false }
+        toolbox.bandcampUnreachableReason = { nil }
         toolbox.waitForBandcampAccount = {}
         toolbox.recordWishlistFind = { _ in }
         toolbox.confirmWishlist = { _, _, _ in
@@ -201,6 +202,21 @@ struct DiggerToolboxTests {
         #expect(result["status"] == "not_signed_in")
         let reply = try DiggerToolEnvelope(jsonString: envelope.jsonString)
         #expect(reply == envelope)
+    }
+
+    @Test("A wishlist request while Bandcamp is unreachable returns the reason without an alert or a request")
+    func wishlistUnreachable() async throws {
+        let (toolbox, _) = self.makeToolbox()
+        toolbox.bandcampUnreachableReason = { "synthetic HTTP 429" }
+        let envelope = await toolbox.execute(
+            tool: "bandcamp_wishlist_add",
+            argumentsJSON: #"{"url":"https://x.bandcamp.com/album/y"}"#,
+            origin: .external(client: "claude")
+        )
+        #expect(envelope.ok)
+        let result = try #require(envelope.result)
+        #expect(result["status"] == "unreachable")
+        #expect(result["message"]?.stringValue?.contains("synthetic HTTP 429") == true)
     }
 
     @Test("Music tools respect a missing player")

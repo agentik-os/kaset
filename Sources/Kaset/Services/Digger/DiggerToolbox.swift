@@ -15,6 +15,8 @@ final class DiggerToolbox {
 
     var isBandcampSignedIn: @MainActor () -> Bool = { BandcampAccount.shared.isSignedIn }
 
+    var bandcampUnreachableReason: @MainActor () -> String? = { BandcampAccount.shared.unreachableReason }
+
     var waitForBandcampAccount: @MainActor () async -> Void = { await BandcampAccount.shared.waitUntilReady() }
 
     var recordWishlistFind: @MainActor (BandcampAlbum) -> Void = {
@@ -28,8 +30,7 @@ final class DiggerToolbox {
     var isBandcampWishlisted: @MainActor (BandcampAlbum) -> Bool = { BandcampAccount.shared.isWishlisted($0) }
 
     var addToBandcampWishlist: @MainActor (BandcampAlbum) async throws -> Void = { album in
-        guard !BandcampAccount.shared.isWishlisted(album) else { return }
-        try await BandcampAccount.shared.toggleWishlist(album)
+        try await BandcampAccount.shared.setWishlisted(true, album: album)
     }
 
     private let logger = DiagnosticsLogger.scripting
@@ -254,6 +255,13 @@ final class DiggerToolbox {
 
     private func wishlistAdd(_ url: URL, origin: DiggerOrigin) async throws -> DiggerActionResult {
         await self.waitForBandcampAccount()
+        if let reason = self.bandcampUnreachableReason() {
+            return DiggerActionResult(
+                status: DiggerActionResult.WishlistStatus.unreachable,
+                message: "Bandcamp is unreachable: \(reason)",
+                url: url.absoluteString
+            )
+        }
         guard self.isBandcampSignedIn() else {
             return DiggerActionResult(
                 status: DiggerActionResult.WishlistStatus.notSignedIn,

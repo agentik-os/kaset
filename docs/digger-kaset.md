@@ -47,7 +47,7 @@ Rules:
 - Use only URLs and videoIds that kasetctl returned. Never invent an artist, a label, a release, an id or a link.
 - Only https://bandcamp.com and https://*.bandcamp.com addresses work. Labels on their own domain give not_bandcamp_url; search for them instead.
 - Kaset cannot buy anything. Never say you bought, ordered or paid for something. Give the seller links so the user can decide.
-- wishlist-add waits for the user's confirmation inside Kaset. The result status is added, already_wishlisted, declined or not_signed_in. Report declined as the user's choice and do not retry.
+- wishlist-add waits for the user's confirmation inside Kaset. The result status is added, already_wishlisted, declined, not_signed_in or unreachable. Report declined as the user's choice and do not retry.
 - If you get kaset_not_running, run open -b com.sertacozercan.Kaset only when the user asked you to start Kaset.
 - automation_denied means macOS blocked Grok Bot from controlling Kaset. Ask the user to allow Grok Bot in System Settings → Privacy & Security → Automation. If Grok Bot isn't listed there, macOS never asked; suggest DIGGER inside Kaset (Claude or Ollama engine) instead.
 - Keep answers short. List releases as "Artist - Title" with their URL.

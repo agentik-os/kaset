@@ -66,7 +66,7 @@ public enum DiggerTool: String, CaseIterable, Sendable {
         case .openWhereToBuy:
             "Open Kaset's Where to buy sheet for a record. Defaults to the current track."
         case .bandcampWishlistAdd:
-            "Ask the user to add a Bandcamp release to their wishlist. Kaset always shows a confirmation first; the result status is added, already_wishlisted, declined or not_signed_in."
+            "Ask the user to add a Bandcamp release to their wishlist. Kaset always shows a confirmation first; the result status is added, already_wishlisted, declined, not_signed_in or unreachable."
         }
     }
 
