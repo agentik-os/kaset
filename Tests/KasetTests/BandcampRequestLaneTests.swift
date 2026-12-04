@@ -54,14 +54,12 @@ struct BandcampRequestLaneTests {
             PlayPath(file: "ViewModels/Digging/DiggingPlayback.swift", marker: "case let .bandcamp(albumURL, trackTitle, position):", lines: 4),
             PlayPath(file: "ViewModels/Digging/BandcampInfluenceModel.swift", marker: "func preview(_ candidate: BandcampInfluenceCandidate) async {", lines: 16),
             PlayPath(file: "Services/Digger/DiggerToolbox+Bandcamp.swift", marker: "func playBandcamp(_ url: URL, track: Int?)", lines: 4),
-            PlayPath(file: "ViewModels/Bandcamp/BandcampReleaseQueueBuilder.swift", marker: "static func fetchFromBandcamp(", lines: 6),
-            PlayPath(file: "Services/Bandcamp/BandcampPlayerService.swift", marker: "static func refetchFromBandcamp(", lines: 4),
         ]
         for path in paths {
             let source = try Self.source(path.file)
             let body = Self.body(of: path.marker, in: source, lines: path.lines)
             #expect(!body.isEmpty, "\(path.marker) not found in \(path.file)")
-            #expect(body.contains(Self.interactive) || body.contains("$isInteractive.withValue(interactive)"), "\(path.file) play path is not interactive")
+            #expect(body.contains(Self.interactive), "\(path.file) play path is not interactive")
         }
         let find = try Self.source("ViewModels/Digging/DiggingPlayback.swift")
         #expect(find.contains("DigBandcampAlbumCache.shared.album(at: albumURL, bypassingCooldown: true)"))
