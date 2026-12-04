@@ -96,10 +96,7 @@ struct SceneSimilarCard: View {
     }
 
     private var route: SceneRoute {
-        switch self.item.kind {
-        case .artist: .artist(self.item.artistRef)
-        case .label: .label(self.item.labelRef)
-        }
+        SceneRoute(similar: self.item)
     }
 
     private func upcomingText(_ event: SceneEvent) -> String {

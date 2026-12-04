@@ -9,6 +9,26 @@ final class BandcampNavigator {
 
     private(set) var pendingRoute: BandcampRoute?
     private(set) var requestID = 0
+    private(set) var pendingSection: BandcampSection?
+    private(set) var sectionRequestID = 0
+
+    static func canOpenBandcamp(_ settings: SettingsManager = .shared) -> Bool {
+        settings.appExperience.enforcedSource == nil
+    }
+
+    @discardableResult
+    func openSection(_ section: BandcampSection, settings: SettingsManager = .shared) -> Bool {
+        guard Self.canOpenBandcamp(settings) else { return false }
+        self.pendingSection = section
+        self.sectionRequestID += 1
+        settings.appSource = .bandcamp
+        return settings.appSource == .bandcamp
+    }
+
+    func consumeSection() -> BandcampSection? {
+        defer { self.pendingSection = nil }
+        return self.pendingSection
+    }
 
     @discardableResult
     func open(_ url: URL) -> Bool {

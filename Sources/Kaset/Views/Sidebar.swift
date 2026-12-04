@@ -48,8 +48,15 @@ struct Sidebar: View {
             }
 
             DiggingSidebarSection(
-                isSelected: { self.currentSidebarSelection == .navigation(NavigationItem(digging: $0)) },
-                select: { self.selectNavigationItem(NavigationItem(digging: $0)) }
+                host: .music,
+                isSelected: { destination in
+                    NavigationItem(digging: destination).map { self.currentSidebarSelection == .navigation($0) } ?? false
+                },
+                select: { destination in
+                    if let item = NavigationItem(digging: destination) {
+                        self.selectNavigationItem(item)
+                    }
+                }
             )
 
             if self.hasPersonalAccount {
@@ -248,13 +255,20 @@ struct Sidebar: View {
 }
 
 extension NavigationItem {
-    init(digging destination: DiggingDestination) {
+    init?(digging destination: DiggingDestination) {
         switch destination {
         case .finds: self = .diggingFinds
         case .crates: self = .diggingCrates
         case .nights: self = .diggingNights
         case .scenes: self = .diggingScenes
+        case .versions: self = .diggingVersions
+        case .watchList: self = .diggingWatchList
+        case .influence, .communityPurchases, .communityWishlist: return nil
         }
+    }
+
+    var diggingDestination: DiggingDestination? {
+        DiggingDestination.allCases.first { NavigationItem(digging: $0) == self }
     }
 }
 

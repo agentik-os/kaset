@@ -1633,3 +1633,7 @@
 "%lld of %lld today" = "%lld of %lld today";
 "Act on its own" = "Act on its own";
 "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything." = "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything.";
+"Versions" = "Versions";
+"No versions to check yet" = "No versions to check yet";
+"Save tracks to Finds, then use Which record? to pin the exact pressing. Pinned and unchecked finds appear here." = "Save tracks to Finds, then use Which record? to pin the exact pressing. Pinned and unchecked finds appear here.";
+"Pinned records" = "Pinned records";

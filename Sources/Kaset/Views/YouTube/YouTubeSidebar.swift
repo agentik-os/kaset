@@ -21,8 +21,15 @@ struct YouTubeSidebar: View {
             }
 
             DiggingSidebarSection(
-                isSelected: { self.selection == YouTubeNavigationItem(digging: $0) },
-                select: { self.select(YouTubeNavigationItem(digging: $0)) }
+                host: .youtube,
+                isSelected: { destination in
+                    YouTubeNavigationItem(digging: destination).map { self.selection == $0 } ?? false
+                },
+                select: { destination in
+                    if let item = YouTubeNavigationItem(digging: destination) {
+                        self.select(item)
+                    }
+                }
             )
 
             if self.hasPersonalAccount {
@@ -70,13 +77,20 @@ struct YouTubeSidebar: View {
 }
 
 extension YouTubeNavigationItem {
-    init(digging destination: DiggingDestination) {
+    init?(digging destination: DiggingDestination) {
         switch destination {
         case .finds: self = .diggingFinds
         case .crates: self = .diggingCrates
         case .nights: self = .diggingNights
         case .scenes: self = .diggingScenes
+        case .versions: self = .diggingVersions
+        case .watchList: self = .diggingWatchList
+        case .influence, .communityPurchases, .communityWishlist: return nil
         }
+    }
+
+    var diggingDestination: DiggingDestination? {
+        DiggingDestination.allCases.first { YouTubeNavigationItem(digging: $0) == self }
     }
 }
 

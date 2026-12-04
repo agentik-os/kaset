@@ -144,14 +144,10 @@ struct YouTubeContentView: View {
             YouTubePlaylistsView(viewModel: self.store.playlists)
         case .history:
             YouTubeHistoryView(viewModel: self.store.history)
-        case .diggingFinds:
-            DiggingDestinationView(destination: .finds, host: .youtube)
-        case .diggingCrates:
-            DiggingDestinationView(destination: .crates, host: .youtube)
-        case .diggingNights:
-            DiggingDestinationView(destination: .nights, host: .youtube)
-        case .diggingScenes:
-            DiggingDestinationView(destination: .scenes, host: .youtube)
+        case .diggingFinds, .diggingCrates, .diggingNights, .diggingScenes, .diggingVersions, .diggingWatchList:
+            if let destination = item.diggingDestination {
+                DiggingDestinationView(destination: destination, host: .youtube)
+            }
         }
     }
 }
@@ -170,6 +166,8 @@ enum YouTubeNavigationItem: String, Hashable, CaseIterable, Identifiable {
     case diggingCrates = "Digging Crates"
     case diggingNights = "Digging Next Nights"
     case diggingScenes = "Digging Scenes"
+    case diggingVersions = "Digging Versions"
+    case diggingWatchList = "Digging Watch List"
 
     var id: String {
         rawValue
@@ -203,6 +201,10 @@ enum YouTubeNavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.nights.displayName
         case .diggingScenes:
             DiggingDestination.scenes.displayName
+        case .diggingVersions:
+            DiggingDestination.versions.displayName
+        case .diggingWatchList:
+            DiggingDestination.watchList.displayName
         }
     }
 
@@ -234,12 +236,17 @@ enum YouTubeNavigationItem: String, Hashable, CaseIterable, Identifiable {
             DiggingDestination.nights.icon
         case .diggingScenes:
             DiggingDestination.scenes.icon
+        case .diggingVersions:
+            DiggingDestination.versions.icon
+        case .diggingWatchList:
+            DiggingDestination.watchList.icon
         }
     }
 
     var requiresSignIn: Bool {
         switch self {
-        case .home, .search, .explore, .shorts, .diggingFinds, .diggingCrates, .diggingNights, .diggingScenes:
+        case .home, .search, .explore, .shorts, .diggingFinds, .diggingCrates, .diggingNights, .diggingScenes, .diggingVersions,
+             .diggingWatchList:
             false
         case .subscriptions, .likedVideos, .watchLater, .playlists, .history:
             true

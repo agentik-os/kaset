@@ -1634,3 +1634,7 @@
 "%lld of %lld today" = "%lld sur %lld aujourd’hui";
 "Act on its own" = "Agir tout seul";
 "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything." = "Désactivé par défaut : Kaset demande avant chaque j’aime, ajout à la liste d’envies et abonnement. Une fois activé, DIGGER agit sans demander dans ces limites quotidiennes et Kaset affiche une notification Annuler. Au-delà d’une limite, et pour les appels kasetctl ou AppleScript, Kaset demande toujours. DIGGER n’achète jamais rien.";
+"Versions" = "Versions";
+"No versions to check yet" = "Aucune version à vérifier pour l’instant";
+"Save tracks to Finds, then use Which record? to pin the exact pressing. Pinned and unchecked finds appear here." = "Enregistrez des morceaux dans Trouvailles, puis utilisez Quel disque ? pour épingler le pressage exact. Les trouvailles épinglées et non vérifiées apparaissent ici.";
+"Pinned records" = "Disques épinglés";

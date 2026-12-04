@@ -8,6 +8,15 @@ enum SceneRoute: Hashable {
     case label(SceneLabelRef)
 }
 
+extension SceneRoute {
+    init(similar item: SceneSimilarItem) {
+        switch item.kind {
+        case .artist: self = .artist(item.artistRef)
+        case .label: self = .label(item.labelRef)
+        }
+    }
+}
+
 extension EnvironmentValues {
     @Entry var sceneHost: DiggingHost = .music
 }
