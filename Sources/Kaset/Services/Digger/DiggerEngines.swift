@@ -179,7 +179,7 @@ final class ClaudeDiggerEngine: DiggerEngine {
 
     private func map(_ event: DiggerHelperEvent) -> DiggerEngineEvent? {
         switch event {
-        case .started:
+        case .started, .session:
             self.sessionStarted = true
             return nil
         case let .text(text):
@@ -212,6 +212,105 @@ final class ClaudeDiggerEngine: DiggerEngine {
         self.cancel()
         self.sessionID = UUID()
         self.sessionStarted = false
+    }
+}
+
+@MainActor
+final class CodexDiggerEngine: DiggerEngine {
+    typealias ChatStarter = @MainActor (DiggerHelperChat) -> AsyncThrowingStream<DiggerHelperEvent, any Error>
+
+    private let startChat: ChatStarter
+    private let cancelChat: @MainActor (String) -> Void
+    private let model: @MainActor () -> String
+    private(set) var threadID: String?
+    private var activeChatID: String?
+
+    convenience init(connection: DiggerHelperConnection = .shared, settings: DiggerSettings = .shared) {
+        self.init(
+            startChat: { connection.chat($0) },
+            cancelChat: { connection.cancel(chatID: $0) },
+            model: { settings.codexModel }
+        )
+    }
+
+    init(
+        startChat: @escaping ChatStarter,
+        cancelChat: @escaping @MainActor (String) -> Void,
+        model: @escaping @MainActor () -> String
+    ) {
+        self.startChat = startChat
+        self.cancelChat = cancelChat
+        self.model = model
+    }
+
+    func send(_ text: String, context: String) -> AsyncThrowingStream<DiggerEngineEvent, any Error> {
+        let chatID = UUID().uuidString
+        self.activeChatID = chatID
+        let model = self.model().trimmingCharacters(in: .whitespacesAndNewlines)
+        let chat = DiggerHelperChat(
+            id: chatID,
+            sessionID: self.threadID ?? UUID().uuidString.lowercased(),
+            resume: self.threadID != nil,
+            prompt: text,
+            context: context,
+            engine: .codex,
+            codexModel: model.isEmpty ? nil : model
+        )
+        let events = self.startChat(chat)
+        let (stream, continuation) = AsyncThrowingStream<DiggerEngineEvent, any Error>.makeStream()
+        let task = Task { @MainActor in
+            do {
+                for try await event in events {
+                    if let mapped = self.map(event) {
+                        continuation.yield(mapped)
+                    }
+                }
+                continuation.finish()
+            } catch {
+                continuation.finish(throwing: error)
+            }
+            if self.activeChatID == chatID {
+                self.activeChatID = nil
+            }
+        }
+        continuation.onTermination = { _ in
+            task.cancel()
+        }
+        return stream
+    }
+
+    private func map(_ event: DiggerHelperEvent) -> DiggerEngineEvent? {
+        switch event {
+        case let .session(id):
+            if UUID(uuidString: id) != nil {
+                self.threadID = id
+            }
+            return nil
+        case .started, .toolCall, .toolResult:
+            return nil
+        case let .text(text):
+            return .text(text)
+        case let .permissionDenied(_, command):
+            let shown = command ?? "?"
+            return .notice(String(localized: "Blocked a command outside kasetctl: \(shown)"))
+        case let .done(isError, result):
+            return isError ? .error(result ?? String(localized: "Codex stopped with an error.")) : nil
+        case let .error(code, message):
+            if code == DiggerHelperErrorCode.codexNotSubscription {
+                return .error(String(localized: "Codex isn't signed in with a ChatGPT plan."))
+            }
+            return code == DiggerHelperErrorCode.cancelled ? nil : .error(message)
+        }
+    }
+
+    func cancel() {
+        guard let chatID = self.activeChatID else { return }
+        self.cancelChat(chatID)
+    }
+
+    func reset() {
+        self.cancel()
+        self.threadID = nil
     }
 }
 

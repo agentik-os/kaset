@@ -22,6 +22,14 @@ struct DiggerHelperProtocolTests {
             .status(id: "s1"),
             .chat(DiggerHelperChat(id: "c1", sessionID: "00000000-0000-0000-0000-000000000000", resume: false, prompt: "dig", context: "ctx", model: .sonnet)),
             .chat(DiggerHelperChat(id: "c2", sessionID: "00000000-0000-0000-0000-000000000000", resume: true, prompt: "more")),
+            .chat(DiggerHelperChat(
+                id: "c3",
+                sessionID: "01a23d97-cc13-7072-b2c1-dbf961f825a0",
+                resume: true,
+                prompt: "more",
+                engine: .codex,
+                codexModel: "gpt-6"
+            )),
             .cancel(id: "c1"),
         ]
         for message in messages {
@@ -33,6 +41,7 @@ struct DiggerHelperProtocolTests {
     func serverRoundTrip() throws {
         let events: [DiggerHelperEvent] = [
             .started,
+            .session("01a23d97-cc13-7072-b2c1-dbf961f825a0"),
             .text("hi"),
             .toolCall(toolUseID: "t", command: "kasetctl now-playing"),
             .toolResult(toolUseID: "t", output: "{}", isError: false),
@@ -45,11 +54,31 @@ struct DiggerHelperProtocolTests {
             .hello(ok: true, helperVersion: "1.0"),
             .error(code: DiggerHelperErrorCode.unauthorized, message: nil),
             .status(DiggerHelperStatus(id: "s1", claudePath: "/usr/local/bin/claude", claudeVersion: "2.1.335", loggedIn: true, subscription: true, subscriptionType: "max", kasetctlPath: "/x/kasetctl", bundleID: "com.sertacozercan.Kaset")),
+            .status(DiggerHelperStatus(
+                id: "s2",
+                loggedIn: false,
+                subscription: false,
+                codexPath: "/opt/homebrew/bin/codex",
+                codexVersion: "0.173.0",
+                codexSubscription: true
+            )),
         ]
         messages += events.map { DiggerHelperServerMessage.event(id: "c1", event: $0) }
         for message in messages {
             #expect(try self.roundTripServer(message) == message)
         }
+    }
+
+    @Test("A chat without an engine is a Claude chat")
+    func chatDefaultsToClaude() throws {
+        let line = #"{"v":1,"type":"chat","id":"c","sessionID":"00000000-0000-0000-0000-000000000000","prompt":"dig"}"#
+        let message = try DiggerHelperCodec.clientMessage(from: Data(line.utf8))
+        guard case let .chat(chat) = message else {
+            Issue.record("Expected a chat")
+            return
+        }
+        #expect(chat.engine == .claude)
+        #expect(chat.codexModel == nil)
     }
 
     @Test("Every message carries v 1 and a type")

@@ -6,6 +6,7 @@ public struct KasetctlInvocation: Hashable, Sendable {
         case listTools
         case status
         case help
+        case mcp
     }
 
     public var mode: Mode
@@ -48,7 +49,15 @@ public enum KasetctlArguments {
         "play", "open", "music-play", "queue",
         "pause", "resume", "toggle", "next", "previous",
         "where-to-buy", "wishlist-add",
+        "memory", "memory-save", "crate-suggest", "like",
+        "influence", "foryou", "chores", "mcp",
     ]
+
+    public static let transportVerbs: Set = ["mcp"]
+
+    public static var agentVerbs: [String] {
+        self.verbs.filter { !self.transportVerbs.contains($0) }
+    }
 
     public static let usage = """
     Usage: kasetctl <command> [options]
@@ -73,10 +82,20 @@ public enum KasetctlArguments {
       pause | resume | toggle | next | previous   Control playback
       where-to-buy [--artist A] [--title T]   Open the Where to buy sheet
       wishlist-add <url>                      Ask to add a release to the Bandcamp wishlist (Kaset asks the user first)
+      memory [<query...>] [--status S] [--use U] [--crate ID] [--limit N]   Search the digging memory (finds and crates)
+      memory-save (--now-playing | --url U | --video-id V | --find ID) [--artist A --title T --version X] --reason R --source S
+                                              Save a find, or add a DIGGER note to a find
+      crate-suggest (<crate-id> | --new NAME) <find-id...> --reason R --source S   Suggest finds for a crate
+      like                                    Ask to like what is playing (Kaset asks the user first)
+      influence [--section all|releases|influences] [--heard] [--refresh] [--limit N]   New releases and influences to follow
+      foryou [--refresh] [--limit N]          Bandcamp For you picks with reasons
+      chores <rank|dedup|tags|summary> [--scope memory|influence|foryou] [--goal G] [--query Q] [--engine auto|ollama|builtin] [--limit N]
+                                              Data chores, on the local Ollama model when it runs
+      mcp                                     Serve the tools over MCP on stdin and stdout
 
     Options:
       --bundle-id ID    Target a Kaset bundle (default: KASET_BUNDLE_ID, then the running Kaset)
       --pid N           Target a Kaset process
-      --timeout S       Seconds to wait for Kaset (default 60; 120 for vinyl and similar; 300 for wishlist-add)
+      --timeout S       Seconds to wait for Kaset (default 60; 120 for vinyl and similar; 180 for influence and foryou; 300 for wishlist-add, like and chores)
     """
 }

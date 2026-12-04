@@ -32,6 +32,7 @@ struct DiggerSettingsTabView: View {
 
             self.grokSection
             self.claudeSection
+            self.codexSection
             self.ollamaSection
         }
         .formStyle(.grouped)
@@ -162,6 +163,36 @@ struct DiggerSettingsTabView: View {
         }
     }
 
+    private var codexSection: some View {
+        Section {
+            if let status = self.helperStatus {
+                if status.codexPath == nil {
+                    Text(String(localized: "The Codex CLI isn't installed."))
+                        .foregroundStyle(.orange)
+                } else if status.codexSubscription {
+                    Label(
+                        [String(localized: "Signed in with ChatGPT"), status.codexVersion].compactMap(\.self).joined(separator: " · "),
+                        systemImage: "person.crop.circle.badge.checkmark"
+                    )
+                    .foregroundStyle(.green)
+                } else {
+                    Text(String(localized: "Codex isn't signed in with a ChatGPT plan."))
+                        .foregroundStyle(.orange)
+                }
+            } else {
+                Text(String(localized: "Install the helper above to use Codex."))
+                    .foregroundStyle(.secondary)
+            }
+            TextField(String(localized: "Model"), text: self.$settings.codexModel, prompt: Text(String(localized: "Default")))
+                .font(.system(.body, design: .monospaced))
+            Text(String(localized: "Uses your ChatGPT plan through the Codex CLI. Kaset turns off Codex's shell, web search, connectors and plugins, and stops a chat that reaches for any other tool. Kaset never uses an API key."))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        } header: {
+            Text(verbatim: "OpenAI (Codex)")
+        }
+    }
+
     private var ollamaSection: some View {
         Section {
             if let version = self.ollamaVersion {
@@ -183,6 +214,10 @@ struct DiggerSettingsTabView: View {
                     .controlSize(.small)
             }
             Text(String(localized: "Local models run on your Mac and stay private, but smaller models often pick the wrong tool or make things up. A 20B+ model with tool support works best."))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            Toggle(String(localized: "Run data chores on Ollama"), isOn: self.$settings.choresOnOllama)
+            Text(String(localized: "Ranking, duplicate checks, tag and list summaries run on the local model for every engine. When Ollama isn't running, Kaset uses simple built-in rules."))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         } header: {

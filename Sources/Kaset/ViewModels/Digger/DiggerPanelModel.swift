@@ -145,6 +145,16 @@ final class DiggerPanelModel {
             } catch {
                 self.status = DiggerEngineStatus(label: "Claude", level: service.status == .enabled ? .warning : .unavailable)
             }
+        case .codex:
+            let service = DiggerHelperService.shared
+            service.refresh()
+            do {
+                let helper = try await DiggerHelperConnection.shared.status()
+                let level: DiggerEngineStatus.Level = helper.codexSubscription ? .ready : .warning
+                self.status = DiggerEngineStatus(label: "OpenAI · Codex", level: helper.codexPath == nil ? .unavailable : level)
+            } catch {
+                self.status = DiggerEngineStatus(label: "OpenAI · Codex", level: service.status == .enabled ? .warning : .unavailable)
+            }
         case .ollama:
             let client = OllamaClient()
             do {
@@ -186,6 +196,7 @@ final class DiggerPanelModel {
         let engine: any DiggerEngine = switch kind {
         case .grok: GrokDiggerEngine()
         case .claude: ClaudeDiggerEngine()
+        case .codex: CodexDiggerEngine()
         case .ollama: OllamaDiggerEngine()
         }
         self.engines[kind] = engine
