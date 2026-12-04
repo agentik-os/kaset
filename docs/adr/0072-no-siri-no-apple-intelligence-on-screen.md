@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Agentik fork). First part of the AI provider work; the AI tab that replaces the Intelligence tab keeps its reserved number, ADR-0066.
+Accepted (Agentik fork). First part of the AI provider work; the AI tab that replaces the Intelligence tab is [ADR-0066](0066-ai-provider-tab.md).
 
 ## Context
 

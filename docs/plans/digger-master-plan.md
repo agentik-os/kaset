@@ -364,7 +364,7 @@ Every merge: rebase onto current main, renumber ADR (A3), run the full gate, cli
   1. Rebase onto main after C3; re-check the veto fix `50a2968` (artist names matched against track titles gave false positives: make it whole-word, artist-field only, with tests).
   2. Resolve WP0 conflicts with binding decisions: default engine (wave2: Grok Bot DIGGER; WP0: Ollama `qwen3.8:27b`) → Q22; French reports vs English rule → reports in English with a French option; background watch 4×/day (09/13/17/21) → off by default, setting; daily quotas 30/15/10/3 → keep as defaults, editable; free tracklist sources only; eval scenarios S1-S6 kept as the offline eval.
   3. Implement WP1-report's 8 WP2 pickups: toolbox wiring, executing Undo, mode switch, 6 new write tools, prompts/docs parity, opt-in guard routing, settings UI, offline eval runner.
-  4. Autonomy: write tools (auto-follow, auto-wishlist) stay behind the confirmation of ADR-0057 **until the user answers Q6**; reading and processing need no further question.
+  4. Autonomy: write tools (auto-follow, auto-wishlist) stay behind the confirmation of ADR-0057 **until the user answers Q6**; reading and processing need no further question. Q6 answered 2026-12-03: "Yes, within limits + Undo"; autonomy is on by default (F1, ADR-0064).
   5. WP3..WP11 scoped only after P0-7.
 - **Acceptance:** One `DiggerToolbox`, one policy service; `git grep` finds no second tool registry. Settings UI shows autonomy level, pause switch, quotas, veto list, audit export. Every write has Undo and an audit row.
 - **Tests:** branch tests (`AIDigger*Tests`, `AIDiggerPolicyServiceTests`), new `DiggerPolicyIntegrationTests` (every write tool goes through the policy), eval S1-S6 runner in CI (offline).

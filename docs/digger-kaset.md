@@ -118,7 +118,7 @@ Every engine gets the same tools. `kasetctl tools` prints them with their JSON s
 
 ### Acting on its own: like, wishlist and follow
 
-DIGGER may like, add to the Bandcamp wishlist and follow on Bandcamp without asking, within daily quotas you set in Settings → DIGGER → "Act on its own" (by default 30 likes, 15 wishlist adds and 10 follows a day). Each such write shows an Undo toast in Kaset. When a quota is used up, or when you turn "Let DIGGER like, wishlist and follow on its own" off, Kaset shows the confirmation alert instead, with Cancel as the default button. DIGGER never buys, never deletes and never posts as you.
+DIGGER may like, add to the Bandcamp wishlist and follow on Bandcamp without asking. This is on by default, within daily quotas you can lower in Settings → DIGGER → "Act on its own" (by default 30 likes, 15 wishlist adds, 10 follows and 3 playlists a day). Each such write shows an Undo toast in Kaset and an Undo button on its card in the DIGGER activity log. When a quota is used up, when you set it to 0, or when you choose "Ask first", Kaset shows the confirmation alert instead, with Cancel as the default button. DIGGER never buys, never deletes and never posts as you.
 
 ### Like
 
