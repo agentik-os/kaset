@@ -543,7 +543,7 @@ tell application "Kaset"
 end tell
 ```
 
-### App Intents (Shortcuts, Siri, Spotlight)
+### App Intents (Shortcuts, Spotlight)
 
 **Directory**: `Sources/Kaset/Services/AppIntents/` · Decision record: [ADR-0033](adr/0033-app-intents.md) · User docs: [shortcuts.md](shortcuts.md)
 
@@ -838,7 +838,7 @@ enum AccessibilityID {
 SwiftUI modifier to hide AI features when unavailable:
 
 ```swift
-.requiresIntelligence()  // Hides view if Apple Intelligence unavailable
+.requiresIntelligence()  // Hides view if the on-device AI model is unavailable or AI is turned off
 ```
 
 Checks `FoundationModelsService.shared.isAvailable` and applies opacity/disabled state.

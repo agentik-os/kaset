@@ -45,7 +45,7 @@
 ### macOS Integration
 
 - 🎛️ **System Integration** — Now Playing in Control Center, media key support, Dock menu controls
-- ✨ **Apple Intelligence** — On-device AI for natural language commands, lyrics explanations, and playlist refinement on macOS 26+
+- ✨ **AI features** — On-device AI for natural language commands, lyrics explanations, and playlist refinement on macOS 26+
 - ⌨️ **[Keyboard Shortcuts](docs/keyboard-shortcuts.md)** — Full keyboard control for playback, navigation, and more
 - 📳 **Haptic Feedback** — Tactile feedback on Force Touch trackpads for player controls and navigation
 - 📣 **Share** — Share songs, playlists, albums, and artists via the native macOS share sheet
@@ -56,13 +56,13 @@
 - 🧩 **[Extensions](docs/extensions.md)** — Load WebKit Web Extensions, including [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock)
 - 🌐 **[Open in Kaset](docs/browser-extension.md)** — Chrome and Safari extension that sends YouTube and YouTube Music videos from the browser to Kaset with a right-click or the toolbar button
 - 🔗 **[URL Scheme](docs/url-scheme.md)** — Open songs directly with `kaset://play?v=VIDEO_ID`; app-targeted YouTube watch and `youtu.be` links play in YouTube mode
-- ⚡️ **[Shortcuts, Siri & Spotlight](docs/shortcuts.md)** — Native actions to play music, playlists, and albums, control playback, and rate songs; Siri phrases; Library playlists and albums in Spotlight
+- ⚡️ **[Shortcuts & Spotlight](docs/shortcuts.md)** — Native actions to play music, playlists, and albums, control playback, and rate songs; Library playlists and albums in Spotlight
 - 🤖 **[AppleScript Support](docs/applescript.md)** — Automate playback with scripts, Raycast, Alfred, and Shortcuts
 
 ## Requirements
 
 - macOS 15.4 or later
-- Apple Intelligence features require macOS 26.0 or later
+- AI features require macOS 26.0 or later and the on-device AI model
 - [Google](https://accounts.google.com) account for YouTube Music and YouTube personalization
 
 ## Installation
