@@ -125,10 +125,16 @@ struct AISettingsView: View {
                 Text(String(localized: "Ollama is installed but not running. Open it, then press Refresh."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
-                Button(String(localized: "Open Ollama")) {
-                    NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/Applications/Ollama.app"), configuration: NSWorkspace.OpenConfiguration())
+                if let appURL = AIProviderService.liveOllamaAppURL() {
+                    Button(String(localized: "Open Ollama")) {
+                        NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration())
+                    }
+                    .accessibilityIdentifier(AccessibilityID.AISettings.openOllama)
+                } else {
+                    Text(verbatim: "ollama serve")
+                        .font(.system(size: 11, design: .monospaced))
+                        .textSelection(.enabled)
                 }
-                .accessibilityIdentifier(AccessibilityID.AISettings.openOllama)
             case .installQwen:
                 self.installQwenRows
             }

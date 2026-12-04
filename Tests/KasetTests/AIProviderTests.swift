@@ -229,7 +229,7 @@ struct AIProviderTests {
     func playlistMapping() {
         guard #available(macOS 26.0, *) else { return }
         let json = AIPlaylistJSON(removals: ["b", "invented"], reorderedIds: nil, reasoning: "Synthetic.")
-        let changes = PlaylistChanges(json: json, trackIDs: ["a", "b"])
+        let changes = PlaylistChanges(json: json, shownTrackIDs: ["a", "b"], trackIDs: ["a", "b"])
         #expect(changes.removals == ["b"])
         #expect(changes.reorderedIds == nil)
         let lyrics = LyricsSummary(json: AILyricsJSON(themes: ["x"], mood: "y", explanation: "z"))
@@ -334,5 +334,27 @@ struct AIProviderTests {
             Issue.record("expected failed phase when no success line arrives")
         }
         #expect(QwenInstaller.Phase.running(status: "x", completed: 5, total: 10).fraction == 0.5)
+    }
+
+    @Test("Concurrent refreshes share one probe, and the Ollama model follows a changed selection")
+    func refreshCoalescesAndFollowsSelection() async throws {
+        let harness = self.makeService(engine: .ollama)
+        let service = harness.service
+        var probes = 0
+        service.probeOllama = {
+            probes += 1
+            await Task.yield()
+            return OllamaTags(models: [
+                OllamaTags.Model(name: "qwen3.8:27b", capabilities: ["completion", "tools"]),
+                OllamaTags.Model(name: "gpt-oss:20b", capabilities: ["completion", "tools"]),
+            ])
+        }
+        async let first: Void = service.refresh()
+        async let second: Void = service.refresh()
+        _ = await (first, second)
+        #expect(probes == 1)
+        #expect(try await service.ollamaFeatureModel() == "qwen3.8:27b")
+        service.settings.digger.ollamaModel = "gpt-oss:20b"
+        #expect(try await service.ollamaFeatureModel() == "gpt-oss:20b")
     }
 }

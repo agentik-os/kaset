@@ -271,6 +271,7 @@ final class AIProviderService {
     private(set) var statuses: [AIFeatureProvider: AIProviderStatus] = [:]
     private(set) var ollamaState: OllamaSetupState?
     private(set) var isRefreshing = false
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
     @ObservationIgnored var probeHelper: @MainActor () async -> DiggerHelperStatus? = {
         try? await DiggerHelperConnection.shared.status()
@@ -305,9 +306,21 @@ final class AIProviderService {
     }
 
     func refresh() async {
-        guard !self.isRefreshing else { return }
+        if let running = self.refreshTask {
+            await running.value
+            return
+        }
+        let task = Task { @MainActor in
+            await self.probe()
+        }
+        self.refreshTask = task
         self.isRefreshing = true
-        defer { self.isRefreshing = false }
+        await task.value
+        self.refreshTask = nil
+        self.isRefreshing = false
+    }
+
+    private func probe() async {
         let helper = await self.probeHelper()
         let tags = await self.probeOllama()
         let state = OllamaSetupState.resolve(
@@ -341,9 +354,7 @@ final class AIProviderService {
     }
 
     func ollamaFeatureModel() async throws -> String {
-        if self.ollamaState == nil {
-            await self.refresh()
-        }
+        await self.refresh()
         guard let model = self.ollamaState?.featureModel else {
             throw AIProviderError.notReady(
                 provider: .ollama,
@@ -373,5 +384,11 @@ final class AIProviderService {
         let home = DiggerHelperProtocol.realHomeDirectory()
         let paths = Self.ollamaAppPaths + [home.appendingPathComponent("Applications/Ollama.app").path]
         return paths.contains { FileManager.default.fileExists(atPath: $0) }
+    }
+
+    static func liveOllamaAppURL() -> URL? {
+        let home = DiggerHelperProtocol.realHomeDirectory()
+        let candidates = [URL(fileURLWithPath: "/Applications/Ollama.app"), home.appendingPathComponent("Applications/Ollama.app")]
+        return candidates.first { FileManager.default.fileExists(atPath: $0.path) }
     }
 }

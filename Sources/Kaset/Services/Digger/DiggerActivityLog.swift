@@ -18,9 +18,15 @@ struct DiggerActivityEntry: Identifiable, Hashable, Sendable {
 
 enum DiggerUndoError: LocalizedError, Equatable {
     case trackChanged
+    case unlikeFailed
 
     var errorDescription: String? {
-        String(localized: "The track changed, so Kaset can't undo this like here. Remove it from your likes instead.")
+        switch self {
+        case .trackChanged:
+            String(localized: "The track changed, so Kaset can't undo this like here. Remove it from your likes instead.")
+        case .unlikeFailed:
+            String(localized: "Kaset couldn't remove the like. Try Undo again.")
+        }
     }
 }
 
@@ -28,6 +34,7 @@ enum DiggerUndoError: LocalizedError, Equatable {
 final class DiggerUndoAction {
     let message: String
     private let action: @MainActor () async throws -> Void
+    private var running: Task<Void, any Error>?
     private(set) var isDone = false
 
     init(message: String, action: @escaping @MainActor () async throws -> Void) {
@@ -37,11 +44,21 @@ final class DiggerUndoAction {
 
     func run() async throws {
         guard !self.isDone else { return }
-        self.isDone = true
+        if let running = self.running {
+            try await running.value
+            return
+        }
+        let action = self.action
+        let task = Task { @MainActor in
+            try await action()
+        }
+        self.running = task
         do {
-            try await self.action()
+            try await task.value
+            self.isDone = true
+            self.running = nil
         } catch {
-            self.isDone = false
+            self.running = nil
             throw error
         }
     }

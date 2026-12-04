@@ -57,15 +57,31 @@ struct AIStructuredOutputTests {
         #expect(playlist.reorderedIds == nil)
     }
 
-    @Test("Playlist changes keep only known IDs and drop an incomplete reorder")
+    @Test("Playlist changes keep only shown IDs, drop an incomplete reorder and keep unshown tracks after a reorder")
     func playlistRestriction() {
         let ids = ["a", "b", "c"]
         let json = AIPlaylistJSON(removals: ["b", "zz"], reorderedIds: ["c", "a"], reasoning: "Synthetic.")
-        let restricted = json.restricted(to: ids)
+        let restricted = json.restricted(shown: ids, all: ids)
         #expect(restricted.removals == ["b"])
         #expect(restricted.reorderedIds == nil)
-        let full = AIPlaylistJSON(removals: [], reorderedIds: ["c", "b", "a"], reasoning: "Synthetic.").restricted(to: ids)
+        let full = AIPlaylistJSON(removals: [], reorderedIds: ["c", "b", "a"], reasoning: "Synthetic.").restricted(shown: ids, all: ids)
         #expect(full.reorderedIds == ["c", "b", "a"])
+        let long = ["a", "b", "c", "d", "e"]
+        let partial = AIPlaylistJSON(removals: ["d"], reorderedIds: ["b", "a", "c"], reasoning: "Synthetic.")
+            .restricted(shown: Array(long.prefix(3)), all: long)
+        #expect(partial.reorderedIds == ["b", "a", "c", "d", "e"])
+        #expect(partial.removals.isEmpty)
+    }
+
+    @Test("Embedding models never count as a chat model or as Qwen")
+    func embeddingModelsExcluded() {
+        let tags = OllamaTags(models: [
+            OllamaTags.Model(name: "qwen3-embedding:latest", capabilities: ["embedding"]),
+            OllamaTags.Model(name: "nomic-embed-text:latest"),
+        ])
+        #expect(OllamaSetupState.qwenModel(in: tags) == nil)
+        #expect(OllamaSetupState.resolve(reachable: true, appInstalled: true, tags: tags, selectedModel: nil) == .qwenMissing(otherModel: nil))
+        #expect(OllamaSetupState.resolve(reachable: true, appInstalled: true, tags: tags, selectedModel: "qwen3-embedding:latest") == .qwenMissing(otherModel: nil))
     }
 
     private static func tags(_ names: [String]) -> OllamaTags {

@@ -1695,3 +1695,4 @@
 "DIGGER liked “%@”" = "DIGGER a aimé « %@ »";
 "The track changed, so Kaset can't undo this like here. Remove it from your likes instead." = "Le morceau a changé, Kaset ne peut donc pas annuler ce j’aime ici. Retirez-le plutôt de vos j’aime.";
 "Undone" = "Annulé";
+"Kaset couldn't remove the like. Try Undo again." = "Kaset n’a pas pu retirer le j’aime. Réessayez Annuler.";

@@ -37,8 +37,8 @@ extension LyricsSummary {
 
 @available(macOS 26.0, *)
 extension PlaylistChanges {
-    init(json: AIPlaylistJSON, trackIDs: [String]) {
-        let restricted = json.restricted(to: trackIDs)
+    init(json: AIPlaylistJSON, shownTrackIDs: [String], trackIDs: [String]) {
+        let restricted = json.restricted(shown: shownTrackIDs, all: trackIDs)
         self.init(removals: restricted.removals, reorderedIds: restricted.reorderedIds, reasoning: restricted.reasoning)
     }
 }

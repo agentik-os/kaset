@@ -71698,6 +71698,112 @@
         }
       }
     },
+    "Kaset couldn't remove the like. Try Undo again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaset n’a pas pu retirer le j’aime. Réessayez Annuler."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        }
+      }
+    },
     "Kaset creates fresh AI sessions per request. Refresh the status if the on-device AI model finishes downloading or becomes available while the app is open.": {
       "localizations": {
         "ar": {

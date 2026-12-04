@@ -222,11 +222,12 @@ public struct AIPlaylistJSON: Codable, Hashable, Sendable {
         self.reorderedIds = try container.decodeIfPresent([String].self, forKey: .reorderedIds)
     }
 
-    public func restricted(to trackIDs: [String]) -> Self {
-        let known = Set(trackIDs)
+    public func restricted(shown shownIDs: [String], all allIDs: [String]) -> Self {
+        let known = Set(shownIDs)
         let removals = self.removals.filter { known.contains($0) }
         let reordered = self.reorderedIds.flatMap { ids -> [String]? in
-            ids.count == trackIDs.count && Set(ids) == known ? ids : nil
+            guard ids.sorted() == shownIDs.sorted() else { return nil }
+            return ids + allIDs.dropFirst(shownIDs.count)
         }
         return Self(removals: removals, reorderedIds: reordered, reasoning: self.reasoning)
     }

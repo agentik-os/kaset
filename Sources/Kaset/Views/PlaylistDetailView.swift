@@ -507,7 +507,7 @@ struct PlaylistDetailView: View {
                 prompt: userPrompt
             )
             let trackIDs = tracks.map(\.videoId)
-            let normalizedChanges = PlaylistChanges(json: json, trackIDs: trackIDs)
+            let normalizedChanges = PlaylistChanges(json: json, shownTrackIDs: shownTracks.map(\.videoId), trackIDs: trackIDs)
                 .normalized(forOriginalTrackIds: trackIDs)
             self.playlistChanges = normalizedChanges
             self.logger.info(

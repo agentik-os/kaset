@@ -13,7 +13,7 @@ public enum OllamaSetupState: Equatable, Sendable {
         guard reachable, let tags else {
             return appInstalled ? .ollamaStopped : .ollamaMissing
         }
-        let names = tags.models.map(\.name)
+        let names = Self.chatModels(in: tags)
         if let selectedModel, !selectedModel.isEmpty, names.contains(selectedModel) {
             let hasQwen = Self.isQwen(selectedModel) || Self.qwenModel(in: tags) != nil
             return hasQwen ? .ready(model: selectedModel) : .qwenMissing(otherModel: selectedModel)
@@ -25,7 +25,18 @@ public enum OllamaSetupState: Equatable, Sendable {
         if let model = OllamaWire.defaultModel(from: tags), Self.isQwen(model) {
             return model
         }
-        return tags.models.map(\.name).sorted(by: >).first(where: Self.isQwen)
+        return Self.chatModels(in: tags).sorted(by: >).first(where: Self.isQwen)
+    }
+
+    public static func isChatModel(_ model: OllamaTags.Model) -> Bool {
+        if let capabilities = model.capabilities {
+            return capabilities.contains("completion")
+        }
+        return !model.name.lowercased().contains("embed")
+    }
+
+    static func chatModels(in tags: OllamaTags) -> [String] {
+        tags.models.filter(Self.isChatModel).map(\.name)
     }
 
     public static func isQwen(_ name: String) -> Bool {
@@ -51,7 +62,7 @@ public enum OllamaSetupState: Equatable, Sendable {
         if let qwen = Self.qwenModel(in: tags) {
             return .ready(model: qwen)
         }
-        return .qwenMissing(otherModel: OllamaWire.defaultModel(from: tags) ?? tags.models.first?.name)
+        return .qwenMissing(otherModel: OllamaWire.defaultModel(from: tags) ?? Self.chatModels(in: tags).first)
     }
 }
 

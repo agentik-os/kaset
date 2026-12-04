@@ -1693,3 +1693,4 @@
 "DIGGER liked “%@”" = "DIGGER liked “%@”";
 "The track changed, so Kaset can't undo this like here. Remove it from your likes instead." = "The track changed, so Kaset can't undo this like here. Remove it from your likes instead.";
 "Undone" = "Undone";
+"Kaset couldn't remove the like. Try Undo again." = "Kaset couldn't remove the like. Try Undo again.";

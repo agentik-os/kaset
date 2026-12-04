@@ -562,4 +562,52 @@ struct DiggerAutonomyTests {
         #expect(log.isUndone(id))
         #expect(attempts == 2)
     }
+
+    @Test("Undo of a like that stays liked fails and can be retried")
+    func likeUndoFailureIsRetryable() async throws {
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: self.autonomy())
+        var unlikeWorks = false
+        toolbox.likeTarget = { _ in
+            DiggerLikeTarget(
+                key: "music:synthetic", title: "Synthetic Track", artist: nil, source: .music, writesAccount: true,
+                isLiked: { state.liked },
+                like: {
+                    if !state.liked || unlikeWorks {
+                        state.liked.toggle()
+                    }
+                    return nil
+                }
+            )
+        }
+        _ = await self.call(toolbox, .likeCurrent)
+        let entry = try #require(toolbox.log.entries.last)
+        await #expect(throws: DiggerUndoError.unlikeFailed) {
+            try await toolbox.log.undo(entry.id)
+        }
+        #expect(state.liked)
+        #expect(toolbox.log.canUndo(entry.id))
+        unlikeWorks = true
+        try await toolbox.log.undo(entry.id)
+        #expect(!state.liked)
+        #expect(toolbox.log.isUndone(entry.id))
+    }
+
+    @Test("Two Undo clicks share one run and a failure undoes neither")
+    func concurrentUndoSharesResult() async {
+        var runs = 0
+        let action = DiggerUndoAction(message: "synthetic") {
+            runs += 1
+            await Task.yield()
+            throw DiggerUndoError.unlikeFailed
+        }
+        async let first: Void = action.run()
+        async let second: Void = action.run()
+        var failures = 0
+        do { try await first } catch { failures += 1 }
+        do { try await second } catch { failures += 1 }
+        #expect(runs == 1)
+        #expect(failures == 2)
+        #expect(!action.isDone)
+    }
 }

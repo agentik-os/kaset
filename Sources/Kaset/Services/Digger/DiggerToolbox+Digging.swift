@@ -193,6 +193,7 @@ extension DiggerToolbox {
             }
             guard current.isLiked() else { return }
             await current.like()?.value
+            guard !current.isLiked() else { throw DiggerUndoError.unlikeFailed }
         }
     }
 
