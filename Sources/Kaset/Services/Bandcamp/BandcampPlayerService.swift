@@ -47,7 +47,11 @@ final class BandcampPlayerService {
     @ObservationIgnored private let streamURLs: BandcampStreamURLCache
     @ObservationIgnored private let refetch: @MainActor (BandcampTrack) async -> URL?
     @ObservationIgnored private let trace: BandcampPlaybackTrace
-    @ObservationIgnored private(set) var queuedNextIndex: Int?
+    @ObservationIgnored private(set) var installedTag: BandcampAudioItemTag?
+    @ObservationIgnored private(set) var queuedTag: BandcampAudioItemTag?
+    @ObservationIgnored private(set) var preloadFailedIndex: Int?
+    @ObservationIgnored private(set) var wantsPlayback = false
+    @ObservationIgnored private var attempts = 0
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var preloadTask: Task<Void, Never>?
     @ObservationIgnored private var loadSerial = 0
@@ -69,11 +73,18 @@ final class BandcampPlayerService {
         self.engine.delegate = self
     }
 
+    var queuedNextIndex: Int? {
+        self.queuedTag?.index
+    }
+
+    var isAwaitingStart: Bool {
+        guard let currentIndex else { return false }
+        return self.installedTag?.index != currentIndex
+    }
+
     static func refetchFromBandcamp(_ track: BandcampTrack) async -> URL? {
         guard let albumURL = track.albumURL else { return nil }
-        let album = try? await BandcampRequestLimiter.$isInteractive.withValue(true) {
-            try await BandcampClient.shared.album(at: albumURL, interactive: true)
-        }
+        let album = try? await BandcampClient.shared.album(at: albumURL)
         return album?.tracks.first { $0.id == track.id }?.streamURL
     }
 
@@ -119,7 +130,7 @@ final class BandcampPlayerService {
     }
 
     func playPause() {
-        if self.isPlaying {
+        if self.isPlaying || (self.isAwaitingStart && self.wantsPlayback) {
             self.pause()
         } else {
             self.resume()
@@ -129,22 +140,30 @@ final class BandcampPlayerService {
     func resume() {
         guard self.currentTrack != nil else { return }
         self.playbackWillStart?()
+        self.wantsPlayback = true
         if self.finishedQueue, let currentIndex {
             self.load(index: currentIndex)
+            return
+        }
+        if self.isAwaitingStart {
+            if self.loadTask == nil, let currentIndex {
+                self.load(index: currentIndex)
+            }
             return
         }
         self.engine.play()
     }
 
     func pause() {
+        self.wantsPlayback = false
         self.engine.pause()
     }
 
     func next() {
         guard let currentIndex, let next = self.nextPlayableIndex(after: currentIndex) else { return }
         self.consecutiveFailures = 0
-        if self.queuedNextIndex == next {
-            self.adopt(index: next)
+        if let queuedTag, queuedTag.index == next {
+            self.adopt(index: next, tag: queuedTag)
             self.engine.advanceToQueued()
             return
         }
@@ -173,12 +192,16 @@ final class BandcampPlayerService {
         self.queueID += 1
         self.loadSerial += 1
         self.loadTask?.cancel()
+        self.loadTask = nil
         self.preloadTask?.cancel()
         self.preloadTask = nil
         self.engine.stop()
         self.queue = []
         self.currentIndex = nil
-        self.queuedNextIndex = nil
+        self.installedTag = nil
+        self.queuedTag = nil
+        self.preloadFailedIndex = nil
+        self.wantsPlayback = false
         self.progress = 0
         self.duration = 0
         self.isBuffering = false
@@ -186,8 +209,14 @@ final class BandcampPlayerService {
         self.finishedQueue = false
     }
 
-    private func tag(_ index: Int) -> BandcampAudioItemTag {
-        BandcampAudioItemTag(generation: self.queueID, index: index)
+    private func makeTag(_ index: Int) -> BandcampAudioItemTag {
+        self.attempts += 1
+        return BandcampAudioItemTag(generation: self.queueID, index: index, attempt: self.attempts)
+    }
+
+    private func isInstalled(_ index: Int?) -> Bool {
+        guard let index, let installedTag else { return false }
+        return installedTag.generation == self.queueID && installedTag.index == index
     }
 
     private func load(index: Int, forceRefresh: Bool = false, isRetry: Bool = false) {
@@ -196,16 +225,20 @@ final class BandcampPlayerService {
         self.loadSerial += 1
         let serial = self.loadSerial
         self.loadTask?.cancel()
+        self.loadTask = nil
         self.preloadTask?.cancel()
         self.preloadTask = nil
         self.currentIndex = index
-        self.queuedNextIndex = nil
+        self.installedTag = nil
+        self.queuedTag = nil
+        self.preloadFailedIndex = nil
         self.progress = 0
         self.duration = track.duration
         self.playbackError = nil
         self.finishedQueue = false
         if !isRetry {
             self.retriedCurrent = false
+            self.wantsPlayback = true
         }
         self.playbackWillStart?()
         self.isBuffering = true
@@ -218,8 +251,9 @@ final class BandcampPlayerService {
         self.engine.pause()
         self.loadTask = Task { [weak self] in
             guard let self else { return }
-            let url = await self.resolveURL(for: track, forceRefresh: forceRefresh)
+            let url = await self.resolveURL(for: track, forceRefresh: forceRefresh, interactive: true)
             guard serial == self.loadSerial, !Task.isCancelled else { return }
+            self.loadTask = nil
             guard let url else {
                 self.handleUnplayable(index: index, message: nil)
                 return
@@ -229,14 +263,22 @@ final class BandcampPlayerService {
     }
 
     private func start(_ url: URL, index: Int) {
-        self.engine.start(url, tag: self.tag(index))
+        let tag = self.makeTag(index)
+        self.preloadTask?.cancel()
+        self.preloadTask = nil
+        self.queuedTag = nil
+        self.installedTag = tag
+        self.engine.start(url, tag: tag, autoplay: self.wantsPlayback)
     }
 
-    private func resolveURL(for track: BandcampTrack, forceRefresh: Bool) async -> URL? {
+    private func resolveURL(for track: BandcampTrack, forceRefresh: Bool, interactive: Bool) async -> URL? {
         if !forceRefresh, let url = self.streamURLs.usableURL(for: track) {
             return url
         }
-        if let refreshed = await self.refetch(track) {
+        let refetched = await BandcampRequestLimiter.$isInteractive.withValue(interactive) {
+            await self.refetch(track)
+        }
+        if let refreshed = refetched {
             self.streamURLs.remember([BandcampTrack(
                 id: track.id, title: track.title, artist: track.artist, trackNumber: track.trackNumber,
                 duration: track.duration, streamURL: refreshed, albumTitle: track.albumTitle,
@@ -248,34 +290,48 @@ final class BandcampPlayerService {
     }
 
     private func preloadNext() {
-        guard self.queuedNextIndex == nil, self.preloadTask == nil, let currentIndex,
-              let next = self.nextPlayableIndex(after: currentIndex)
+        guard self.queuedTag == nil, self.preloadTask == nil, let currentIndex, self.isInstalled(currentIndex),
+              let next = self.nextPlayableIndex(after: currentIndex), next != self.preloadFailedIndex
         else { return }
         let track = self.queue[next]
         if let url = self.streamURLs.usableURL(for: track) {
-            self.engine.enqueue(url, tag: self.tag(next))
-            self.queuedNextIndex = next
+            self.enqueueNext(url, index: next)
             return
         }
         let serial = self.loadSerial
         self.preloadTask = Task { [weak self] in
             guard let self else { return }
-            let url = await self.resolveURL(for: track, forceRefresh: false)
+            let url = await self.resolveURL(for: track, forceRefresh: false, interactive: false)
             guard serial == self.loadSerial, !Task.isCancelled else { return }
             self.preloadTask = nil
-            guard let url, self.currentIndex == currentIndex, self.queuedNextIndex == nil else { return }
-            self.engine.enqueue(url, tag: self.tag(next))
-            self.queuedNextIndex = next
+            guard let url else {
+                self.preloadFailedIndex = next
+                return
+            }
+            guard self.currentIndex == currentIndex, self.isInstalled(currentIndex), self.queuedTag == nil else { return }
+            self.enqueueNext(url, index: next)
         }
     }
 
-    private func adopt(index: Int) {
+    private func enqueueNext(_ url: URL, index: Int) {
+        let tag = self.makeTag(index)
+        if self.engine.enqueue(url, tag: tag) {
+            self.queuedTag = tag
+        } else {
+            self.preloadFailedIndex = index
+        }
+    }
+
+    private func adopt(index: Int, tag: BandcampAudioItemTag) {
         self.loadSerial += 1
         self.loadTask?.cancel()
+        self.loadTask = nil
         self.preloadTask?.cancel()
         self.preloadTask = nil
         self.currentIndex = index
-        self.queuedNextIndex = nil
+        self.installedTag = tag
+        self.queuedTag = nil
+        self.preloadFailedIndex = nil
         self.progress = 0
         self.duration = self.queue.indices.contains(index) ? self.queue[index].duration : 0
         self.playbackError = nil
@@ -302,7 +358,7 @@ final class BandcampPlayerService {
 
     private func handleItemEnded() {
         guard let currentIndex else { return }
-        if self.queuedNextIndex != nil {
+        if self.queuedTag != nil {
             return
         }
         if let next = self.nextPlayableIndex(after: currentIndex) {
@@ -326,30 +382,32 @@ extension BandcampPlayerService: BandcampAudioEngineDelegate {
     }
 
     func audioEngineItemBecameCurrent(_ tag: BandcampAudioItemTag) {
-        guard tag.generation == self.queueID, tag.index != self.currentIndex, self.queue.indices.contains(tag.index) else { return }
-        self.adopt(index: tag.index)
+        guard tag == self.queuedTag, self.queue.indices.contains(tag.index) else { return }
+        self.adopt(index: tag.index, tag: tag)
     }
 
     func audioEngineItemLikelyToKeepUp(_ tag: BandcampAudioItemTag) {
-        guard tag.generation == self.queueID, tag.index == self.currentIndex else { return }
+        guard tag == self.installedTag, self.isInstalled(self.currentIndex) else { return }
         self.preloadNext()
     }
 
     func audioEngineItemEnded(_ tag: BandcampAudioItemTag) {
-        guard tag.generation == self.queueID, tag.index == self.currentIndex else { return }
+        guard tag == self.installedTag, self.isInstalled(self.currentIndex) else { return }
         self.handleItemEnded()
     }
 
     func audioEngineItemFailed(_ tag: BandcampAudioItemTag, message: String?) {
         guard tag.generation == self.queueID, self.queue.indices.contains(tag.index) else { return }
         let track = self.queue[tag.index]
-        if tag.index == self.queuedNextIndex {
-            self.queuedNextIndex = nil
+        if tag == self.queuedTag {
+            self.queuedTag = nil
+            self.preloadFailedIndex = tag.index
             self.engine.removeQueued()
             self.streamURLs.invalidate(track.id)
             return
         }
-        guard tag.index == self.currentIndex else { return }
+        guard tag == self.installedTag, tag.index == self.currentIndex else { return }
+        self.installedTag = nil
         self.streamURLs.invalidate(track.id)
         if !self.retriedCurrent {
             self.retriedCurrent = true
@@ -360,6 +418,7 @@ extension BandcampPlayerService: BandcampAudioEngineDelegate {
     }
 
     func audioEngineTime(_ seconds: Double, itemDuration: Double?) {
+        guard self.isInstalled(self.currentIndex) else { return }
         self.progress = seconds
         if let itemDuration {
             self.duration = itemDuration

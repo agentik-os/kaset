@@ -12,17 +12,22 @@ final class FakeBandcampAudioEngine: BandcampAudioEngine {
     private(set) var plays = 0
     private(set) var pauses = 0
     private(set) var stops = 0
+    private(set) var autoplays: [Bool] = []
+    var acceptsEnqueue = true
 
     var lastStartedTag: BandcampAudioItemTag? {
         self.started.last?.tag
     }
 
-    func start(_ url: URL, tag: BandcampAudioItemTag) {
+    func start(_ url: URL, tag: BandcampAudioItemTag, autoplay: Bool) {
         self.started.append((url, tag))
+        self.autoplays.append(autoplay)
     }
 
-    func enqueue(_ url: URL, tag: BandcampAudioItemTag) {
+    func enqueue(_ url: URL, tag: BandcampAudioItemTag) -> Bool {
+        guard self.acceptsEnqueue else { return false }
         self.enqueued.append((url, tag))
+        return true
     }
 
     func removeQueued() {

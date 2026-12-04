@@ -4,6 +4,7 @@ import Foundation
 struct BandcampAudioItemTag: Hashable, Sendable {
     let generation: Int
     let index: Int
+    let attempt: Int
 }
 
 @MainActor
@@ -20,8 +21,8 @@ protocol BandcampAudioEngineDelegate: AnyObject {
 protocol BandcampAudioEngine: AnyObject {
     var delegate: (any BandcampAudioEngineDelegate)? { get set }
     var volume: Float { get set }
-    func start(_ url: URL, tag: BandcampAudioItemTag)
-    func enqueue(_ url: URL, tag: BandcampAudioItemTag)
+    func start(_ url: URL, tag: BandcampAudioItemTag, autoplay: Bool)
+    func enqueue(_ url: URL, tag: BandcampAudioItemTag) -> Bool
     func removeQueued()
     func advanceToQueued()
     func play()
@@ -92,34 +93,37 @@ final class AVBandcampAudioEngine: BandcampAudioEngine {
             Task { @MainActor [weak self] in
                 for await notification in NotificationCenter.default.notifications(named: AVPlayerItem.failedToPlayToEndTimeNotification) {
                     guard let self else { return }
-                    guard let item = notification.object as? AVPlayerItem, let tag = self.tracked[ObjectIdentifier(item)]?.tag else {
-                        continue
-                    }
+                    guard let item = notification.object as? AVPlayerItem else { continue }
                     let message = (notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? NSError)?.localizedDescription
-                    self.delegate?.audioEngineItemFailed(tag, message: message)
+                    self.reportFailure(ObjectIdentifier(item), message: message)
                 }
             },
         ]
     }
 
-    func start(_ url: URL, tag: BandcampAudioItemTag) {
+    func start(_ url: URL, tag: BandcampAudioItemTag, autoplay: Bool) {
         self.player.removeAllItems()
         self.tracked = [:]
         let item = self.makeItem(url, tag: tag)
         self.startPending = ObjectIdentifier(item)
         self.player.insert(item, after: nil)
-        self.wantsPlayback = true
-        self.player.play()
+        self.wantsPlayback = autoplay
+        if autoplay {
+            self.player.play()
+        } else {
+            self.player.pause()
+        }
     }
 
-    func enqueue(_ url: URL, tag: BandcampAudioItemTag) {
+    func enqueue(_ url: URL, tag: BandcampAudioItemTag) -> Bool {
         let item = self.makeItem(url, tag: tag)
         let last = self.player.items().last
         guard self.player.canInsert(item, after: last) else {
             self.tracked[ObjectIdentifier(item)] = nil
-            return
+            return false
         }
         self.player.insert(item, after: last)
+        return true
     }
 
     func removeQueued() {
@@ -183,11 +187,11 @@ final class AVBandcampAudioEngine: BandcampAudioEngine {
     }
 
     private func itemStatusChanged(_ identifier: ObjectIdentifier, status: AVPlayerItem.Status, likelyToKeepUp: Bool, message: String?) {
-        guard let tag = self.tracked[identifier]?.tag else { return }
         if status == .failed {
-            self.delegate?.audioEngineItemFailed(tag, message: message)
+            self.reportFailure(identifier, message: message)
             return
         }
+        guard let tag = self.tracked[identifier]?.tag else { return }
         guard status == .readyToPlay, likelyToKeepUp else { return }
         if self.startPending == identifier, self.player.currentItem.map(ObjectIdentifier.init) == identifier {
             self.startPending = nil
@@ -196,6 +200,14 @@ final class AVBandcampAudioEngine: BandcampAudioEngine {
             }
         }
         self.delegate?.audioEngineItemLikelyToKeepUp(tag)
+    }
+
+    private func reportFailure(_ identifier: ObjectIdentifier, message: String?) {
+        guard let tag = self.tracked.removeValue(forKey: identifier)?.tag else { return }
+        if self.startPending == identifier {
+            self.startPending = nil
+        }
+        self.delegate?.audioEngineItemFailed(tag, message: message)
     }
 
     private func currentItemChanged(_ identifier: ObjectIdentifier?) {
