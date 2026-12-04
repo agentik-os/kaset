@@ -1,4 +1,4 @@
-# ADR-0041: YouTube channel queue ("Play all")
+# ADR-0068: YouTube channel queue ("Play all")
 
 ## Status
 

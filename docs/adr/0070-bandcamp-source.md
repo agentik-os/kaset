@@ -1,4 +1,4 @@
-# ADR-0043: Bandcamp as a third source
+# ADR-0070: Bandcamp as a third source
 
 ## Status
 

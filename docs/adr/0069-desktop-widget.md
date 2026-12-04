@@ -1,4 +1,4 @@
-# ADR-0042: Now Playing widget (Notification Center and desktop)
+# ADR-0069: Now Playing widget (Notification Center and desktop)
 
 ## Status
 

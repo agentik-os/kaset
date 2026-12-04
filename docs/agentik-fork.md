@@ -2,9 +2,9 @@
 
 This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozercan/kaset) with extra features:
 
-- YouTube channel **Play all** with sorting and a channel-only queue ([ADR-0041](adr/0041-youtube-channel-queue.md)).
-- **Now Playing widget** for Notification Center and the desktop ([ADR-0042](adr/0042-desktop-widget.md)).
-- **Bandcamp** as a third source: search, Discover and Vinyl by tag and format, album and artist/label pages, native playback ([ADR-0043](adr/0043-bandcamp-source.md)).
+- YouTube channel **Play all** with sorting and a channel-only queue ([ADR-0068](adr/0068-youtube-channel-queue.md)).
+- **Now Playing widget** for Notification Center and the desktop ([ADR-0069](adr/0069-desktop-widget.md)).
+- **Bandcamp** as a third source: search, Discover and Vinyl by tag and format, album and artist/label pages, native playback ([ADR-0070](adr/0070-bandcamp-source.md)).
 - YouTube player bar previous/next buttons.
 - Watch page links to every channel of a collaboration video; the player bar's channel name falls back to the watch page's channel.
 
