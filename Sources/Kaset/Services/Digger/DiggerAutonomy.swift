@@ -8,6 +8,9 @@ final class DiggerAutonomy {
         case like
         case wishlist
         case follow
+        case playlist
+
+        static let offeredInSettings: [Self] = [.like, .wishlist, .follow]
 
         var id: String {
             self.rawValue
@@ -18,6 +21,7 @@ final class DiggerAutonomy {
             case .like: 30
             case .wishlist: 15
             case .follow: 10
+            case .playlist: 3
             }
         }
 
@@ -26,6 +30,23 @@ final class DiggerAutonomy {
             case .like: String(localized: "Likes per day")
             case .wishlist: String(localized: "Wishlist adds per day")
             case .follow: String(localized: "Follows per day")
+            case .playlist: String(localized: "Playlists per day")
+            }
+        }
+    }
+
+    enum Mode: String, CaseIterable, Identifiable, Sendable {
+        case withinLimits
+        case askFirst
+
+        var id: String {
+            self.rawValue
+        }
+
+        var settingsLabel: String {
+            switch self {
+            case .withinLimits: String(localized: "On its own, within daily limits")
+            case .askFirst: String(localized: "Ask first")
             }
         }
     }
@@ -49,6 +70,7 @@ final class DiggerAutonomy {
 
     static let shared = DiggerAutonomy()
     static let quotaRange = 0 ... 200
+    static let enabledByDefault = true
 
     static let quotaCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -82,6 +104,7 @@ final class DiggerAutonomy {
         }
     }
 
+    @ObservationIgnored private(set) var suspensions = 0
     private(set) var quotas: [Action: Int]
     private var counts: [Action: Int]
     private var days: [Action: String]
@@ -90,7 +113,7 @@ final class DiggerAutonomy {
         self.defaults = defaults
         self.calendar = calendar
         self.now = now
-        self.isEnabled = defaults.object(forKey: Keys.enabled) as? Bool ?? false
+        self.isEnabled = defaults.object(forKey: Keys.enabled) as? Bool ?? Self.enabledByDefault
         var quotas: [Action: Int] = [:]
         var counts: [Action: Int] = [:]
         var days: [Action: String] = [:]
@@ -103,6 +126,11 @@ final class DiggerAutonomy {
         self.quotas = quotas
         self.counts = counts
         self.days = days
+    }
+
+    var mode: Mode {
+        get { self.isEnabled ? .withinLimits : .askFirst }
+        set { self.isEnabled = newValue == .withinLimits }
     }
 
     func quota(_ action: Action) -> Int {
@@ -125,10 +153,18 @@ final class DiggerAutonomy {
     }
 
     func reserve(_ action: Action) -> String? {
-        guard self.isEnabled, self.remaining(action) > 0 else { return nil }
+        guard self.isEnabled, self.suspensions == 0, self.remaining(action) > 0 else { return nil }
         let day = self.today
         self.store(self.used(action) + 1, for: action)
         return day
+    }
+
+    func suspend() {
+        self.suspensions += 1
+    }
+
+    func resume() {
+        self.suspensions = max(self.suspensions - 1, 0)
     }
 
     func release(_ action: Action, day: String) {

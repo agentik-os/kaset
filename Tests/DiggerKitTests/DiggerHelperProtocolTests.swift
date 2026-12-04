@@ -30,11 +30,25 @@ struct DiggerHelperProtocolTests {
                 engine: .codex,
                 codexModel: "gpt-6"
             )),
+            .chat(DiggerHelperChat(id: "c4", sessionID: "00000000-0000-0000-0000-000000000000", resume: false, prompt: "json", toolsEnabled: false)),
             .cancel(id: "c1"),
         ]
         for message in messages {
             #expect(try self.roundTripClient(message) == message)
         }
+    }
+
+    @Test("Chats default to tools on, and only a completion-only chat sends tools=false")
+    func toolsFlag() throws {
+        let plain = try DiggerHelperCodec.line(DiggerHelperClientMessage.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p")))
+        #expect(String(bytes: plain, encoding: .utf8)?.contains("\"tools\"") == false)
+        let completion = try DiggerHelperCodec.line(DiggerHelperClientMessage.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p", toolsEnabled: false)))
+        #expect(String(bytes: completion, encoding: .utf8)?.contains("\"tools\":false") == true)
+        guard case let .chat(decoded) = try self.roundTripClient(.chat(DiggerHelperChat(id: "c", sessionID: "s", resume: false, prompt: "p"))) else {
+            Issue.record("expected a chat")
+            return
+        }
+        #expect(decoded.toolsEnabled)
     }
 
     @Test("Server messages round-trip")
@@ -60,13 +74,25 @@ struct DiggerHelperProtocolTests {
                 subscription: false,
                 codexPath: "/opt/homebrew/bin/codex",
                 codexVersion: "0.173.0",
-                codexSubscription: true
+                codexSubscription: true,
+                completionOnly: true
             )),
         ]
         messages += events.map { DiggerHelperServerMessage.event(id: "c1", event: $0) }
         for message in messages {
             #expect(try self.roundTripServer(message) == message)
         }
+    }
+
+    @Test("A status from a helper that predates completion-only requests reports no such capability")
+    func statusWithoutCompletionOnly() throws {
+        let line = #"{"v":1,"type":"status","id":"s","loggedIn":true,"subscription":true}"#
+        let message = try DiggerHelperCodec.serverMessage(from: Data(line.utf8))
+        guard case let .status(status) = message else {
+            Issue.record("Expected a status")
+            return
+        }
+        #expect(!status.completionOnly)
     }
 
     @Test("A chat without an engine is a Claude chat")

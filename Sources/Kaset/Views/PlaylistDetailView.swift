@@ -1,3 +1,4 @@
+import DiggerKit
 import FoundationModels
 import SwiftUI
 
@@ -487,88 +488,34 @@ struct PlaylistDetailView: View {
         let instructions = FoundationModelsPromptLibrary.playlistRefinementInstructions(
             version: promptVersion
         )
-        self.logger.debug("Using Foundation Models playlist prompt version \(promptVersion.logDescription)")
 
-        guard let session = FoundationModelsService.shared.createAnalysisSession(
-            instructions: instructions
-        )
-        else {
-            self.refineError = String(localized: "Choose an AI provider in Settings.")
-            self.isRefining = false
-            return
-        }
-
-        let initialTrackLimit = min(tracks.count, 25)
-        let trackLines = FoundationModelsPromptLibrary.playlistTrackLines(
-            from: tracks,
-            limit: initialTrackLimit
-        )
-        let trackLimit = await FoundationModelsService.shared.fittedLineCount(
-            context: "playlist refinement",
-            instructions: instructions,
-            lines: trackLines,
-            generationSchema: PlaylistChanges.generationSchema
-        ) { candidateLines in
-            FoundationModelsPromptLibrary.playlistRefinementPrompt(
-                trackList: candidateLines.joined(separator: "\n"),
-                totalTracks: tracks.count,
-                shownTracks: candidateLines.count,
-                request: prompt,
-                version: promptVersion
-            )
-        }
-        let trackList = Array(trackLines.prefix(trackLimit)).joined(separator: "\n")
-        let fittedRequest = await FoundationModelsService.shared.fittedPromptContent(
-            context: "playlist refinement request",
-            instructions: instructions,
-            content: prompt,
-            generationSchema: PlaylistChanges.generationSchema
-        ) { candidateRequest in
-            FoundationModelsPromptLibrary.playlistRefinementPrompt(
-                trackList: trackList,
-                totalTracks: tracks.count,
-                shownTracks: trackLimit,
-                request: candidateRequest,
-                version: promptVersion
-            )
-        }
-
+        let trackLimit = min(tracks.count, AIFeatureLimits.playlistTracks)
+        let shownTracks = Array(tracks.prefix(trackLimit))
         let userPrompt = FoundationModelsPromptLibrary.playlistRefinementPrompt(
-            trackList: trackList,
+            trackList: FoundationModelsPromptLibrary.playlistTrackList(from: shownTracks, limit: trackLimit),
             totalTracks: tracks.count,
             shownTracks: trackLimit,
-            request: fittedRequest,
+            request: String(prompt.prefix(AIFeatureLimits.refineRequestCharacters)),
             version: promptVersion
         )
 
         do {
-            let stream = session.streamResponse(
-                to: userPrompt,
-                generating: PlaylistChanges.self
+            let json = try await AIProviderService.shared.generate(
+                AIPlaylistJSON.self,
+                feature: .playlistRefinement,
+                instructions: instructions,
+                prompt: userPrompt
             )
-
-            for try await snapshot in stream {
-                self.partialChanges = snapshot.content
-            }
-
-            if let final = self.partialChanges,
-               let removals = final.removals,
-               let reasoning = final.reasoning
-            {
-                let normalizedChanges = PlaylistChanges(
-                    removals: removals,
-                    reorderedIds: final.reorderedIds,
-                    reasoning: reasoning
-                )
-                .normalized(forOriginalTrackIds: tracks.map(\.videoId))
-                self.playlistChanges = normalizedChanges
-                self.logger.info(
-                    """
-                    Got playlist changes: \(removals.count) removals, \
-                    reordered=\(normalizedChanges.reorderedIds != nil)
-                    """
-                )
-            }
+            let trackIDs = tracks.map(\.videoId)
+            let normalizedChanges = PlaylistChanges(json: json, shownTrackIDs: shownTracks.map(\.videoId), trackIDs: trackIDs)
+                .normalized(forOriginalTrackIds: trackIDs)
+            self.playlistChanges = normalizedChanges
+            self.logger.info(
+                """
+                Got playlist changes: \(normalizedChanges.removals.count) removals, \
+                reordered=\(normalizedChanges.reorderedIds != nil)
+                """
+            )
         } catch {
             if let message = AIErrorHandler.handleAndMessage(error, context: "playlist refinement") {
                 self.refineError = message

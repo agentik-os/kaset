@@ -172,6 +172,9 @@ extension DiggerToolbox {
             }
             throw DiggerToolError(code: DiggerToolError.Code.requestFailed, message: "Kaset could not like it. Try again from the player bar.")
         }
+        if approval.isAutonomous {
+            self.offerLikeUndo(current)
+        }
         let wroteAccount = current.wroteAccount?() ?? current.writesAccount
         return DiggerActionResult(
             status: wroteAccount ? DiggerLikeStatus.liked : DiggerLikeStatus.savedToMemory,
@@ -179,6 +182,19 @@ extension DiggerToolbox {
             title: current.title,
             artist: current.artist
         )
+    }
+
+    private func offerLikeUndo(_ target: DiggerLikeTarget) {
+        let likeTarget = self.likeTarget
+        let context = self.context
+        self.offerUndo(String(localized: "DIGGER liked “\(target.title)”")) {
+            guard let current = likeTarget(context), current.key == target.key else {
+                throw DiggerUndoError.trackChanged
+            }
+            guard current.isLiked() else { return }
+            await current.like()?.value
+            guard !current.isLiked() else { throw DiggerUndoError.unlikeFailed }
+        }
     }
 
     func influenceList(_ query: DiggerInfluenceQuery) async -> DiggerInfluenceList {

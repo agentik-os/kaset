@@ -79,6 +79,7 @@ public struct DiggerHelperChat: Codable, Hashable, Sendable {
     public var model: DiggerHelperModel?
     public var engine: DiggerHelperEngine
     public var codexModel: String?
+    public var toolsEnabled: Bool
 
     public init(
         id: String,
@@ -88,7 +89,8 @@ public struct DiggerHelperChat: Codable, Hashable, Sendable {
         context: String? = nil,
         model: DiggerHelperModel? = nil,
         engine: DiggerHelperEngine = .claude,
-        codexModel: String? = nil
+        codexModel: String? = nil,
+        toolsEnabled: Bool = true
     ) {
         self.id = id
         self.sessionID = sessionID
@@ -98,6 +100,7 @@ public struct DiggerHelperChat: Codable, Hashable, Sendable {
         self.model = model
         self.engine = engine
         self.codexModel = codexModel
+        self.toolsEnabled = toolsEnabled
     }
 }
 
@@ -119,6 +122,7 @@ public enum DiggerHelperClientMessage: Codable, Hashable, Sendable {
         case model
         case engine
         case codexModel
+        case tools
     }
 
     public init(from decoder: any Decoder) throws {
@@ -140,7 +144,8 @@ public enum DiggerHelperClientMessage: Codable, Hashable, Sendable {
                 context: container.decodeIfPresent(String.self, forKey: .context),
                 model: container.decodeIfPresent(DiggerHelperModel.self, forKey: .model),
                 engine: container.decodeIfPresent(DiggerHelperEngine.self, forKey: .engine) ?? .claude,
-                codexModel: container.decodeIfPresent(String.self, forKey: .codexModel)
+                codexModel: container.decodeIfPresent(String.self, forKey: .codexModel),
+                toolsEnabled: container.decodeIfPresent(Bool.self, forKey: .tools) ?? true
             ))
         case "cancel":
             self = try .cancel(id: container.decode(String.self, forKey: .id))
@@ -169,6 +174,9 @@ public enum DiggerHelperClientMessage: Codable, Hashable, Sendable {
             try container.encodeIfPresent(chat.model, forKey: .model)
             try container.encode(chat.engine, forKey: .engine)
             try container.encodeIfPresent(chat.codexModel, forKey: .codexModel)
+            if !chat.toolsEnabled {
+                try container.encode(false, forKey: .tools)
+            }
         case let .cancel(id):
             try container.encode("cancel", forKey: .type)
             try container.encode(id, forKey: .id)
@@ -188,6 +196,7 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
     public var codexPath: String?
     public var codexVersion: String?
     public var codexSubscription: Bool
+    public var completionOnly: Bool
 
     public init(
         id: String,
@@ -200,7 +209,8 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
         bundleID: String? = nil,
         codexPath: String? = nil,
         codexVersion: String? = nil,
-        codexSubscription: Bool = false
+        codexSubscription: Bool = false,
+        completionOnly: Bool = false
     ) {
         self.id = id
         self.claudePath = claudePath
@@ -213,6 +223,7 @@ public struct DiggerHelperStatus: Codable, Hashable, Sendable {
         self.codexPath = codexPath
         self.codexVersion = codexVersion
         self.codexSubscription = codexSubscription
+        self.completionOnly = completionOnly
     }
 }
 
@@ -348,6 +359,7 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
         case codexPath
         case codexVersion
         case codexSubscription
+        case completionOnly
     }
 
     public init(from decoder: any Decoder) throws {
@@ -378,7 +390,8 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
                 bundleID: container.decodeIfPresent(String.self, forKey: .bundleID),
                 codexPath: container.decodeIfPresent(String.self, forKey: .codexPath),
                 codexVersion: container.decodeIfPresent(String.self, forKey: .codexVersion),
-                codexSubscription: container.decodeIfPresent(Bool.self, forKey: .codexSubscription) ?? false
+                codexSubscription: container.decodeIfPresent(Bool.self, forKey: .codexSubscription) ?? false,
+                completionOnly: container.decodeIfPresent(Bool.self, forKey: .completionOnly) ?? false
             ))
         case "event":
             self = try .event(
@@ -415,6 +428,7 @@ public enum DiggerHelperServerMessage: Codable, Hashable, Sendable {
             try container.encodeIfPresent(status.codexPath, forKey: .codexPath)
             try container.encodeIfPresent(status.codexVersion, forKey: .codexVersion)
             try container.encode(status.codexSubscription, forKey: .codexSubscription)
+            try container.encode(status.completionOnly, forKey: .completionOnly)
         case let .event(id, event):
             try container.encode("event", forKey: .type)
             try container.encode(id, forKey: .id)

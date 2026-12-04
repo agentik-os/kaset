@@ -122,7 +122,9 @@ final class DiggerToolbox {
         let envelope: DiggerToolEnvelope
         do {
             let call = try DiggerToolCall.parse(tool: tool, arguments: arguments)
-            envelope = try await self.run(call, origin: origin)
+            envelope = try await DiggerActivityLog.$currentEntryID.withValue(entryID) {
+                try await self.run(call, origin: origin)
+            }
         } catch let error as DiggerToolError {
             envelope = .failure(tool: tool, error: error)
         } catch is CancellationError {
@@ -135,6 +137,21 @@ final class DiggerToolbox {
             self.logger.info("DIGGER tool \(tool, privacy: .public) failed: \(envelope.error?.code ?? "", privacy: .public)")
         }
         return envelope
+    }
+
+    func offerUndo(_ message: String, undo: @escaping @MainActor () async throws -> Void) {
+        let action = DiggerUndoAction(message: message, action: undo)
+        let entryID = DiggerActivityLog.currentEntryID
+        let log = self.log
+        if let entryID {
+            log.attachUndo(action, to: entryID)
+        }
+        self.showUndo(message) {
+            try await action.run()
+            if let entryID {
+                log.markUndone(entryID)
+            }
+        }
     }
 
     static func requestError(_ error: any Error) -> DiggerToolError {
@@ -368,7 +385,7 @@ final class DiggerToolbox {
         self.recordWishlistFind(album)
         if approval.isAutonomous {
             let remove = self.removeFromBandcampWishlist
-            self.showUndo(String(localized: "DIGGER added “\(album.title)” to your Bandcamp wishlist")) {
+            self.offerUndo(String(localized: "DIGGER added “\(album.title)” to your Bandcamp wishlist")) {
                 try await remove(album)
             }
         }

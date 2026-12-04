@@ -55,6 +55,19 @@ public enum CodexCommand {
             "sandbox_mode=\(Self.tomlString("read-only"))",
             "approval_policy=\(Self.tomlString("never"))",
             "web_search=\(Self.tomlString("disabled"))",
+        ]
+        overrides += Self.disabledFeatures.map { "features.\($0)=false" }
+        guard chat.toolsEnabled else {
+            for override in overrides {
+                arguments += ["-c", override]
+            }
+            if let model = chat.codexModel?.trimmingCharacters(in: .whitespacesAndNewlines), Self.isValidModel(model) {
+                arguments += ["-m", model]
+            }
+            arguments += ["--", prompt]
+            return arguments
+        }
+        overrides += [
             "developer_instructions=\(Self.tomlString(DiggerPrompts.systemPrompt + "\n\n" + DiggerPrompts.codexToolGuide))",
             "mcp_servers.kaset.command=\(Self.tomlString(kasetctl))",
             "mcp_servers.kaset.args=[\(Self.tomlString("mcp"))]",
@@ -63,7 +76,6 @@ public enum CodexCommand {
             "mcp_servers.kaset.startup_timeout_sec=\(Self.startupTimeoutSeconds)",
             "mcp_servers.kaset.env.KASET_DIGGER_ORIGIN=\(Self.tomlString(Self.origin))",
         ]
-        overrides += Self.disabledFeatures.map { "features.\($0)=false" }
         if let bundleID, !bundleID.isEmpty {
             overrides.append("mcp_servers.kaset.env.KASET_BUNDLE_ID=\(Self.tomlString(bundleID))")
         }

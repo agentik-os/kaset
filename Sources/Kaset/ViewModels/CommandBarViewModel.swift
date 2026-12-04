@@ -73,7 +73,11 @@ final class CommandBarViewModel {
                 _ version: FoundationModelsPromptVersion
             ) async -> Int
 
-        static var live: Self {
+        @MainActor static var live: Self {
+            .provider()
+        }
+
+        static var foundationModels: Self {
             Self(
                 refreshAvailability: {
                     FoundationModelsService.shared.refreshAvailability()
@@ -232,7 +236,7 @@ final class CommandBarViewModel {
         requestID: UUID
     ) async {
         self.logger.info("Processing command: \(query)")
-        self.logger.debug("Using Foundation Models command prompt version \(self.aiPromptVersion.logDescription)")
+        self.logger.debug("Using AI provider command prompt version \(self.aiPromptVersion.logDescription)")
 
         defer {
             self.finishRequest(id: requestID)

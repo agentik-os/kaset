@@ -107,7 +107,7 @@ The fork (`agentik-os/kaset`) numbers its own ADRs after upstream's. Upstream fi
 | [0063](0063-events-and-scenes.md) | Events and scenes ("Next nights" and "Scenes") | Accepted |
 | [0064](0064-digger-digging-tools-and-codex-engine.md) | DIGGER digging tools, data chores and the Codex engine | Accepted |
 | [0065](0065-quick-play-and-purchase-downloads.md) | Quick play on covers, and downloading Bandcamp purchases | Accepted |
-| 0066 | AI provider tab replacing Intelligence | Reserved |
+| [0066](0066-ai-provider-tab.md) | AI provider tab shared with DIGGER, replacing Intelligence | Accepted |
 | [0067](0067-immersive-player-icons-fork-updates.md) | Immersive player, Lucide sidebar icons, and fork auto-updates | Accepted |
 | [0068](0068-youtube-channel-queue.md) | YouTube channel queue ("Play all"), was fork 0041 | Accepted |
 | [0069](0069-desktop-widget.md) | Now Playing widget, was fork 0042 | Accepted |

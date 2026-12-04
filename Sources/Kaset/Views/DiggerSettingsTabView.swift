@@ -45,9 +45,14 @@ struct DiggerSettingsTabView: View {
 
     private var autonomySection: some View {
         Section {
-            Toggle(String(localized: "Let DIGGER like, wishlist and follow on its own"), isOn: self.$autonomy.isEnabled)
-                .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.autonomyToggle)
-            ForEach(DiggerAutonomy.Action.allCases) { action in
+            Picker(String(localized: "When DIGGER wants to like, wishlist or follow"), selection: self.$autonomy.mode) {
+                ForEach(DiggerAutonomy.Mode.allCases) { mode in
+                    Text(mode.settingsLabel).tag(mode)
+                }
+            }
+            .pickerStyle(.radioGroup)
+            .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.autonomyToggle)
+            ForEach(DiggerAutonomy.Action.offeredInSettings) { action in
                 Stepper(value: self.quotaBinding(action), in: DiggerAutonomy.quotaRange) {
                     LabeledContent(action.settingsLabel) {
                         Text(String(localized: "\(self.autonomy.used(action)) of \(self.autonomy.quota(action)) today"))
@@ -57,7 +62,7 @@ struct DiggerSettingsTabView: View {
                 .disabled(!self.autonomy.isEnabled)
                 .accessibilityIdentifier(AccessibilityID.DiggerAutonomySettings.quota(action))
             }
-            Text(String(localized: "Off by default: Kaset asks before each like, wishlist add and follow. When on, DIGGER acts without asking within these daily limits and Kaset shows an Undo toast. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."))
+            Text(String(localized: "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         } header: {

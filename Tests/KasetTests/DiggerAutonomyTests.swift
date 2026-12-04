@@ -277,12 +277,15 @@ struct DiggerAutonomyTests {
         #expect(try #require(signedOut.result)["status"] == .string(DiggerFollowStatus.notSignedIn))
     }
 
-    @Test("Autonomy is off until the user turns it on, and quota days follow Europe/Madrid")
-    func defaultsOff() throws {
+    @Test("Autonomy is on for a fresh install, a stored Ask first is kept, and quota days follow Europe/Madrid")
+    func defaultsOnFreshInstall() throws {
         let fresh = try ScratchDefaults(prefix: "digger-autonomy")
         let autonomy = DiggerAutonomy(defaults: fresh.defaults)
-        #expect(!autonomy.isEnabled)
-        #expect(autonomy.reserve(.like) == nil)
+        #expect(autonomy.isEnabled)
+        #expect(autonomy.reserve(.like) != nil)
+        let optedOut = try ScratchDefaults(prefix: "digger-autonomy")
+        optedOut.defaults.set(false, forKey: DiggerAutonomy.Keys.enabled)
+        #expect(!DiggerAutonomy(defaults: optedOut.defaults).isEnabled)
         #expect(DiggerAutonomy.quotaCalendar.timeZone.identifier == "Europe/Madrid")
     }
 
@@ -446,5 +449,165 @@ struct DiggerAutonomyTests {
         let loading = DiggerToolbox.sceneNightsResult(DiggerNightsSnapshot(isLoading: true, seedCount: 3), places: ["Synthetic City"], limit: 20, note: nil)
         #expect(loading.status == DiggerListStatus.loading)
         #expect(loading.note == nil)
+    }
+
+    @Test("Autonomy is on by default with the decided quotas: 30 likes, 15 wishlist adds, 10 follows, 3 playlists")
+    func defaultsOn() {
+        let autonomy = DiggerAutonomy(defaults: self.scratch.defaults, calendar: Self.calendar())
+        #expect(autonomy.isEnabled)
+        #expect(autonomy.mode == .withinLimits)
+        #expect(autonomy.quota(.like) == 30)
+        #expect(autonomy.quota(.wishlist) == 15)
+        #expect(autonomy.quota(.follow) == 10)
+        #expect(autonomy.quota(.playlist) == 3)
+        #expect(DiggerAutonomy.Action.allCases.count == 4)
+    }
+
+    @Test("Ask first turns autonomy off, persists, and makes every write confirm")
+    func askFirstMode() async {
+        let clock = Clock()
+        let autonomy = DiggerAutonomy(defaults: self.scratch.defaults, calendar: Self.calendar(), now: { clock.date })
+        autonomy.mode = .askFirst
+        #expect(!autonomy.isEnabled)
+        #expect(autonomy.reserve(.playlist) == nil)
+        let reloaded = DiggerAutonomy(defaults: self.scratch.defaults, calendar: Self.calendar(), now: { clock.date })
+        #expect(reloaded.mode == .askFirst)
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: reloaded)
+        _ = await self.call(toolbox, .likeCurrent)
+        #expect(state.alerts == 1)
+        reloaded.mode = .withinLimits
+        #expect(reloaded.isEnabled)
+    }
+
+    @Test("A lowered quota stops autonomous writes after the limit, then Kaset asks")
+    func loweredQuota() async {
+        let state = State()
+        let autonomy = self.autonomy()
+        autonomy.setQuota(0, for: .follow)
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        _ = await self.call(toolbox, .bandcampFollow, ["url": "https://x.bandcamp.com"])
+        #expect(state.alerts == 1)
+        #expect(state.undo == nil)
+        #expect(autonomy.used(.follow) == 0)
+    }
+
+    @Test("An autonomous like is logged with an Undo in the activity log that unlikes it once")
+    func likeUndoInActivityLog() async throws {
+        let state = State()
+        let autonomy = self.autonomy()
+        let toolbox = self.toolbox(state, autonomy: autonomy)
+        toolbox.likeTarget = { _ in
+            DiggerLikeTarget(
+                key: "music:synthetic", title: "Synthetic Track", artist: nil, source: .music, writesAccount: true,
+                isLiked: { state.liked },
+                like: {
+                    state.liked.toggle()
+                    return nil
+                }
+            )
+        }
+        let envelope = await self.call(toolbox, .likeCurrent)
+        #expect(try #require(envelope.result)["status"] == .string(DiggerLikeStatus.liked))
+        #expect(state.liked)
+        #expect(state.undoMessage?.contains("Synthetic Track") == true)
+        let entry = try #require(toolbox.log.entries.last)
+        #expect(toolbox.log.canUndo(entry.id))
+        try await toolbox.log.undo(entry.id)
+        #expect(!state.liked)
+        #expect(toolbox.log.isUndone(entry.id))
+        #expect(!toolbox.log.canUndo(entry.id))
+        let toastUndo = try #require(state.undo)
+        try await toastUndo()
+        #expect(!state.liked)
+    }
+
+    @Test("The toast Undo marks the activity entry as undone")
+    func toastUndoMarksLog() async throws {
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: self.autonomy())
+        _ = await self.call(toolbox, .bandcampWishlistAdd, ["url": "https://x.bandcamp.com/album/y"])
+        let entry = try #require(toolbox.log.entries.last)
+        #expect(toolbox.log.canUndo(entry.id))
+        let undo = try #require(state.undo)
+        try await undo()
+        #expect(state.removed == 1)
+        #expect(toolbox.log.isUndone(entry.id))
+        try await toolbox.log.undo(entry.id)
+        #expect(state.removed == 1)
+    }
+
+    @Test("Confirmed writes and failed undos leave the log consistent")
+    func confirmedWriteHasNoUndo() async throws {
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: self.autonomy(enabled: false))
+        _ = await self.call(toolbox, .bandcampWishlistAdd, ["url": "https://x.bandcamp.com/album/y"])
+        let entry = try #require(toolbox.log.entries.last)
+        #expect(!toolbox.log.canUndo(entry.id))
+
+        let log = DiggerActivityLog()
+        let id = log.begin(tool: "like_current", arguments: [:], origin: .external(client: "codex"))
+        var attempts = 0
+        log.attachUndo(DiggerUndoAction(message: "synthetic") {
+            attempts += 1
+            if attempts == 1 {
+                throw DiggerUndoError.trackChanged
+            }
+        }, to: id)
+        await #expect(throws: DiggerUndoError.trackChanged) {
+            try await log.undo(id)
+        }
+        #expect(log.canUndo(id))
+        try await log.undo(id)
+        #expect(log.isUndone(id))
+        #expect(attempts == 2)
+    }
+
+    @Test("Undo of a like that stays liked fails and can be retried")
+    func likeUndoFailureIsRetryable() async throws {
+        let state = State()
+        let toolbox = self.toolbox(state, autonomy: self.autonomy())
+        var unlikeWorks = false
+        toolbox.likeTarget = { _ in
+            DiggerLikeTarget(
+                key: "music:synthetic", title: "Synthetic Track", artist: nil, source: .music, writesAccount: true,
+                isLiked: { state.liked },
+                like: {
+                    if !state.liked || unlikeWorks {
+                        state.liked.toggle()
+                    }
+                    return nil
+                }
+            )
+        }
+        _ = await self.call(toolbox, .likeCurrent)
+        let entry = try #require(toolbox.log.entries.last)
+        await #expect(throws: DiggerUndoError.unlikeFailed) {
+            try await toolbox.log.undo(entry.id)
+        }
+        #expect(state.liked)
+        #expect(toolbox.log.canUndo(entry.id))
+        unlikeWorks = true
+        try await toolbox.log.undo(entry.id)
+        #expect(!state.liked)
+        #expect(toolbox.log.isUndone(entry.id))
+    }
+
+    @Test("Two Undo clicks share one run and a failure undoes neither")
+    func concurrentUndoSharesResult() async {
+        var runs = 0
+        let action = DiggerUndoAction(message: "synthetic") {
+            runs += 1
+            await Task.yield()
+            throw DiggerUndoError.unlikeFailed
+        }
+        async let first: Void = action.run()
+        async let second: Void = action.run()
+        var failures = 0
+        do { try await first } catch { failures += 1 }
+        do { try await second } catch { failures += 1 }
+        #expect(runs == 1)
+        #expect(failures == 2)
+        #expect(!action.isDone)
     }
 }

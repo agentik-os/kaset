@@ -49,7 +49,8 @@ final class ClaudeRunner {
             bundleID: HelperEnvironment.kasetBundleID,
             codexPath: codex.codex?.path,
             codexVersion: codex.version,
-            codexSubscription: codex.auth?.isSubscription ?? false
+            codexSubscription: codex.auth?.isSubscription ?? false,
+            completionOnly: true
         )
     }
 
@@ -146,7 +147,7 @@ final class ClaudeRunner {
         self.process = process
 
         let stderrTask = Self.logErrors(errors)
-        outcome.stream = await self.stream(output, process: process, emit: emit)
+        outcome.stream = await self.stream(output, process: process, toolsEnabled: chat.toolsEnabled, emit: emit)
 
         for await value in exit {
             outcome.status = value
@@ -174,13 +175,18 @@ final class ClaudeRunner {
         }
     }
 
-    private func stream(_ output: Pipe, process: Process, emit: @MainActor (DiggerHelperEvent) -> Void) async -> StreamOutcome {
+    private func stream(_ output: Pipe, process: Process, toolsEnabled: Bool, emit: @MainActor (DiggerHelperEvent) -> Void) async -> StreamOutcome {
         var parser = ClaudeStreamParser()
         var outcome = StreamOutcome()
         do {
             for try await line in output.fileHandleForReading.bytes.lines {
                 if !outcome.sawInit, let info = ClaudeStreamParser.initInfo(line) {
                     outcome.sawInit = true
+                    guard toolsEnabled || info.tools.isEmpty else {
+                        outcome.rejected = "Claude Code started with tools for a completion-only request, so DIGGER stopped it."
+                        process.terminate()
+                        break
+                    }
                     guard info.isSubscriptionDontAsk else {
                         outcome.rejected = "Claude Code did not start with your subscription in restricted mode, so DIGGER stopped it."
                         process.terminate()
@@ -213,6 +219,22 @@ final class ClaudeRunner {
             "Kaset context:\n\(context)\n\nRequest: \(chat.prompt)"
         } else {
             chat.prompt
+        }
+        guard chat.toolsEnabled else {
+            var arguments = [
+                "-p", prompt,
+                "--output-format", "stream-json",
+                "--verbose",
+                "--tools", "",
+                "--permission-mode", "dontAsk",
+                "--setting-sources", "",
+                "--strict-mcp-config",
+            ]
+            if let model = chat.model, model != .default {
+                arguments += ["--model", model.rawValue]
+            }
+            arguments += ["--session-id", chat.sessionID]
+            return arguments
         }
         var allowed = ["Bash(kasetctl *)"]
         if let kasetctl {

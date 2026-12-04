@@ -366,7 +366,7 @@ extension DiggerToolbox {
             throw error
         }
         if approval.isAutonomous {
-            self.showUndo(String(localized: "DIGGER followed \(band.name) on Bandcamp")) {
+            self.offerUndo(String(localized: "DIGGER followed \(band.name) on Bandcamp")) {
                 try await setFollowing(bandID, band.url, false)
             }
         }
@@ -385,7 +385,7 @@ extension DiggerToolbox {
 
     func autonomyNote(_ approval: DiggerAutonomy.Approval, _ action: DiggerAutonomy.Action) -> String? {
         guard approval.isAutonomous else { return nil }
-        return "Done on its own within today's quota (\(self.autonomy.used(action)) of \(self.autonomy.quota(action))). The user can undo it from the toast in Kaset."
+        return "Done on its own within today's quota (\(self.autonomy.used(action)) of \(self.autonomy.quota(action))). The user can undo it from the toast or the activity log in Kaset."
     }
 
     static func liveShowUndo(_ message: String, undo: @escaping @MainActor () async throws -> Void) {

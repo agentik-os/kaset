@@ -1604,6 +1604,112 @@
         }
       }
     },
+    "%@ isn't ready: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n’est pas prêt : %2$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ isn't ready: %@"
+          }
+        }
+      }
+    },
     "%@ lists %@ as related to %@": {
       "localizations": {
         "ar": {
@@ -7029,6 +7135,218 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "AI"
+          }
+        }
+      }
+    },
+    "AI features are turned off in Settings → AI.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fonctions IA sont désactivées dans Réglages → IA."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI features are turned off in Settings → AI."
+          }
+        }
+      }
+    },
+    "AI provider": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fournisseur d’IA"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI provider"
           }
         }
       }
@@ -19774,6 +20092,112 @@
         }
       }
     },
+    "Ask first": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander d’abord"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ask first"
+          }
+        }
+      }
+    },
     "Audio": {
       "localizations": {
         "ar": {
@@ -28824,6 +29248,112 @@
         }
       }
     },
+    "ChatGPT / Codex (subscription)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChatGPT / Codex (abonnement)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ChatGPT / Codex (subscription)"
+          }
+        }
+      }
+    },
     "Check": {
       "localizations": {
         "fr": {
@@ -31173,6 +31703,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Claude (Anthropic subscription)"
+          }
+        }
+      }
+    },
+    "Claude Code (subscription)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code (abonnement)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code (subscription)"
           }
         }
       }
@@ -42439,6 +43075,112 @@
         }
       }
     },
+    "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIGGER et les fonctions IA de Kaset partagent ce choix. Kaset n’utilise jamais de clé d’API : Claude Code et Codex utilisent vos abonnements, et Ollama tourne sur votre Mac."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER and Kaset's AI features share this choice. Kaset never uses an API key: Claude Code and Codex use your subscriptions, and Ollama runs on your Mac."
+          }
+        }
+      }
+    },
     "DIGGER asked for a tool that doesn't exist.": {
       "localizations": {
         "fr": {
@@ -42753,6 +43495,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "DIGGER followed %@ on Bandcamp"
+          }
+        }
+      }
+    },
+    "DIGGER liked “%@”": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIGGER a aimé « %@ »"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "DIGGER liked “%@”"
           }
         }
       }
@@ -57113,6 +57961,112 @@
         }
       }
     },
+    "Features": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctions"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Features"
+          }
+        }
+      }
+    },
     "Festival": {
       "localizations": {
         "ar": {
@@ -60833,6 +61787,112 @@
         }
       }
     },
+    "Get Ollama": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir Ollama"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get Ollama"
+          }
+        }
+      }
+    },
     "Gig date": {
       "localizations": {
         "ar": {
@@ -61789,6 +62849,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Grok Bot + DIGGER"
+          }
+        }
+      }
+    },
+    "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grok Bot + DIGGER s’ouvre dans Grok Bot, hors de Kaset. La barre de commande, l’explication des paroles, Affiner la playlist et l’analyse de la file utilisent le fournisseur ci-dessus."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grok Bot + DIGGER opens in Grok Bot, outside Kaset. The command bar, lyrics explanations, playlist Refine and queue analysis use the provider above."
           }
         }
       }
@@ -66988,6 +68154,112 @@
         }
       }
     },
+    "In-app features use": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fonctions de l’app utilisent"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In-app features use"
+          }
+        }
+      }
+    },
     "Include the version in brackets, for example (Original Mix) or (Dub)": {
       "localizations": {
         "ar": {
@@ -67736,6 +69008,218 @@
         }
       }
     },
+    "Install Claude Code and sign in with your subscription.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez Claude Code et connectez-vous avec votre abonnement."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Claude Code and sign in with your subscription."
+          }
+        }
+      }
+    },
+    "Install Qwen": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer Qwen"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install Qwen"
+          }
+        }
+      }
+    },
     "Install from a packaged build (Scripts/build-app.sh).": {
       "localizations": {
         "fr": {
@@ -67944,6 +69428,324 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Install helper"
+          }
+        }
+      }
+    },
+    "Install the Codex CLI and sign in with your ChatGPT plan.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez la CLI Codex et connectez-vous avec votre forfait ChatGPT."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the Codex CLI and sign in with your ChatGPT plan."
+          }
+        }
+      }
+    },
+    "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez l’assistant DIGGER dans Réglages → DIGGER, puis connectez-vous à Claude Code."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Claude Code."
+          }
+        }
+      }
+    },
+    "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez l’assistant DIGGER dans Réglages → DIGGER, puis connectez-vous à Codex."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Install the DIGGER helper in Settings → DIGGER, then sign in to Codex."
           }
         }
       }
@@ -70103,6 +71905,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Kaset couldn't read your digging memory. The file was set aside as %@."
+          }
+        }
+      }
+    },
+    "Kaset couldn't remove the like. Try Undo again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaset n’a pas pu retirer le j’aime. Réessayez Annuler."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaset couldn't remove the like. Try Undo again."
           }
         }
       }
@@ -90294,6 +92202,112 @@
         }
       }
     },
+    "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun modèle Qwen n’est installé. Installer Qwen télécharge %@ via Ollama. C’est un gros téléchargement, et Kaset affiche sa taille dès qu’Ollama l’indique. Rien n’est téléchargé avant votre clic."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No Qwen model is installed. Install Qwen downloads %@ through Ollama. It is a large download, and Kaset shows its size as soon as Ollama reports it. Nothing downloads until you click."
+          }
+        }
+      }
+    },
     "No Scrobbling Services": {
       "localizations": {
         "ar": {
@@ -92104,6 +94118,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "No match on Discogs."
+          }
+        }
+      }
+    },
+    "No model is installed yet. Install Qwen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun modèle n’est encore installé. Installez Qwen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No model is installed yet. Install Qwen."
           }
         }
       }
@@ -100079,6 +102199,218 @@
         }
       }
     },
+    "Ollama is installed but not running. Open Ollama.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama est installé mais ne tourne pas. Ouvrez Ollama."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open Ollama."
+          }
+        }
+      }
+    },
+    "Ollama is installed but not running. Open it, then press Refresh.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama est installé mais ne tourne pas. Ouvrez-le, puis cliquez sur Actualiser."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama is installed but not running. Open it, then press Refresh."
+          }
+        }
+      }
+    },
     "Ollama is running": {
       "localizations": {
         "fr": {
@@ -100185,6 +102517,112 @@
         }
       }
     },
+    "Ollama isn't installed. Get Ollama, open it, then install Qwen here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama n’est pas installé. Téléchargez Ollama, ouvrez-le, puis installez Qwen ici."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama isn't installed. Get Ollama, open it, then install Qwen here."
+          }
+        }
+      }
+    },
     "Ollama isn't running.": {
       "localizations": {
         "fr": {
@@ -100287,6 +102725,218 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ollama isn't running."
+          }
+        }
+      }
+    },
+    "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama fait tourner des modèles d’IA sur votre Mac. Il n’est pas encore installé. Téléchargez-le, ouvrez-le une fois, puis revenez installer Qwen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama runs AI models on your Mac. It isn't installed yet. Download it, open it once, then come back to install Qwen."
+          }
+        }
+      }
+    },
+    "Ollama stopped before the download finished.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama s’est arrêté avant la fin du téléchargement."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ollama stopped before the download finished."
           }
         }
       }
@@ -100499,6 +103149,218 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "On %lld labels you follow"
+          }
+        }
+      }
+    },
+    "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé par défaut : DIGGER aime, ajoute à votre wishlist Bandcamp et suit seul dans ces limites quotidiennes. Chaque action que DIGGER fait seul affiche un toast Annuler et un bouton Annuler dans le journal d’activité. Abaissez une limite à 0 ou choisissez Demander d’abord pour confirmer chaque action. Au-delà d’une limite, et pour les appels kasetctl ou AppleScript, Kaset demande toujours. DIGGER n’achète jamais rien."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On by default: DIGGER likes, adds to your Bandcamp wishlist and follows on its own within these daily limits. Every action DIGGER takes on its own shows an Undo toast and an Undo button in the activity log. Lower a limit to 0 or choose Ask first to confirm each one. Past a limit, and for kasetctl or AppleScript calls, Kaset still asks. DIGGER never buys anything."
+          }
+        }
+      }
+    },
+    "On its own, within daily limits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul, dans les limites quotidiennes"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On its own, within daily limits"
           }
         }
       }
@@ -101771,6 +104633,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Open Login Items"
+          }
+        }
+      }
+    },
+    "Open Ollama": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Ollama"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Open Ollama"
           }
         }
       }
@@ -113356,6 +116324,112 @@
         }
       }
     },
+    "Playlists per day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists par jour"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Playlists per day"
+          }
+        }
+      }
+    },
     "Playlists you create or save appear here.": {
       "localizations": {
         "ar": {
@@ -117288,6 +120362,112 @@
         }
       }
     },
+    "Provider": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fournisseur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provider"
+          }
+        }
+      }
+    },
     "Purchase": {
       "localizations": {
         "ar": {
@@ -119635,6 +122815,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Reading the line-up…"
+          }
+        }
+      }
+    },
+    "Ready with %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt avec %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ready with %@"
           }
         }
       }
@@ -136839,6 +140125,112 @@
         }
       }
     },
+    "Set up Claude Code and Codex in Settings → DIGGER.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurez Claude Code et Codex dans Réglages → DIGGER."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Set up Claude Code and Codex in Settings → DIGGER."
+          }
+        }
+      }
+    },
     "Share": {
       "localizations": {
         "ar": {
@@ -147269,6 +150661,218 @@
         }
       }
     },
+    "Starting download…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début du téléchargement…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starting download…"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status"
+          }
+        }
+      }
+    },
     "Still loading from Bandcamp. DIGGER can ask again in a minute.": {
       "localizations": {
         "ar": {
@@ -151315,6 +154919,324 @@
         }
       }
     },
+    "The AI provider didn't answer in the expected format. Try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fournisseur d’IA n’a pas répondu au format attendu. Réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider didn't answer in the expected format. Try again."
+          }
+        }
+      }
+    },
+    "The AI provider stopped with an error.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fournisseur d’IA s’est arrêté sur une erreur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider stopped with an error."
+          }
+        }
+      }
+    },
+    "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fournisseur d’IA a tenté d’utiliser un outil pendant une requête de texte seul, Kaset l’a donc arrêté."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The AI provider tried to use a tool during a completion-only request, so Kaset stopped it."
+          }
+        }
+      }
+    },
     "The Codex CLI isn't installed.": {
       "localizations": {
         "fr": {
@@ -152053,6 +155975,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "The catalogue number on the sleeve or label tells them apart."
+          }
+        }
+      }
+    },
+    "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La barre de commande (⌘K), Expliquer les paroles, Affiner la playlist et l’analyse de la file passent par le fournisseur ci-dessus et répondent en JSON structuré. La barre de commande gère toujours les commandes simples quand l’IA est désactivée."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The command bar (⌘K), Explain lyrics, playlist Refine and queue analysis run on the provider above and answer in structured JSON. The command bar still handles simple commands when AI is off."
           }
         }
       }
@@ -154949,6 +158977,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "The token stays on this Mac. Kaset reads the Discogs catalogue and marketplace, and adds records to your wantlist only when you ask. It never buys or lists anything."
+          }
+        }
+      }
+    },
+    "The track changed, so Kaset can't undo this like here. Remove it from your likes instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le morceau a changé, Kaset ne peut donc pas annuler ce j’aime ici. Retirez-le plutôt de vos j’aime."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The track changed, so Kaset can't undo this like here. Remove it from your likes instead."
           }
         }
       }
@@ -160823,6 +164957,112 @@
         }
       }
     },
+    "Undone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        }
+      }
+    },
     "Unheard": {
       "localizations": {
         "ar": {
@@ -162631,6 +166871,112 @@
         }
       }
     },
+    "Update the DIGGER helper in Settings → DIGGER.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettez à jour l’assistant DIGGER dans Réglages → DIGGER."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Update the DIGGER helper in Settings → DIGGER."
+          }
+        }
+      }
+    },
     "Update this extension?": {
       "localizations": {
         "ar": {
@@ -164135,6 +168481,112 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Uses your Discogs token"
+          }
+        }
+      }
+    },
+    "Using %@. No Qwen model is installed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise %@. Aucun modèle Qwen n’est installé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Using %@. No Qwen model is installed."
           }
         }
       }
@@ -169231,6 +173683,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaset 新功能"
+          }
+        }
+      }
+    },
+    "When DIGGER wants to like, wishlist or follow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand DIGGER veut aimer, ajouter à la wishlist ou suivre"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "When DIGGER wants to like, wishlist or follow"
           }
         }
       }

@@ -1035,6 +1035,8 @@ The app uses Apple's **Liquid Glass** design language introduced in macOS 26 whe
 
 Kaset integrates Apple's on-device Foundation Models framework for AI-powered features. See [ADR-0005: Foundation Models Architecture](adr/0005-foundation-models-architecture.md) for detailed design decisions.
 
+In the Agentik fork, the AI features route to the provider chosen in Settings → AI (`AIProviderService`, Claude Code, Codex or Ollama) instead of this framework, which stays compiling but unused ([ADR-0066](adr/0066-ai-provider-tab.md)).
+
 ### Architecture Overview
 
 ```
