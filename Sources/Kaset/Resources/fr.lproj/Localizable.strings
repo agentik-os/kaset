@@ -1316,3 +1316,8 @@
 "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings." = "Le modèle d'IA local est désactivé dans les Réglages Système. Choisissez un fournisseur d'IA dans les Réglages.";
 "The on-device AI model is currently unavailable. Choose an AI provider in Settings." = "Le modèle d'IA local est actuellement indisponible. Choisissez un fournisseur d'IA dans les Réglages.";
 "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off." = "Désactive Liquid Glass, la barre de commandes et les surfaces d'interface d'IA jusqu'à sa désactivation.";
+"Switch to Music" = "Passer à Music";
+"DIGGER" = "DIGGER";
+"Play/Pause" = "Lecture/Pause";
+"Creating Playlist…" = "Création de la playlist…";
+"Create Playlist…" = "Créer une playlist…";

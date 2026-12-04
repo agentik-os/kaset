@@ -502,7 +502,7 @@ struct MiniPlayerWindow: View {
                 self.playerService.toggleLibraryStatus()
             } label: {
                 Label(
-                    self.playerService.currentTrackInLibrary ? "Remove from Library" : "Add to Library",
+                    self.playerService.currentTrackInLibrary ? String(localized: "Remove from Library") : String(localized: "Add to Library"),
                     systemImage: self.playerService.currentTrackInLibrary ? "minus.circle" : "plus.circle"
                 )
             }
@@ -512,7 +512,7 @@ struct MiniPlayerWindow: View {
                 self.playerService.dislikeCurrentTrack()
             } label: {
                 Label(
-                    self.playerService.currentTrackLikeStatus == .dislike ? "Remove Dislike" : "Dislike",
+                    self.playerService.currentTrackLikeStatus == .dislike ? String(localized: "Remove Dislike") : String(localized: "Dislike"),
                     systemImage: self.playerService.currentTrackLikeStatus == .dislike ? "hand.thumbsdown.fill" : "hand.thumbsdown"
                 )
             }

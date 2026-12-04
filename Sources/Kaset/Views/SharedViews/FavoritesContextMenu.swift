@@ -88,7 +88,7 @@ private struct FavoriteContextMenuItem: View {
                 self.toggle()
             } label: {
                 Label(
-                    self.isPinned ? "Remove from Favorites" : "Add to Favorites",
+                    self.isPinned ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites"),
                     systemImage: self.isPinned ? "heart.slash" : "heart"
                 )
             }

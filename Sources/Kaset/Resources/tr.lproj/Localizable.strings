@@ -1315,3 +1315,8 @@
 "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings." = "The on-device AI model is turned off in System Settings. Choose an AI provider in Settings.";
 "The on-device AI model is currently unavailable. Choose an AI provider in Settings." = "The on-device AI model is currently unavailable. Choose an AI provider in Settings.";
 "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off." = "Disables Liquid Glass, the Command Bar, and AI UI surfaces until toggled off.";
+"Switch to Music" = "Switch to Music";
+"DIGGER" = "DIGGER";
+"Play/Pause" = "Play/Pause";
+"Creating Playlist…" = "Creating Playlist…";
+"Create Playlist…" = "Create Playlist…";

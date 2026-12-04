@@ -157,7 +157,7 @@ struct AddToPlaylistContextMenu: View {
         Button {
             Task { @MainActor in self.presentCreatePlaylistDialog() }
         } label: {
-            Label(self.isCreatingPlaylist ? "Creating Playlist…" : "Create Playlist…", systemImage: "plus.rectangle.on.rectangle")
+            Label(self.isCreatingPlaylist ? String(localized: "Creating Playlist…") : String(localized: "Create Playlist…"), systemImage: "plus.rectangle.on.rectangle")
         }
         .disabled(self.isCreatingPlaylist)
     }
