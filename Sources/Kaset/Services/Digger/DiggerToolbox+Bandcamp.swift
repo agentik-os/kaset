@@ -89,7 +89,9 @@ extension DiggerToolbox {
     }
 
     func playBandcamp(_ url: URL, track: Int?) async throws -> DiggerActionResult {
-        let album = try await BandcampClient.shared.album(at: url)
+        let album = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+            try await DigBandcampAlbumCache.shared.album(at: url, bypassingCooldown: true)
+        }
         guard album.tracks.contains(where: \.isStreamable) else {
             throw DiggerToolError(code: DiggerToolError.Code.notFound, message: "Nothing on this release can be streamed.")
         }

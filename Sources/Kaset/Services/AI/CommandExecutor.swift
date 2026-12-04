@@ -116,6 +116,7 @@ struct CommandExecutor {
 
     let client: any YTMusicClientProtocol
     let playerService: any PlayerServiceProtocol
+    var likeController: @MainActor () -> DiggingLikeController = { .shared }
 
     let logger = DiagnosticsLogger.ai
 
@@ -227,13 +228,11 @@ struct CommandExecutor {
     }
 
     private func toggleLike() {
-        if let playerService = self.playerService as? PlayerService {
-            let controller = DiggingLikeController.shared
-            if controller.nowPlayingSource != nil {
-                controller.toggleNowPlaying()
-            } else {
-                controller.toggleMusicLike(playerService: playerService)
-            }
+        let controller = self.likeController()
+        if controller.nowPlayingSource != nil {
+            controller.toggleNowPlaying()
+        } else if let playerService = self.playerService as? PlayerService {
+            controller.toggleMusicLike(playerService: playerService)
         } else {
             HapticService.toggle()
             self.playerService.likeCurrentTrack()

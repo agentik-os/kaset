@@ -77,10 +77,23 @@ struct BandcampPlayAllBar: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
         case .idle:
-            if let count = self.builder.queuedTrackCount {
-                Text(String(localized: "\(count) tracks queued"))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                if let count = self.builder.queuedTrackCount {
+                    Text(String(localized: "\(count) tracks queued"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                if self.builder.isFilling {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(String(localized: "Adding releases…"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Button(String(localized: "Cancel")) {
+                        self.builder.cancel()
+                    }
+                    .controlSize(.small)
+                }
             }
         }
     }

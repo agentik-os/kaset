@@ -378,9 +378,12 @@ final class BandcampForYouModel {
 
     func playRelease(_ pick: BandcampForYouPick) async {
         let url = pick.item.url
-        var album = await self.cache.album(url)
+        var album = await self.cache.album(url) ?? DigBandcampAlbumCache.shared.cachedAlbum(for: url)
         if album == nil {
-            album = try? await self.client.album(at: url)
+            let client = self.client
+            album = try? await BandcampRequestLimiter.$isInteractive.withValue(true) {
+                try await client.album(at: url, interactive: true)
+            }
             if let album {
                 await self.cache.store(album: album, for: url)
             }
@@ -484,7 +487,9 @@ final class BandcampForYouModel {
         }
         let generation = self.generation
         self.collectionTask = Task {
-            await self.loadPickerItems(.purchases)
+            await BandcampRequestLimiter.$isBackground.withValue(true) {
+                await self.loadPickerItems(.purchases)
+            }
             guard self.generation == generation else { return }
             self.collectionTask = nil
             self.recompose()
@@ -552,7 +557,9 @@ final class BandcampForYouModel {
         self.restartBudget()
         let options = self.options
         self.loadTask = Task {
-            await self.run(fanID: fanID, options: options, background: background, generation: generation)
+            await BandcampRequestLimiter.$isBackground.withValue(true) {
+                await self.run(fanID: fanID, options: options, background: background, generation: generation)
+            }
             if self.generation == generation {
                 self.loadTask = nil
             }
@@ -803,8 +810,8 @@ final class BandcampForYouModel {
             guard let extra,
                   BandcampForYouEngine.needsMoreEnrichment(options: options),
                   attempted.count < BandcampForYouEngine.detailsCap,
-                  !(await extra.isRateLimited),
-                  !(await extra.isExhausted)
+                  await !(extra.isRateLimited),
+                  await !(extra.isExhausted)
             else { break }
             var context = self.filterContext()
             context.options = options
@@ -826,13 +833,15 @@ final class BandcampForYouModel {
         let budget = BandcampForYouBudget(cap: BandcampForYouEngine.enrichmentCap, cooldown: self.cooldown)
         self.enrichTask?.cancel()
         self.enrichTask = Task {
-            let enriched = await self.enrich(
-                self.pool,
-                options: options,
-                firstBatch: BandcampForYouEngine.detailsBatch,
-                budget: budget,
-                extra: budget
-            )
+            let enriched = await BandcampRequestLimiter.$isBackground.withValue(true) {
+                await self.enrich(
+                    self.pool,
+                    options: options,
+                    firstBatch: BandcampForYouEngine.detailsBatch,
+                    budget: budget,
+                    extra: budget
+                )
+            }
             guard self.generation == generation, !Task.isCancelled else { return }
             self.pool = enriched
             self.recompose()
@@ -869,7 +878,9 @@ final class BandcampForYouModel {
         self.recompose()
         let budget = BandcampForYouBudget(cap: BandcampForYouEngine.lazyCap(id), cooldown: self.cooldown)
         self.lazyTasks[id] = Task {
-            await self.fetchLazy(id, budget: budget)
+            await BandcampRequestLimiter.$isBackground.withValue(true) {
+                await self.fetchLazy(id, budget: budget)
+            }
             guard self.generation == generation else { return }
             self.lazy.loading.remove(id)
             self.lazyTasks[id] = nil

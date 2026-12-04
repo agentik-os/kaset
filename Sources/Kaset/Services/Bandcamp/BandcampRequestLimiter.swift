@@ -24,6 +24,7 @@ actor BandcampRequestLimiter {
 
     private let configuration: Configuration
     private let sleep: @Sendable (Duration) async throws -> Void
+    private let onRequest: (@Sendable (_ interactive: Bool, _ background: Bool) -> Void)?
     private let clock = ContinuousClock()
     private var active = 0
     private var waiters: [(id: UUID, continuation: CheckedContinuation<Void, any Error>)] = []
@@ -43,10 +44,12 @@ actor BandcampRequestLimiter {
 
     init(
         configuration: Configuration = Configuration(),
-        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        onRequest: (@Sendable (_ interactive: Bool, _ background: Bool) -> Void)? = nil
     ) {
         self.configuration = configuration
         self.sleep = sleep
+        self.onRequest = onRequest
         self.backoff = configuration.initialBackoff
     }
 
@@ -74,6 +77,7 @@ actor BandcampRequestLimiter {
     ) async throws -> Response {
         let interactive = Self.isInteractive
         let background = Self.isBackground && !interactive
+        self.onRequest?(interactive, background)
         if interactive {
             self.interactiveDemand += 1
         }

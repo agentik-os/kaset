@@ -251,4 +251,53 @@ struct BandcampRequestLimiterTests {
         _ = try await background.value
         #expect(order.withLock { $0 } == ["interactive", "background"])
     }
+
+    @Test("A play request goes ahead of four queued For you requests and does not sleep through a 60 s pause")
+    func playBeatsQueuedScansDuringPause() async throws {
+        let sleeps = Sleeps()
+        let gate = AsyncGate()
+        var configuration = BandcampRequestLimiter.Configuration()
+        configuration.initialBackoff = .seconds(60)
+        let limiter = BandcampRequestLimiter(configuration: configuration, sleep: { duration in
+            sleeps.record(duration)
+            await gate.wait()
+        })
+        let attempts = Counter()
+        let order = Mutex<[String]>([])
+        let throttled = Task {
+            try await limiter.perform(status: { $0 }, {
+                attempts.next() == 1 ? 429 : 200
+            })
+        }
+        for _ in 0 ..< 200 where sleeps.durations.withLock({ $0.isEmpty }) {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(await limiter.isPaused)
+        let sleepsBefore = sleeps.durations.withLock { $0.count }
+        let scans = (0 ..< 4).map { index in
+            Task {
+                try await limiter.perform(status: { _ in 200 }, {
+                    order.withLock { $0.append("scan-\(index)") }
+                    return 200
+                })
+            }
+        }
+        try await Task.sleep(for: .milliseconds(20))
+        let status = try await BandcampRequestLimiter.$isInteractive.withValue(true) {
+            try await limiter.perform(status: { _ in 200 }, {
+                order.withLock { $0.append("play") }
+                return 200
+            })
+        }
+        #expect(status == 200)
+        #expect(order.withLock { $0 } == ["play"])
+        #expect(sleeps.durations.withLock { $0.count } == sleepsBefore)
+        #expect(sleeps.longest > .seconds(59))
+        await gate.open()
+        _ = try await throttled.value
+        for scan in scans {
+            _ = try await scan.value
+        }
+        #expect(order.withLock { $0 }.count == 5)
+    }
 }

@@ -51,15 +51,18 @@ struct BandcampForYouModelTests {
         let cache: BandcampForYouCache
         let cooldown: BandcampForYouCooldown
         let snapshots: BandcampForYouSnapshotStore
+        let lanes: BandcampLaneRecorder
     }
 
     private static func harness(status: Int = 500) -> Harness {
         BandcampForYouStubProtocol.reset(status: status)
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [BandcampForYouStubProtocol.self]
+        let lanes = BandcampLaneRecorder()
         let limiter = BandcampRequestLimiter(
             configuration: BandcampRequestLimiter.Configuration(retries: 0),
-            sleep: { _ in }
+            sleep: { _ in },
+            onRequest: { lanes.record(interactive: $0, background: $1) }
         )
         let client = BandcampClient(session: URLSession(configuration: configuration), limiter: limiter)
         let cache = BandcampForYouCache()
@@ -77,7 +80,7 @@ struct BandcampForYouModelTests {
             snapshots: snapshots,
             cooldown: cooldown
         )
-        return Harness(model: model, cache: cache, cooldown: cooldown, snapshots: snapshots)
+        return Harness(model: model, cache: cache, cooldown: cooldown, snapshots: snapshots, lanes: lanes)
     }
 
     private static func item(_ id: Int, host: String = "label") -> BandcampItem {
@@ -94,13 +97,13 @@ struct BandcampForYouModelTests {
     private static func pick(_ id: Int, seedKey: String) -> BandcampForYouPick {
         BandcampForYouPick(
             id: "a\(id)",
-            item: Self.item(id),
+            item: self.item(id),
             artistID: String(id + 1000),
             preview: nil,
             supportersCount: nil,
             seedKeys: [seedKey],
             reasons: [.alsoBought(seedTitle: "Seed", fans: nil)],
-            source: .alsoBought(seedTitle: "Seed", seedURL: Self.item(1, host: "seed").url),
+            source: .alsoBought(seedTitle: "Seed", seedURL: self.item(1, host: "seed").url),
             previewFetchedAt: Date()
         )
     }
@@ -177,6 +180,19 @@ struct BandcampForYouModelTests {
         #expect(await !harness.cooldown.isActive)
     }
 
+    @Test("The For you scan sends its requests in the background lane")
+    func scanUsesBackgroundLane() async {
+        let harness = Self.harness(status: 500)
+        let model = harness.model
+        let count = model.options.range.libraryCount
+        await harness.cache.store(library: [Self.item(1, host: "seed")], for: "collection-\(count)-\(Self.fan.id)")
+        await harness.cache.store(library: [Self.item(2, host: "seed")], for: "wishlist-\(count)-\(Self.fan.id)")
+        model.appear(fan: Self.fan)
+        await Self.waitUntil { model.updatedAt != nil }
+        #expect(!harness.lanes.lanes.isEmpty)
+        #expect(harness.lanes.lanes.allSatisfy { $0.background && !$0.interactive })
+    }
+
     @Test("A 429 starts a cooldown that the next reload respects")
     func rateLimitCoolsDownAcrossReloads() async {
         let harness = Self.harness(status: 429)
@@ -225,12 +241,12 @@ struct BandcampForYouModelTests {
     func hideArtistNamesSeller() throws {
         let model = Self.harness().model
         var pick = Self.pick(30, seedKey: "a1")
-        pick.item = BandcampItem(
+        pick.item = try BandcampItem(
             id: "item-30",
             kind: .album,
             title: "5 Years Of Shall Not Fade LP",
             artist: "Various Artists",
-            url: try #require(URL(string: "https://shallnotfade.bandcamp.com/album/5-years")),
+            url: #require(URL(string: "https://shallnotfade.bandcamp.com/album/5-years")),
             tralbumKey: "a30"
         )
         model.hide(pick, scope: .artist)

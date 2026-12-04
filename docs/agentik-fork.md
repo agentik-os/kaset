@@ -5,6 +5,7 @@ This is `agentik-os/kaset`, a fork of [sozercan/kaset](https://github.com/sozerc
 - YouTube channel **Play all** with sorting and a channel-only queue ([ADR-0068](adr/0068-youtube-channel-queue.md)).
 - **Now Playing widget** for Notification Center and the desktop ([ADR-0069](adr/0069-desktop-widget.md)).
 - **Bandcamp** as a third source: search, Discover and Vinyl by tag and format, album and artist/label pages, native playback ([ADR-0070](adr/0070-bandcamp-source.md)).
+- **Fast Bandcamp starts**: every ▶ uses the interactive request lane, Play all plays the first release at once and appends the rest, stream URLs are cached by track until their expiry and refetched once on failure, and the next track is preloaded ([ADR-0074](adr/0074-bandcamp-playback-start.md)).
 - YouTube player bar previous/next buttons.
 - **One heart everywhere**: player bars, widget, Dock, AppleScript, command bar and cover hearts next to ▶ reach the service of what is playing (Bandcamp wishlist, YouTube Music or YouTube like) plus Finds; "Adding…" while pending, success only after the service answers, the real reason and Retry on failure ([ADR-0060](adr/0060-digging-memory-and-like.md), [ADR-0070](adr/0070-bandcamp-source.md)).
 - Watch page links to every channel of a collaboration video; the player bar's channel name falls back to the watch page's channel.

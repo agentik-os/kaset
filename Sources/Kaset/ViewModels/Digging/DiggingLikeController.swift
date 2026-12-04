@@ -221,6 +221,15 @@ final class DiggingLikeController {
         }
     }
 
+    @discardableResult
+    func toggleActiveSource(fallback playerService: PlayerService?) -> Task<Void, Never>? {
+        if self.nowPlayingSource != nil {
+            return self.toggleNowPlaying()
+        }
+        guard let playerService else { return nil }
+        return self.toggleMusicLike(playerService: playerService)
+    }
+
     func isLikedInMemory(_ candidate: DigCaptureCandidate?) -> Bool {
         guard let candidate else { return false }
         return !self.likedFindIDs(for: candidate).isEmpty

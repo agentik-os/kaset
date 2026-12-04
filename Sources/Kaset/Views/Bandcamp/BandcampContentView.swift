@@ -230,7 +230,10 @@ struct BandcampItemCard: View {
         guard !self.isStarting else { return }
         self.isStarting = true
         defer { self.isStarting = false }
-        guard let album = try? await BandcampClient.shared.album(at: self.item.url) else { return }
+        let url = self.item.url
+        guard let album = try? await BandcampRequestLimiter.$isInteractive.withValue(true, operation: {
+            try await DigBandcampAlbumCache.shared.album(at: url, bypassingCooldown: true)
+        }) else { return }
         HapticService.playback()
         self.player.play(album.tracks)
     }

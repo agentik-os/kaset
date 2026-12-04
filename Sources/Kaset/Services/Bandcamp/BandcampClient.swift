@@ -254,6 +254,7 @@ final class BandcampClient: Sendable {
         guard let album = BandcampParser.album(fromHTML: html, url: Self.stripTracking(url)) else {
             throw BandcampError.parse(String(localized: "album page"))
         }
+        BandcampStreamURLCache.shared.remember(album.tracks)
         return album
     }
 
