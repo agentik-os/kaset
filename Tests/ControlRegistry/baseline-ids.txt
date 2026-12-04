@@ -196,6 +196,7 @@ bc.playerBar.playPause
 bc.playerBar.previous
 bc.playerBar.timeline
 bc.playerBar.volume
+bc.playerBar.volumeSlider
 bc.playerBar.want
 bc.playerBar.whereToBuy
 bc.search.field

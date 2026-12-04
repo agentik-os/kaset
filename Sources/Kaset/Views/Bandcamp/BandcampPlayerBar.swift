@@ -120,6 +120,7 @@ struct BandcampPlayerBar: View {
                     PlayerBarMetadataButton(
                         text: self.subtitleText,
                         isEnabled: self.track?.albumURL != nil,
+                        accessibilityIdentifier: AccessibilityID.BandcampPlayerBar.details,
                         action: self.openCurrentAlbum
                     )
                 }
@@ -161,6 +162,7 @@ struct BandcampPlayerBar: View {
                     HapticService.playback()
                     self.player.previous()
                 },
+                accessibilityID: AccessibilityID.BandcampPlayerBar.previous,
                 accessibilityLabel: String(localized: "Previous"),
                 icon: {
                     Image(systemName: "backward.fill")
@@ -177,6 +179,7 @@ struct BandcampPlayerBar: View {
                     HapticService.playback()
                     self.player.playPause()
                 },
+                accessibilityID: AccessibilityID.BandcampPlayerBar.playPause,
                 accessibilityLabel: self.player.isPlaying ? String(localized: "Pause") : String(localized: "Play"),
                 icon: {
                     Image(systemName: self.player.isPlaying ? "pause.fill" : "play.fill")
@@ -194,6 +197,7 @@ struct BandcampPlayerBar: View {
                     HapticService.playback()
                     self.player.next()
                 },
+                accessibilityID: AccessibilityID.BandcampPlayerBar.next,
                 accessibilityLabel: String(localized: "Next"),
                 icon: {
                     Image(systemName: "forward.fill")
@@ -217,6 +221,7 @@ struct BandcampPlayerBar: View {
                 action: {
                     NowPlayingLink.copy(self.track?.albumURL)
                 },
+                accessibilityID: AccessibilityID.BandcampPlayerBar.copyLink,
                 accessibilityLabel: String(localized: "Copy link"),
                 icon: {
                     Image(systemName: "link")
@@ -242,6 +247,7 @@ struct BandcampPlayerBar: View {
                         candidate: DiggingNowPlaying.bandcampCandidate(player: self.player)
                     ))
                 },
+                accessibilityID: AccessibilityID.BandcampPlayerBar.whereToBuy,
                 accessibilityLabel: String(localized: "Where to buy"),
                 icon: {
                     Image(systemName: "record.circle")
@@ -255,6 +261,7 @@ struct BandcampPlayerBar: View {
 
             PlayerBarIconButton(
                 action: self.openCurrentAlbum,
+                accessibilityID: AccessibilityID.BandcampPlayerBar.openRelease,
                 accessibilityLabel: String(localized: "Open release"),
                 icon: {
                     Image(systemName: "square.stack")
@@ -268,6 +275,7 @@ struct BandcampPlayerBar: View {
 
             PlayerBarIconButton(
                 action: self.buyCurrentAlbum,
+                accessibilityID: AccessibilityID.BandcampPlayerBar.buy,
                 accessibilityLabel: String(localized: "Buy on Bandcamp"),
                 icon: {
                     Image(systemName: "cart")
@@ -341,6 +349,7 @@ struct BandcampPlayerBar: View {
     private var volumeButton: some View {
         PlayerBarIconButton(
             action: self.toggleVolumeOverlay,
+            accessibilityID: AccessibilityID.BandcampPlayerBar.volume,
             accessibilityLabel: String(localized: "Volume"),
             accessibilityValue: "\(Int(self.displayedVolume * 100))%",
             icon: {
@@ -367,7 +376,7 @@ struct BandcampPlayerBar: View {
                 PlayerBarVerticalSlider(
                     value: self.$volumeValue,
                     accent: BandcampStyle.accent,
-                    accessibilityIdentifier: nil,
+                    accessibilityIdentifier: AccessibilityID.BandcampPlayerBar.volumeSlider,
                     accessibilityLabel: String(localized: "Volume"),
                     onEditingChanged: { editing in
                         self.isAdjustingVolume = editing
@@ -497,5 +506,20 @@ struct BandcampTimelineLane: View {
             try? await Task.sleep(for: PlayerBarSeekHold.timeout)
             _ = self.seekHold.clearIfCurrent(holdID)
         }
+    }
+}
+
+extension AccessibilityID {
+    enum BandcampPlayerBar {
+        static let details = "bandcampPlayerBar.details"
+        static let previous = "bandcampPlayerBar.previous"
+        static let playPause = "bandcampPlayerBar.playPause"
+        static let next = "bandcampPlayerBar.next"
+        static let volume = "bandcampPlayerBar.volume"
+        static let volumeSlider = "bandcampPlayerBar.volumeSlider"
+        static let copyLink = "bandcampPlayerBar.copyLink"
+        static let whereToBuy = "bandcampPlayerBar.whereToBuy"
+        static let openRelease = "bandcampPlayerBar.openRelease"
+        static let buy = "bandcampPlayerBar.buy"
     }
 }

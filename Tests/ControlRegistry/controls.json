@@ -12471,7 +12471,7 @@
     },
     {
       "id": "yt.playerBar.volume",
-      "label": "Volume + slider (a11y id missing: T5)",
+      "label": "Volume + slider",
       "area": "youtube",
       "surface": "playerBar",
       "priority": "P0",
@@ -12486,7 +12486,8 @@
         "currentPlace": "PB",
         "diggerPlace": "PB:R",
         "board": "NOT SHOWN"
-      }
+      },
+      "accessibilityId": "youtubeContent.volumeSlider"
     },
     {
       "id": "yt.playerBar.timeline",
@@ -13700,7 +13701,8 @@
         "diggerPlace": "SB:Listen",
         "board": "NOT SHOWN"
       },
-      "sidebarItem": "BandcampSection.search"
+      "sidebarItem": "BandcampSection.search",
+      "accessibilityId": "bandcampSidebar.search"
     },
     {
       "id": "bc.sidebar.influence",
@@ -13936,7 +13938,8 @@
         "diggerPlace": "SB:Browse",
         "board": "NOT SHOWN"
       },
-      "sidebarItem": "BandcampSection.discover"
+      "sidebarItem": "BandcampSection.discover",
+      "accessibilityId": "bandcampSidebar.discover"
     },
     {
       "id": "bc.sidebar.vinyl",
@@ -13956,7 +13959,8 @@
         "diggerPlace": "SB:Browse",
         "board": "NOT SHOWN"
       },
-      "sidebarItem": "BandcampSection.vinyl"
+      "sidebarItem": "BandcampSection.vinyl",
+      "accessibilityId": "bandcampSidebar.vinyl"
     },
     {
       "id": "bc.sidebar.forYou",
@@ -13976,7 +13980,8 @@
         "diggerPlace": "SB:Listen",
         "board": "shown"
       },
-      "sidebarItem": "BandcampSection.forYou"
+      "sidebarItem": "BandcampSection.forYou",
+      "accessibilityId": "bandcampSidebar.forYou"
     },
     {
       "id": "bc.sidebar.purchases",
@@ -13996,7 +14001,8 @@
         "diggerPlace": "SB:Library",
         "board": "shown"
       },
-      "sidebarItem": "BandcampSection.collection"
+      "sidebarItem": "BandcampSection.collection",
+      "accessibilityId": "bandcampSidebar.collection"
     },
     {
       "id": "bc.sidebar.wishlist",
@@ -14016,7 +14022,8 @@
         "diggerPlace": "SB:Library",
         "board": "shown"
       },
-      "sidebarItem": "BandcampSection.wishlist"
+      "sidebarItem": "BandcampSection.wishlist",
+      "accessibilityId": "bandcampSidebar.wishlist"
     },
     {
       "id": "bc.sidebar.following",
@@ -14036,7 +14043,8 @@
         "diggerPlace": "SB:Library",
         "board": "shown"
       },
-      "sidebarItem": "BandcampSection.following"
+      "sidebarItem": "BandcampSection.following",
+      "accessibilityId": "bandcampSidebar.following"
     },
     {
       "id": "bc.sidebar.home",
@@ -16723,7 +16731,8 @@
         "currentPlace": "PB left",
         "diggerPlace": "PB:L",
         "board": "shown"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.details"
     },
     {
       "id": "bc.playerBar.previous",
@@ -16742,7 +16751,8 @@
         "currentPlace": "PB centre",
         "diggerPlace": "PB:C",
         "board": "shown"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.previous"
     },
     {
       "id": "bc.playerBar.playPause",
@@ -16761,7 +16771,8 @@
         "currentPlace": "PB centre",
         "diggerPlace": "PB:C",
         "board": "shown"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.playPause"
     },
     {
       "id": "bc.playerBar.next",
@@ -16780,7 +16791,8 @@
         "currentPlace": "PB centre",
         "diggerPlace": "PB:C",
         "board": "shown"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.next"
     },
     {
       "id": "bc.playerBar.volume",
@@ -16799,7 +16811,23 @@
         "currentPlace": "PB",
         "diggerPlace": "PB:R",
         "board": "NOT SHOWN"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.volume"
+    },
+    {
+      "id": "bc.playerBar.volumeSlider",
+      "label": "Volume slider in the volume overlay",
+      "area": "bandcamp",
+      "surface": "playerBar",
+      "priority": "P0",
+      "code": {
+        "file": "Sources/Kaset/Views/Bandcamp/BandcampPlayerBar.swift"
+      },
+      "status": "known-gap",
+      "gapReason": "No effect test for this player-bar control yet.",
+      "targetItem": "T7",
+      "waiverUntil": "2027-03-31",
+      "accessibilityId": "bandcampPlayerBar.volumeSlider"
     },
     {
       "id": "bc.playerBar.timeline",
@@ -16915,7 +16943,8 @@
         "currentPlace": "PB options",
         "diggerPlace": "PB:R",
         "board": "shown"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.copyLink"
     },
     {
       "id": "bc.playerBar.whereToBuy",
@@ -16934,7 +16963,8 @@
         "currentPlace": "PB options",
         "diggerPlace": "PB:R / PB:More",
         "board": "NOT SHOWN"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.whereToBuy"
     },
     {
       "id": "bc.playerBar.openRelease",
@@ -16953,7 +16983,8 @@
         "currentPlace": "PB options",
         "diggerPlace": "PB:R / PB:More",
         "board": "NOT SHOWN"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.openRelease"
     },
     {
       "id": "bc.playerBar.buy",
@@ -16972,7 +17003,8 @@
         "currentPlace": "PB options",
         "diggerPlace": "PB:R / PB:More",
         "board": "NOT SHOWN"
-      }
+      },
+      "accessibilityId": "bandcampPlayerBar.buy"
     },
     {
       "id": "bc.playerBar.expand",
